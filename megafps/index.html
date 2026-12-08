@@ -6,14 +6,14 @@
 <title>Мега-FPS · Oxygen</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#010101">
-<link rel="icon" href="/assets/iskra.svg"><link rel="stylesheet" href="/assets/preload.css">
+<link rel="icon" href="../assets/iskra.svg"><link rel="stylesheet" href="../assets/preload.css">
 <script type="importmap">
-{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/jsm/","three-mesh-bvh":"/vendor/three-mesh-bvh/index.module.js"}}
+{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/jsm/","three-mesh-bvh":"../vendor/three-mesh-bvh/index.module.js"}}
 </script>
 <style>
   /* шрифты и палитра сайта (айдентика 20_26) */
-  @font-face { font-family: "TT"; src: url("/assets/fonts/tiktok-sans.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
-  @font-face { font-family: "AP"; src: url("/assets/fonts/anonymous-pro.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "TT"; src: url("../assets/fonts/tiktok-sans.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+  @font-face { font-family: "AP"; src: url("../assets/fonts/anonymous-pro.woff2") format("woff2"); font-display: swap; }
   :root { --red: #f40709; --cream: #e1d9cf; --ink: #050505; --mute: #8d867e; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #020203; color: var(--cream); font: 450 14px/1.3 "TT", system-ui, sans-serif; user-select: none; }
@@ -34,7 +34,7 @@
   #area { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; opacity: .75; }
   #timer { font-size: 34px; font-weight: 600; letter-spacing: -.01em; } #best { font-size: 12px; opacity: .6; }
   #sparks { font-size: 30px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-  #sparks::before { content: ""; width: 16px; height: 16px; background: url(/assets/iskra.svg) center/contain no-repeat; filter: drop-shadow(0 0 6px var(--red)); }
+  #sparks::before { content: ""; width: 16px; height: 16px; background: url(../assets/iskra.svg) center/contain no-repeat; filter: drop-shadow(0 0 6px var(--red)); }
   #fps { font-size: 11px; opacity: .4; margin-top: 4px; }
   .bot { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 22px; }
   .slot { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
@@ -146,8 +146,8 @@
 </style>
 </head>
 <body>
-<div id="loader" role="progressbar" aria-label="загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="98"/><circle class="pr" cx="100" cy="100" r="98" pathLength="100"/></svg><img src="/assets/iskra.svg" alt=""></div><span class="pc"><span id="loadPct">0</span><small>%</small></span></div>
-<script src="/assets/preload.js"></script>
+<div id="loader" role="progressbar" aria-label="загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="98"/><circle class="pr" cx="100" cy="100" r="98" pathLength="100"/></svg><img src="../assets/iskra.svg" alt=""></div><span class="pc"><span id="loadPct">0</span><small>%</small></span></div>
+<script src="../assets/preload.js"></script>
 <canvas id="gl"></canvas>
 
 <div id="hud">
@@ -223,6 +223,6 @@
   <div class="note" style="opacity:.7">Enter или Backspace — ещё забег</div>
 </div></div>
 
-<script type="module" src="/megafps/src/main.js"></script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

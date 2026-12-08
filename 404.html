@@ -6,8 +6,9 @@
 <title>Страница не найдена · Oxygen</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#010101">
-<link rel="icon" href="/assets/iskra.svg">
-<link rel="stylesheet" href="/assets/page.css"><script src="/assets/typo.js" defer></script>
+<script>/* корень сайта: на GitHub Pages сайт лежит в подпапке репозитория, 404 отдаётся с любого адреса */document.write('<base href="'+(location.hostname.endsWith('github.io')?'/'+location.pathname.split('/')[1]+'/':'/')+'">')</script>
+<link rel="icon" href="assets/iskra.svg">
+<link rel="stylesheet" href="assets/page.css"><script src="assets/typo.js" defer></script>
 <style>
 /* 404: на фоне — летсплей мега-fps (13 с, петля), поверх — крупное 4✱4, где ноль — наша искра */
 html,body{height:100%}
@@ -57,18 +58,18 @@ main.err{position:relative;z-index:3;min-height:calc(100vh - 90px);max-width:128
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"><img src="/assets/404-letsplay-poster.jpg" alt=""><video id="lp" muted loop playsinline preload="none" poster="/assets/404-letsplay-poster.jpg"></video></div>
+<div class="bg" aria-hidden="true"><img src="assets/404-letsplay-poster.jpg" alt=""><video id="lp" muted loop playsinline preload="none" poster="assets/404-letsplay-poster.jpg"></video></div>
 <div class="glow" aria-hidden="true"></div>
-<header><a href="/" aria-label="Oxygen — на главную"><img src="/assets/logo.svg" alt="Oxygen" width="120" height="22"></a><nav><a class="pill" href="/#cases">кейсы</a><a class="pill" href="/awards.html">награды</a><a class="pill" href="/#jobs">вакансии</a><a class="pill" href="/#contact">контакты</a></nav><a class="pill cta" href="/#contact">связаться с нами</a></header>
+<header><a href="./" aria-label="Oxygen — на главную"><img src="assets/logo.svg" alt="Oxygen" width="120" height="22"></a><nav><a class="pill" href="./#cases">кейсы</a><a class="pill" href="awards.html">награды</a><a class="pill" href="./#jobs">вакансии</a><a class="pill" href="./#contact">контакты</a></nav><a class="pill cta" href="./#contact">связаться с нами</a></header>
 <main class="err">
 <span class="t">{ошибка} страница не найдена</span>
-<div class="big" role="img" aria-label="404"><span>4</span><span class="star"><img src="/assets/iskra.svg" alt=""></span><span>4</span></div>
+<div class="big" role="img" aria-label="404"><span>4</span><span class="star"><img src="assets/iskra.svg" alt=""></span><span>4</span></div>
 <h1>здесь пока не горит</h1>
 <p id="errP">такой страницы нет. зато есть кейсы, люди, которые ответят на задачу, и мегаструктура, по которой можно побегать</p>
 <div class="acts">
   <button type="button" class="btn play" id="megafpsBtn">сыграть в мега-fps <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></button>
-  <a class="btn" href="/">на главную</a>
-  <a class="btn" href="/#cases">все кейсы</a>
+  <a class="btn" href="./">на главную</a>
+  <a class="btn" href="./#cases">все кейсы</a>
 </div>
 <div class="hint" id="megafpsHint"></div>
 </main>
@@ -77,12 +78,12 @@ main.err{position:relative;z-index:3;min-height:calc(100vh - 90px);max-width:128
 (() => {
   // фон: ролик грузим, только если не просили экономить трафик и анимацию
   const v = document.getElementById('lp'), slow = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
-  if (!slow && !matchMedia('(prefers-reduced-motion: reduce)').matches) { v.src = '/assets/404-letsplay.mp4'; v.play().catch(() => {}); }
+  if (!slow && !matchMedia('(prefers-reduced-motion: reduce)').matches) { v.src = 'assets/404-letsplay.mp4'; v.play().catch(() => {}); }
   // игра: кнопка — только там, где есть мышь и клавиатура; сама игра (~30 МБ) грузится по клику, в iframe-оверлее
   // компьютер (мышь и клавиатура) — шутер мега-fps; телефон и планшет — «искры», три в ряд (/spark3/)
   const canPlay = matchMedia('(pointer: fine)').matches && innerWidth >= 900;
   const btn = document.getElementById('megafpsBtn');
-  const GAME = canPlay ? { src: '/megafps/index.html', title: 'Мега-FPS' } : { src: '/spark3/index.html', title: 'Искры — три в ряд' };
+  const GAME = canPlay ? { src: 'megafps/index.html', title: 'Мега-FPS' } : { src: 'spark3/index.html', title: 'Искры — три в ряд' };
   if (!canPlay) { btn.firstChild.textContent = 'сыграть в искры '; document.getElementById('errP').textContent = 'такой страницы нет. зато есть кейсы, люди, которые ответят на задачу, и искры, которые можно собрать в ряд'; }
   btn.classList.add('on'); document.getElementById('megafpsHint').textContent = canPlay ? 'собери 50 искр на время · роботы стреляют в ответ · wasd, мышь, пробел ×3' : 'три в ряд · 60 секунд · свайп по фишкам';
   let layer = null;
