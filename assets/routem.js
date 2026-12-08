@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { CASES } from '../cases.js';
+import { CASES, yearOf } from '../cases.js';
 if (window.__pl) { window.__pl.t = 15; THREE.DefaultLoadingManager.onProgress = (u, a, b) => { window.__pl.t = Math.max(window.__pl.t, 15 + 80 * a / b); }; }
 
 // кейсы со сценами на главной — тот же порядок и те же картинки, что в main.js (ALL)
@@ -16,9 +16,10 @@ const SHOTS = [['baltikaPlant', 'cases/baltika-plant-1'], ['megafon', 'cases/meg
   ['fandom', 'cases/ozon-fandom-kv-1'], ['treschnutye', 'cases/treschnutye-1'], ['tbank', 'cases/tbank-zone-1'], ['selekt', 'cases/ozon-select-1'],
   ['zaklinateli', 'cases/zaklinateli-kv-1'], ['dino', 'cases/dino-1'], ['gdriveMerch', 'cases/gdrive-capsule-1'], ['lionMerch', 'dp/lion-cover'],
   ['aiFonbet', 'cases/ai-fonbet'], ['aiMango', 'cases/ai-mango'], ['aiLavka', 'cases/ai-lavka'], ['dracondaz', 'cases/ai-dracondaz'], ['beep', 'cases/ai-beep'],
-  ['aiAlfa', 'cases/ai-alfa'], ['lion', 'dp/lion-1'], ['ironstar', 'cases/gdrive-ironstar-1'], ['oxygenSet', 'cases/oxygen-set-1'], ['gdrive', 'cases/gdrive-silk-1'], ['baltika7', 'cases/baltika7-1']];
+  ['aiAlfa', 'cases/ai-alfa'], ['lion', 'dp/lion-2'], ['ironstar', 'cases/gdrive-ironstar-1'], ['oxygenSet', 'cases/oxygen-set-1'], ['gdrive', 'cases/gdrive-silk-1'], ['baltika7', 'cases/baltika7-1']];
 const R = new URLSearchParams(location.search).get('r') === 'btl' ? 'btl' : 'atl', OTHER = R === 'atl' ? 'btl' : 'atl';
-const LIST = SHOTS.filter(([id]) => CASES[id] && CASES[id].dir === R).map(([id, img]) => ({ id, img: `assets/${img}.jpg`, c: CASES[id] }));
+const LIST = SHOTS.filter(([id]) => CASES[id] && CASES[id].dir === R).map(([id, img]) => ({ id, img: `assets/${img}.jpg`, c: CASES[id] }))
+  .map((x, i) => [x, i]).sort((a, b) => yearOf(b[0].id) - yearOf(a[0].id) || a[1] - b[1]).map(([x]) => x);   // по свежести, сверху новые
 const SUB = { atl: 'кампании, которые продолжаются без нас', btl: 'гости приходят зрителями — и становятся участниками' };
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;

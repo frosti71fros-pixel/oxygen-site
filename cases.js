@@ -1013,3 +1013,12 @@ for (const [id, o] of Object.entries(OX)) {
   if (FLOW[id] && FLOW[id].length) { c.flow = FLOW[id]; c.noMedia = false; }
   else { c.how = (c.how || []).concat(o.media); if (o.media.length) c.noMedia = false; }
 }
+
+// ===== правки Антона 08.12 =====
+// превью «Синегривого льва» — актуальный образ маскота
+CASES.lion.cover = 'assets/dp/lion-2.jpg';
+// убраны кейсы: «превращай расход в доход», «digital-кейсы», «3d-туры», «технический мерчандайзинг»
+for (const id of ['optiCampaign', 'digital', 'tours3d', 'merchandising']) { delete CASES[id]; for (const d in ORDER) ORDER[d] = ORDER[d].filter(x => x !== id); }
+// в обоих направлениях — по свежести: сверху самые новые; без года — в конце, в прежнем порядке
+export const yearOf = id => { const m = String(CASES[id]?.pass?.год ?? '').match(/\d{4}/g); return m ? Math.max(...m.map(Number)) : -1; };
+for (const d in ORDER) ORDER[d] = ORDER[d].map((id, i) => [id, i]).sort((a, b) => yearOf(b[0]) - yearOf(a[0]) || a[1] - b[1]).map(([id]) => id);
