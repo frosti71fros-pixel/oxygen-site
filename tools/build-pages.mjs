@@ -69,6 +69,8 @@ for (const id of ids) {
     for (const it of fl) {
       // на старом сайте списки (города) шли столбиком — при разборе склеились в одно слово, разделяем
       if (it[0] === 'txt') { flush(); const s = it[1].replace(/([а-яё])([А-ЯЁ])/g, '$1, $2'); html.push(s.length < 60 && !/[.!?…:;,]$/.test(s) ? `<h3>${esc(s)}</h3>` : `<p>${esc(s).replace(/\n/g, '<br>')}</p>`); continue; }
+      if (it[0] === 'br') { flush(); continue; }   // разрыв: следующий ряд картинок начинается заново
+      if (it[0] === 'embed') { flush(); html.push(`<figure class="fw"><div style="position:relative;aspect-ratio:16/9;border-radius:inherit;overflow:hidden"><iframe src="${esc(it[1])}" title="${esc(c.title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div></figure>`); continue; }
       if (it[4] > 0 && it[4] < 700) { row.push(it); continue; }
       flush(); html.push(`<figure class="fw">${media(it)}</figure>`); }
     flush(); return `<section class="flow"><h2>о проекте</h2>${html.join('')}</section>`; };

@@ -1722,7 +1722,7 @@ addEventListener('keydown', e => { if (e.key !== 'Tab' || !TRAP.el) return; cons
   const show = r => {
     L.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.t === r; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     grid.innerHTML = items(r).map((c, k) => { const k_ = CASES[c.id] || {}, ps = k_.pass || {}, src = img(c);
-      return `<a href="cases/${c.id}.html" data-id="${c.id}" style="animation-delay:${Math.min(k, 14) * 45}ms"${c.id === capId ? ' class="cur"' : ''}><span class="imw"><span class="im">${src ? `<img src="${src}" alt="" loading="lazy">` : ''}</span></span><b>${k_.title || c.id}</b><span class="m">${[ps.клиент, ps.год].filter(x => x && x !== '—').join(' · ')}</span></a>`; }).join('');
+      return `<a href="cases/${c.id}.html" data-id="${c.id}" style="animation-delay:${Math.min(k, 14) * 45}ms" class="${[k % 10 === 0 || k % 10 === 7 ? 'big' : '', c.id === capId ? 'cur' : ''].join(' ').trim()}"><span class="imw"><span class="im">${src ? `<img src="${src}" alt="" loading="lazy">` : ''}</span></span><b>${k_.title || c.id}</b><span class="m">${[ps.клиент, ps.год].filter(x => x && x !== '—').join(' · ')}</span></a>`; }).join('');
     grid.scrollTop = 0; L.scrollTop = 0; };
   L.querySelectorAll('.tabs button').forEach(b => { b.addEventListener('click', () => show(b.dataset.t)); });
   const open = () => { show(ROUTE === 'btl' ? 'btl' : 'atl'); L.classList.add('on'); html.classList.add('lock'); trapOpen(L, L.querySelector('.tabs button.on')); };
