@@ -29,7 +29,7 @@ function mulberry(a) { return () => { a |= 0; a = a + 0x6d2b79f5 | 0; let t = Ma
 // ---------- модель ----------
 let MODEL = null;
 export async function loadBotModel() {
-  const g = await new GLTFLoader().loadAsync('/megafps/assets/enemies/RobotExpressive.glb');
+  const g = await new GLTFLoader().loadAsync('assets/enemies/RobotExpressive.glb');
   g.scene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(g.scene, true);
   const h = box.max.y - box.min.y, k = (P.H + 2 * P.R) / h;   // рост бота = рост капсулы игрока (≈11.3)

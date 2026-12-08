@@ -101,12 +101,12 @@ function bakedMat(lm, ck) {
 
 export async function loadWorld(scene, onProgress = () => {}) {
   const texL = new THREE.TextureLoader(), gl = new GLTFLoader();
-  const stain = await texL.loadAsync('/assets/concrete/stain.jpg'); stain.wrapS = stain.wrapT = THREE.RepeatWrapping; U.tStain.value = stain;
-  const scales = await (await fetch('/assets/baked/scales.json')).json();
+  const stain = await texL.loadAsync('../assets/concrete/stain.jpg'); stain.wrapS = stain.wrapT = THREE.RepeatWrapping; U.tStain.value = stain;
+  const scales = await (await fetch('../assets/baked/scales.json')).json();
   const meshes = [], colGeos = [];
   let done = 0;
   await Promise.all(NAMES.map(async n => {
-    const [g, t] = await Promise.all([gl.loadAsync(`/assets/baked/${n}.glb`), texL.loadAsync(`/assets/baked/${n}.jpg`)]);
+    const [g, t] = await Promise.all([gl.loadAsync(`../assets/baked/${n}.glb`), texL.loadAsync(`../assets/baked/${n}.jpg`)]);
     t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 8; t.needsUpdate = true;
     const mt = bakedMat(t, BAKE_K[n] * GAME_K[n] * Math.min(scales[n], 40));
     g.scene.updateMatrixWorld(true);
