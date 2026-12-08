@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ru" class="lock">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oxygen — AI-first рекламное агентство из Петербурга</title>
+<meta name="description" content="AI-first рекламное агентство из Петербурга: федеральные кампании, бренд-зоны и ивенты, продакшн полного цикла. Здесь идеи разгораются, а не тлеют в рутине">
+<meta name="robots" content="noindex, nofollow"><!-- черновик: снять на боевом домене (и пересобрать страницы: INDEX=1 node tools/build-pages.mjs) -->
+<link rel="canonical" href="https://oxygen-agency.ru/">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="Oxygen">
+<meta property="og:title" content="Oxygen — топливо ваших идей"><meta property="og:description" content="AI-first рекламное агентство из Петербурга: федеральные кампании, бренд-зоны и ивенты, продакшн полного цикла. Здесь идеи разгораются, а не тлеют в рутине"><meta property="og:url" content="https://oxygen-agency.ru/">
+<meta property="og:image" content="https://oxygen-agency.ru/assets/og/home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#010101">
+<link rel="icon" href="assets/iskra.svg"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["Organization", "ProfessionalService"], "@id": "https://oxygen-agency.ru/#org", "name": "Oxygen", "url": "https://oxygen-agency.ru/", "logo": "https://oxygen-agency.ru/assets/logo.svg", "image": "https://oxygen-agency.ru/assets/og/home.jpg", "description": "AI-first рекламное агентство из Петербурга: федеральные кампании, бренд-зоны и ивенты, продакшн полного цикла", "slogan": "Топливо ваших идей", "foundingDate": "2007", "email": "ask@oxygen-agency.ru", "telephone": "+7 812 679-05-59", "address": {"@type": "PostalAddress", "streetAddress": "набережная Мойки, 37", "addressLocality": "Санкт-Петербург", "addressCountry": "RU"}, "areaServed": "RU", "knowsAbout": ["рекламные кампании", "ATL", "BTL", "AI-продакшн", "брендинг", "бренд-зоны", "ивенты", "MICE", "спортивный маркетинг", "продакшн", "мерч", "дизайн"]}, {"@type": "WebSite", "@id": "https://oxygen-agency.ru/#site", "url": "https://oxygen-agency.ru/", "name": "Oxygen", "inLanguage": "ru", "publisher": {"@id": "https://oxygen-agency.ru/#org"}}]}</script>
+<style>
+@font-face{font-family:"TT";src:url("assets/fonts/tiktok-sans.woff2") format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"AP";src:url("assets/fonts/anonymous-pro.woff2") format("woff2");font-display:swap}
+:root{--bg:#010101;--cream:#E1D9CF;--red:#F40709;--mute:#8d867e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--cream)}
+html.lock,html.lock body{overflow:hidden}
+body{font:400 17px/1.45 "TT",system-ui,sans-serif;font-variation-settings:"opsz" 36,"wdth" 100;overflow-x:hidden}
+canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+#scroll{height:7500vh;position:relative;z-index:-1}
+.t{font-family:"AP",monospace;font-size:13px;letter-spacing:.04em}
+header{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:22px 28px}
+header img{height:clamp(28px,2.6vw,38px);display:block}
+header nav{display:flex;gap:12px;align-items:flex-start;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}   /* меню — по центру шапки */
+@media(max-width:760px){header nav{position:static;transform:none;gap:6px}header .pill{padding:10px 14px;font-size:14px}}
+/* кнопки шапки: скруглённые, из тёмного матового стекла; при наведении из центра разливается «жидкий» градиент Oxygen */
+.pill,.btn{position:relative;isolation:isolate;overflow:hidden;display:inline-block;color:var(--cream);text-decoration:none;text-transform:lowercase;font:15px/1 "TT",sans-serif;letter-spacing:.01em;padding:12px 22px;border-radius:40px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 60%),rgba(10,8,8,.8);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.35);
+  transition:border-color .3s,box-shadow .3s}
+.pill::before,.btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ffd9c4 0%,rgba(255,217,196,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;clip-path:circle(0% at 50% 50%);transition:clip-path .38s cubic-bezier(.3,.7,.2,1);animation:pillFlow 1.1s ease-in-out infinite alternate;animation-play-state:paused}
+.pill::after,.btn::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(90px circle at var(--mx,50%) var(--my,50%),rgba(255,220,196,.55),rgba(255,120,80,.12) 45%,transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .3s}
+.pill:hover,.pill:focus-visible,.btn:hover,.btn:focus-visible{border-color:rgba(244,7,9,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 8px 30px rgba(244,7,9,.35)}
+.pill:hover::before,.pill:focus-visible::before,.btn:hover::before,.btn:focus-visible::before{clip-path:circle(75% at 50% 50%);animation-play-state:running}.pill:hover::after,.btn:hover::after{opacity:1}
+.pill:focus-visible{outline:none}
+@keyframes pillFlow{0%{background-position:0% 0%}50%{background-position:100% 40%}100%{background-position:30% 100%}}@media(prefers-reduced-motion:reduce){.pill::before{animation:none}}
+#list{position:fixed;inset:0;z-index:25;background:rgba(1,1,1,.985);overflow-y:auto;opacity:0;pointer-events:none;transition:opacity .35s}#list.on{opacity:1;pointer-events:auto}
+#list .in{max-width:1280px;margin:0 auto;padding:110px 28px 80px;display:grid;grid-template-columns:1fr 1fr;gap:40px 64px}
+#list h3{font:13px "AP",monospace;color:var(--red);font-weight:400;margin-bottom:14px;display:flex;justify-content:space-between;border-bottom:1px solid #2a2724;padding-bottom:12px}#list h3 i{font-style:normal;color:var(--mute)}
+#list a{display:grid;grid-template-columns:3ch 1fr;gap:0 16px;align-items:baseline;color:var(--cream);text-decoration:none;padding:9px 0;border-bottom:1px solid #1b1917;transition:color .2s}
+#list a b{font-weight:520;font-size:clamp(22px,2.3vw,36px);line-height:1.05;letter-spacing:-.01em}#list a i{font-style:normal;font:12px "AP",monospace;color:var(--mute)}#list a span{grid-column:2;color:var(--mute);font-size:14px;margin-top:3px}
+#list a:hover{color:var(--red)}#list a.cur b::after{content:" ●";color:var(--red);font-size:.5em;vertical-align:middle}
+#list .x{position:fixed;top:22px;right:28px;z-index:26}
+#peek{position:fixed;z-index:27;width:260px;aspect-ratio:16/10;object-fit:cover;pointer-events:none;opacity:0;transform:translate(24px,-50%) scale(.96);transition:opacity .2s,transform .2s;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.6)}#peek.on{opacity:1;transform:translate(24px,-50%) scale(1)}
+@media(max-width:760px){#list .in{grid-template-columns:1fr}#peek{display:none}}
+/* развилка: экран делится пополам — ATL слева, BTL справа; огонёк уезжает к стороне под курсором */
+#route{position:fixed;inset:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;opacity:0;pointer-events:none;transition:opacity .6s}#route.on{opacity:1;pointer-events:auto}
+#route button{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:flex-start;justify-content:center;padding:28vh 1.5vw 0;cursor:pointer;color:var(--cream);transition:background .5s}
+#route .in{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(36px,6vh,72px);text-align:left}   /* подзаголовок — по левому краю слова */
+#route b{--mx:0;position:relative;display:inline-block;font-weight:560;font-size:min(29vw,56vh);line-height:.8;letter-spacing:-.05em;color:#0a0808;transform-origin:left bottom;transition:color .35s,transform .5s cubic-bezier(.2,.8,.2,1)}#route b .gd-base{position:relative;z-index:2;filter:blur(1.2px);transition:filter .35s}   /* неактивные — тёмные, с тонкой кромкой и лёгким блюром (не пропадают на чёрном) */
+/* под словом: один светящийся дубликат (красный градиент в черноту, сильно размыт, крупнее слова) — за рифлёным стеклом; всё на GPU, без JS по кадрам */
+#route b .gd-glow{position:absolute;left:0;top:0;z-index:0;white-space:nowrap;pointer-events:none;opacity:0;-webkit-text-stroke:0;color:transparent;background:linear-gradient(180deg,#ff7a4a 0%,#f40709 38%,#8a0005 70%,rgba(1,1,1,0) 100%);-webkit-background-clip:text;background-clip:text;filter:blur(18px);transform:translateX(calc(var(--mx) * 18%)) scale(1.24);transform-origin:50% 50%;will-change:transform,opacity;transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
+/* рифлёное стекло: тонкие вертикальные рёбра — блик по краю, тень в желобке; медленно плывут (CSS-анимация) */
+#route b::after{--rw:calc(min(29vw,56vh) * .045);content:"";position:absolute;left:-14%;right:-14%;top:-38%;bottom:-38%;z-index:1;pointer-events:none;opacity:0;transition:opacity .45s;background:linear-gradient(90deg,rgba(255,210,190,0) 0,rgba(255,210,190,.2) 50%,rgba(255,210,190,0) 100%) 0 0/40% 100% no-repeat,repeating-linear-gradient(90deg,rgba(255,235,225,.10) 0,rgba(255,235,225,.02) 22%,rgba(0,0,0,.45) 62%,rgba(255,235,225,.06) 100%) 0 0/var(--rw) 100%;-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 100%);mask:radial-gradient(closest-side,#000 30%,transparent 100%);animation:ribsR 3.4s linear infinite;animation-play-state:paused;will-change:opacity}#route button[data-r=atl] b::after{animation-name:ribsL}   /* края растушёваны до нуля; световая волна по рёбрам: ATL — справа налево, BTL — слева направо */
+#route button:hover b::after,#route button:focus-visible b::after{opacity:1;animation-play-state:running}@keyframes ribsR{from{background-position:-70% 0,0 0}to{background-position:170% 0,calc(var(--rw) * 6) 0}}@keyframes ribsL{from{background-position:170% 0,0 0}to{background-position:-70% 0,calc(var(--rw) * -6) 0}}
+#route button:hover b .gd-glow,#route button:focus-visible b .gd-glow{opacity:1}
+#route em{font-style:normal;font-size:clamp(15px,1.3vw,19px);line-height:1.3;max-width:26ch;color:var(--mute);padding-left:calc(min(29vw,56vh) * .085);transition:color .35s}
+#route button:hover b,#route button:focus-visible b{color:var(--cream);transform:scale(1.03)}#route button:hover b .gd-base,#route button:focus-visible b .gd-base{filter:none}#route button:hover em,#route button:focus-visible em{color:var(--cream)}   /* при наведении — бежевые, чёткие */
+
+#route button:focus-visible{outline:none}
+/* клик: блок вспыхивает (без контура) — и шторкой в раздел */
+#route button.sel{background:radial-gradient(70% 60% at 50% 62%,rgba(244,7,9,.18),rgba(244,7,9,0) 70%)}
+#route button.sel b{color:var(--cream)}#route button.sel em{color:var(--cream)}
+#route .go{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);font:clamp(16px,1.35vw,22px)/1.35 "AP",monospace;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--red);text-shadow:0 0 18px rgba(244,7,9,.55);pointer-events:none;white-space:nowrap}   /* «выберите направление» — по центру, в две строки, красным */
+/* полоса с огоньком на развилке — поверх заголовков: тот же путь, что в 3D, повторён тонкой светящейся линией в слое над текстом */
+#forkline{position:fixed;inset:0;z-index:7;width:100vw;height:100vh;pointer-events:none;opacity:0;transition:opacity .4s;overflow:visible}#forkline.on{opacity:1}
+#forkline path{fill:none;stroke:#ff3b2a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,40,30,.9)) drop-shadow(0 0 14px rgba(244,7,9,.6))}
+#nshade{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .7s;background:linear-gradient(to right,rgba(1,1,1,.82),rgba(1,1,1,.55) 30%,rgba(1,1,1,0) 55%)}#nshade.on{opacity:1}
+#note{position:fixed;left:28px;bottom:14vh;z-index:4;max-width:520px;opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s;pointer-events:none}#note.on{opacity:1;transform:none}
+#note .t{color:var(--red)}#note h2{font-weight:520;font-size:clamp(30px,3vw,48px);line-height:.98;letter-spacing:-.01em;margin-top:10px}#note p{margin-top:12px;font-size:17px;max-width:40ch}
+#note .num{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin-top:14px;align-items:baseline}#note .num b{font-weight:520;font-size:clamp(34px,3.4vw,54px);line-height:1;letter-spacing:-.02em}#note .num span{color:#b4aca3;font-size:15px}
+@media(max-width:760px){#note{left:16px;right:16px}#route{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#route button{align-items:center;padding:0 6vw}
+  /* развилка на телефоне: ATL и BTL — плашки (видно, что нажимаются), фраза по центру — на тёмной подложке */
+  #route{grid-template-rows:1fr 1fr;gap:96px;padding:96px 16px 92px}
+  #route button{align-items:stretch;padding:0}
+  #route .in{width:100%;justify-content:space-between;gap:14px;padding:22px 22px 20px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 46%),rgba(12,9,9,.62);border:1px solid rgba(225,217,207,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.45);transition:border-color .5s,background .5s}
+  #route b{font-size:min(26vw,19vh)}#route em{padding-left:0;font-size:16px;color:#cfc7bd}
+  #route .in::after{content:"смотреть кейсы";align-self:flex-start;font:500 16px/1 "TT",sans-serif;color:var(--cream);padding:15px 26px;border-radius:40px;border:1px solid rgba(244,7,9,.75);background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ff9d7a 0%,rgba(255,157,122,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;animation:pillFlow 2.2s ease-in-out infinite alternate;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 28px rgba(244,7,9,.35)}
+  /* обе плашки сразу «горят»: бежевые чёткие буквы, свечение под словом, красная кромка */
+  #route b{color:var(--cream)!important}#route b .gd-base{filter:none!important}#route b .gd-glow{opacity:.85!important}#route b::after{opacity:1!important;animation-play-state:running!important}
+  #route em{color:var(--cream)!important}
+  #route .in{border-color:rgba(244,7,9,.45)!important;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 46%),rgba(40,6,6,.6)!important}
+  #route[data-h=atl] button[data-r=atl] .in,#route[data-h=btl] button[data-r=btl] .in,#route button.sel .in{border-color:rgba(244,7,9,.55);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 46%),rgba(40,6,6,.6)}
+  /* попап «связаться»: почта и телефон над кнопкой, кнопка на всю ширину */
+  #form form .two{grid-template-columns:1fr}   /* имя и компания — в две строки */
+  #form form .row{flex-direction:column-reverse;align-items:stretch;gap:18px}
+  #form form .cts{align-items:flex-start;gap:6px;font-size:15px}
+  #form form .row .btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:64px;padding:0 24px;font-size:20px;line-height:1;text-align:center;white-space:nowrap}
+  #forkline{z-index:5}   /* лента идёт под плашками, огонёк виден в просвете по центру */
+  #route .go{top:50%;padding:12px 26px;white-space:nowrap;font-size:13px;letter-spacing:.12em;background:none}#route .go br{display:none}   /* фраза по центру экрана, в одну строку */
+  #route .go::before{content:"";position:absolute;inset:-14px -30px;z-index:-1;border-radius:50%;background:rgba(1,1,1,.78);filter:blur(16px)}   /* мягкое размытое затемнение под ней */
+}
+#form{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(1,1,1,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .35s}
+#form.on{opacity:1;pointer-events:auto}
+#form form{width:min(480px,calc(100vw - 32px));transform:translateY(12px);transition:transform .35s}#form.on form{transform:none}
+#form h2{font-weight:520;font-size:clamp(34px,3.6vw,52px);line-height:.95;letter-spacing:-.01em;margin:10px 0 28px}
+#form .t{color:var(--red)}
+#form label{display:block;margin-bottom:18px}#form label span{display:block;color:var(--mute);margin-bottom:6px}
+#form input,#form textarea{width:100%;background:none;border:0;border-bottom:1px solid #3a3632;color:var(--cream);font:17px/1.4 "TT",sans-serif;padding:6px 0 10px;outline:none;resize:none;transition:border-color .25s}
+#form input:focus,#form textarea:focus{border-color:var(--red)}
+#form .row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px}
+
+#form .x{position:fixed;top:22px;right:28px;border-color:var(--mute);font-size:14px;padding:8px 16px}#form .x:hover{background:none;border-color:var(--cream)}
+#form .ok{display:none;color:var(--cream)}
+#form .ask{border:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px}#form .ask legend{color:var(--mute);margin-bottom:10px}#form .ask label{margin:0;cursor:pointer}#form .ask input{position:absolute;opacity:0;width:1px;height:1px}#form .ask span{display:inline-block;border:1px solid #3a3632;border-radius:40px;padding:7px 14px;font-size:14px;transition:background .2s,border-color .2s}#form .ask input:checked+span{background:var(--red);border-color:var(--red);color:var(--cream)}#form .ask input:focus-visible+span{outline:2px solid var(--cream)}
+#form .two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#form .pd{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute)}#form .pd input{width:auto;margin-top:3px;accent-color:var(--red)}#form .pd a{color:var(--cream)}#form .note{font-size:13px;color:var(--mute);margin:-6px 0 4px}#form .cts{display:flex;flex-direction:column;align-items:flex-end;font:13px "AP",monospace}#form .cts a{color:var(--mute);text-decoration:none}#form .cts a:hover{color:var(--cream)}
+#form{overflow-y:auto}#form form{margin:auto;padding:70px 0 40px}#form.sent .ok{display:block}#form.sent label,#form.sent .row,#form.sent .ask,#form.sent .two,#form.sent .note{display:none}
+.ov{position:fixed;z-index:4;max-width:520px;opacity:0;transition:opacity .5s;pointer-events:none}
+.ov.on{opacity:1}
+/* кадр с H1: заголовок слева сверху от ленты, подзаголовок справа ниже; появляются по очереди */
+.ov.hero{inset:0;max-width:none;transition:opacity .4s}
+.ov.hero h1{position:absolute;left:clamp(16px,5vw,96px);top:20vh;font-size:clamp(54px,7.6vw,146px);opacity:0;transform:translateY(22px);transition:opacity .9s ease-out,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.ov.hero .sub{position:absolute;left:61vw;top:58vh;margin:0;max-width:26ch;font-size:clamp(22px,2.15vw,38px);line-height:1.35;opacity:0;transform:translateY(22px);transition:opacity .9s ease-out .45s,transform 1.1s cubic-bezier(.2,.8,.2,1) .45s}
+.ov.hero.on h1,.ov.hero.on .sub{opacity:1;transform:none}
+@media(max-width:760px){.ov.hero h1{top:auto;bottom:calc(14vh + 11.5em * 0.42);font-size:clamp(44px,12.5vw,60px)}.ov.hero .sub{top:auto;bottom:10vh;left:16px;right:16px;font-size:18px}}
+
+.ov h1{font-weight:520;font-size:clamp(56px,7.4vw,124px);line-height:.9;letter-spacing:-.02em}
+.ov h2{font-weight:520;font-size:clamp(34px,3.6vw,58px);line-height:.95;letter-spacing:-.01em}
+.ov p,.ov .sub{margin-top:14px;font-size:18px;max-width:34ch;font-weight:400;line-height:1.45;letter-spacing:0}
+.ov .t{color:var(--red)}
+.c{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;max-width:none;transition:opacity 1.6s}.c h1,.c .hh{font-weight:520;font-size:clamp(48px,6.4vw,112px);line-height:.9;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 40px rgba(0,0,0,.45)}.c .t{display:block;margin-bottom:16px}
+/* финал: экран чуть затемняется, фраза — белая */
+/* под фразой — две кнопки: на другое направление и «связаться с нами» */
+.c .fin{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:clamp(28px,4vh,48px)}.c .fin .pill{font-size:17px;padding:15px 28px}#finSw{text-transform:none}.ov.c.on .fin{pointer-events:auto}
+@media(max-width:760px){.c .fin .pill.cta{position:relative;right:auto;bottom:auto}}
+.ov.endshade{inset:0;max-width:none;z-index:3;background:radial-gradient(70% 70% at 50% 50%,rgba(0,0,0,.42),rgba(0,0,0,.6));transition:opacity 1.6s}
+/* подпись к ролику — слева от экрана, когда он крупно в кадре */
+.ov.reelcap{left:clamp(16px,3.5vw,64px);top:50%;transform:translateY(-50%);max-width:min(14vw,260px);transition:opacity .8s}
+.ov.reelcap .t{color:var(--red)}.ov.reelcap b{display:block;font-weight:520;font-size:clamp(22px,2vw,34px);line-height:1;letter-spacing:-.01em;margin-top:0}.ov.reelcap p{font-size:clamp(14px,1.05vw,17px);margin-top:12px;color:#b4aca3;line-height:1.4}
+@media(max-width:760px){.ov.reelcap{top:auto;bottom:16vh;transform:none;max-width:70vw}}
+#case{position:fixed;right:6vw;top:50%;z-index:4;width:min(440px,36vw);opacity:0;transform:translateY(calc(-50% + 14px));transition:opacity .5s,transform .5s;pointer-events:none}#case.on{opacity:1;transform:translateY(-50%);pointer-events:auto}#case.left{right:auto;left:6vw}#shade{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .7s;background:linear-gradient(to left,rgba(1,1,1,.78),rgba(1,1,1,.5) 28%,rgba(1,1,1,0) 52%)}#shade.left{background:linear-gradient(to right,rgba(1,1,1,.78),rgba(1,1,1,.5) 28%,rgba(1,1,1,0) 52%)}#shade.on{opacity:1}@media(max-width:760px){#shade,#shade.left{background:linear-gradient(to top,rgba(1,1,1,.8),rgba(1,1,1,0) 50%)}}
+#case .btn,#page .btn{margin-top:24px}
+#case .t .num{font-size:clamp(18px,1.4vw,24px);color:var(--cream);letter-spacing:.04em;margin-right:2px}
+#page{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;opacity:0;pointer-events:none;transition:opacity .4s}#page.on{opacity:1;pointer-events:auto}
+#page .in{max-width:1100px;margin:0 auto;padding:110px 28px 120px}#page h1{font-weight:520;font-size:clamp(48px,7vw,112px);line-height:.9;letter-spacing:-.02em;margin:14px 0 26px}
+#page .x{position:fixed;top:22px;right:28px;z-index:21;color:var(--cream);background:none;border:1px solid var(--mute);border-radius:40px;padding:8px 16px;font:14px "TT",sans-serif;cursor:pointer}
+#page .ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 28px;border-top:1px solid #2a2724;padding-top:18px;margin-bottom:44px}#page .ps b{display:block;color:var(--mute);font:13px "AP",monospace;font-weight:400;margin-bottom:4px}
+#page h3{font:13px "AP",monospace;color:var(--red);font-weight:400;margin:40px 0 10px}#page p.big{font-size:clamp(20px,2vw,28px);line-height:1.25;max-width:40ch}
+#page .ti{display:grid;grid-template-columns:1fr 1fr;gap:20px 56px}#page .ti h3{margin-top:0}
+#page .steps{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:30px 56px;margin-top:8px}#page .steps li{display:grid;grid-template-columns:auto 1fr;gap:18px;border-top:1px solid #2a2724;padding-top:16px}
+#page .steps .n{font:400 clamp(26px,2.6vw,40px)/1 "AP",monospace;color:var(--red);min-width:2.4ch}#page .steps b{font-weight:520;font-size:20px;line-height:1.2}#page .steps p{margin-top:6px;color:var(--mute);font-size:16px;line-height:1.4}
+#page .gal{display:flex;flex-direction:column;gap:clamp(28px,4vw,64px);margin-top:clamp(28px,4vw,64px)}#page .gal figure{margin:0}#page .gal figure img{border-radius:14px}   /* картинки одной лентой, без плитки */
+#page .q{margin:64px 0 0;border-left:2px solid var(--red);padding:6px 0 6px 32px;max-width:900px}#page .q p{font-weight:420;font-size:clamp(24px,2.5vw,38px);line-height:1.18;letter-spacing:-.01em}#page .q p::before{content:"«"}#page .q p::after{content:"»"}#page .q cite{display:block;margin-top:18px;font:13px "AP",monospace;color:var(--mute);font-style:normal}
+#page .cta{margin-top:56px}
+@media(max-width:760px){#page .ti,#page .steps,#page .gal{grid-template-columns:1fr}}
+#page figure{margin-top:28px}#page figure img{width:100%;display:block}#page figcaption{margin-top:8px;color:var(--mute);font-size:15px}#page figcaption b{color:var(--cream);font-weight:520}
+#page .res{display:flex;flex-wrap:wrap;gap:28px 56px;margin-top:10px}#page .res div{font-size:15px;color:var(--mute)}#page .res b{display:block;color:var(--cream);font-size:clamp(56px,7vw,120px);font-weight:520;line-height:.9;letter-spacing:-.03em;margin-bottom:10px;white-space:nowrap}#page .res div{max-width:260px}
+@media(max-width:760px){#case{top:auto;bottom:calc(7vh + 58px);left:16px;right:16px;width:auto;transform:translateY(14px)}#case.on{transform:none}#case.left{left:16px}}#case h2{font-weight:520;font-size:clamp(34px,3.4vw,56px);line-height:.95;margin-top:8px}#case .t{color:var(--red)}#case .m{margin-top:10px;color:var(--mute);font-family:"AP",monospace;font-size:13px}#case p{margin-top:10px;font-size:16px}
+.l{left:28px;bottom:12vh}.r{right:28px;bottom:12vh;text-align:right}.r p{margin-left:auto}
+#pct{position:fixed;right:28px;bottom:22px;z-index:5;color:var(--mute)}
+/* прелоадер: знак крутится, вокруг — контур-кольцо заполняется по загрузке, внизу крупно проценты */
+#loader{position:fixed;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,4vh,44px);transition:opacity 1.2s ease-out}
+#loader .pl{position:relative;width:clamp(170px,30vmin,320px);aspect-ratio:1}
+#loader .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#loader .ring circle{fill:none;vector-effect:non-scaling-stroke}
+#loader .ring .tr{stroke:rgba(244,7,9,.16);stroke-width:1.5}
+#loader .ring .pr{stroke:var(--red);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 6px rgba(244,7,9,.8))}
+#loader .pl img{position:absolute;left:21%;top:21%;width:58%;height:58%;object-fit:contain;filter:drop-shadow(0 0 22px rgba(244,7,9,.7)) drop-shadow(0 0 70px rgba(255,90,60,.3));animation:spin 3.6s linear infinite}
+#loader .pc{font-weight:520;font-size:clamp(64px,11vw,168px);line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--cream)}
+#loader .pc small{font-size:.42em;letter-spacing:0;color:var(--red);margin-left:.08em;vertical-align:.95em}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loader.done{opacity:0;pointer-events:none}
+/* кнопка на плашке шоурила и окно ролика */
+/* «плей» — тёмное полупрозрачное стекло, как кнопки шапки; при наведении из центра разливается наш градиент */
+#reelBtn{position:fixed;left:0;top:0;z-index:5;width:clamp(64px,6vw,92px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.9);display:grid;place-items:center;padding:0;isolation:isolate;overflow:hidden;border-radius:50%;cursor:pointer;opacity:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 60%),rgba(10,8,8,.8);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.45);
+  transition:opacity .45s,transform .35s,border-color .3s,box-shadow .3s}
+#reelBtn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ffd9c4 0%,rgba(255,217,196,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;clip-path:circle(0% at 50% 50%);transition:clip-path .38s cubic-bezier(.3,.7,.2,1);animation:pillFlow 1.1s ease-in-out infinite alternate;animation-play-state:paused}
+#reelBtn.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+#reelBtn:hover{transform:translate(-50%,-50%) scale(1.06);border-color:rgba(244,7,9,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 34px rgba(244,7,9,.4)}#reelBtn:hover::before{clip-path:circle(75% at 50% 50%);animation-play-state:running}
+#reelBtn i{display:block;margin-left:12%;border-left:calc(clamp(64px,6vw,92px)*.24) solid var(--cream);border-top:calc(clamp(64px,6vw,92px)*.15) solid transparent;border-bottom:calc(clamp(64px,6vw,92px)*.15) solid transparent}
+#reel{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(1,1,1,.94);opacity:0;pointer-events:none;transition:opacity .35s}#reel.on{opacity:1;pointer-events:auto}
+#reel video{width:min(1280px,92vw);max-height:84vh;aspect-ratio:16/9;background:#000;display:block}
+#reel .x{position:fixed;top:22px;right:28px;color:var(--cream);background:none;border:1px solid var(--mute);border-radius:40px;padding:8px 16px;font:14px "TT",sans-serif;cursor:pointer}#reel .x:hover{border-color:var(--cream)}
+/* подсказка «листайте»: мышь с бегущим колёсиком и стрелки вниз */
+.ov.hint{left:50%;bottom:clamp(56px,11vh,110px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--cream);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.sh .ms{width:28px;height:44px;border:2px solid var(--cream);border-radius:16px;position:relative}.sh .ms::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:var(--red);animation:wheel 1.6s ease-in-out infinite}
+.sh .ch{display:flex;flex-direction:column;align-items:center;margin-top:-4px}.sh .ch i{width:10px;height:10px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg);margin-top:-3px;animation:chev 1.6s ease-in-out infinite}.sh .ch i+i{animation-delay:.2s}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:0}}
+@keyframes chev{0%,100%{opacity:.15}50%{opacity:1}}
+.lc{text-transform:lowercase}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){#loader .pl img,.sh .ms::after,.sh .ch i{animation:none}.ov,#case,#note,#route,#arrows,#list,#form,#fade{transition-duration:.01s!important}}
+/* в кейсах — та же иконка «листайте вниз», что на главной (клик — следующий кейс) */
+#arrows{position:fixed;left:50%;bottom:clamp(56px,11vh,110px);z-index:6;transform:translate(-50%,8px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}#arrows.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#arrows button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--cream);font:13px "TT",sans-serif;letter-spacing:.12em;text-transform:uppercase;transition:opacity .25s}#arrows button:disabled{opacity:.25;cursor:default}#arrows button:focus-visible{outline:2px solid var(--red);outline-offset:6px;border-radius:8px}
+/* крестик в кружке — во всех окнах */
+#form .x,#list .x,#page .x,#reel .x,#jobs .x{position:fixed;top:18px;right:24px;width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(225,217,207,.4);background:rgba(1,1,1,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--cream);cursor:pointer;transition:background .25s,border-color .25s}
+#form .x:hover,#list .x:hover,#page .x:hover,#reel .x:hover,#jobs .x:hover{background:var(--red);border-color:var(--red)}
+#form .x svg,#list .x svg,#page .x svg,#reel .x svg,#jobs .x svg{transition:transform .35s}#form .x:hover svg,#list .x:hover svg,#page .x:hover svg,#reel .x:hover svg,#jobs .x:hover svg{transform:rotate(90deg)}
+/* форма и вакансии — на чёрной плашке, крестик — у её правого верхнего угла */
+#form form,#jobs .card{position:relative;background:#070707;border:1px solid #221f1d;border-radius:28px;padding:clamp(28px,3.4vw,52px);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+#form form{width:min(560px,calc(100vw - 32px));margin:auto}#form form{padding-top:clamp(28px,3.4vw,52px)}
+#form form .x,#jobs .card .x{position:absolute;top:0;right:-68px}
+@media(max-width:760px){#form form .x,#jobs .card .x{top:12px;right:12px;width:44px;height:44px}}
+#form{padding:40px 16px}
+/* вакансии */
+#jobs{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:40px 16px;background:rgba(1,1,1,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .35s;overflow-y:auto}#jobs.on{opacity:1;pointer-events:auto}
+#jobs .card{width:min(560px,calc(100vw - 32px))}#jobs .t{color:var(--red)}
+#jobs h2{font-weight:520;font-size:clamp(34px,3.6vw,52px);line-height:.95;letter-spacing:-.01em;margin:10px 0 22px}#jobs p{color:#b4aca3;max-width:40ch}
+#jobs .btn{margin-top:26px}
+/* большая красная кнопка «связаться с нами» — справа внизу на всём сайте */
+/* «связаться с нами» — справа в шапке, размер как у кнопок меню; красная, по ней плавает градиент; при наведении из центра — бежевая, текст чёрный */
+.pill.cta{border-color:rgba(244,7,9,.75);background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ff9d7a 0%,rgba(255,157,122,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;animation:pillFlow 2.2s ease-in-out infinite alternate;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 28px rgba(244,7,9,.35);transition:color .3s,border-color .3s,box-shadow .3s}
+.pill.cta::before{background:var(--cream);animation:none}
+.pill.cta::after{display:none}
+.pill.cta:hover,.pill.cta:focus-visible{color:#010101;border-color:var(--cream);box-shadow:0 8px 28px rgba(225,217,207,.25)}
+@media(max-width:760px){.pill.cta{position:fixed;right:16px;bottom:16px;z-index:7;padding:14px 20px}}
+@media(prefers-reduced-motion:reduce){.pill.cta{animation:none}}
+/* меню «кейсы»: слева большие табы ATL / BTL одна под другой, справа — сетка карточек с превью */
+#list .in{max-width:none;margin:0;padding:clamp(90px,12vh,120px) clamp(16px,4vw,72px) 80px;display:grid;grid-template-columns:minmax(240px,28vw) 1fr;gap:clamp(24px,4vw,72px);align-items:start}
+#list .tabs{position:sticky;top:clamp(90px,12vh,120px);display:flex;flex-direction:column;gap:clamp(8px,2vh,22px)}
+#list .tabs button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;color:var(--cream);opacity:.28;transition:opacity .3s,color .3s}
+#list .tabs button b{font-weight:560;font-size:clamp(84px,11vw,200px);line-height:.82;letter-spacing:-.05em}
+#list .tabs button i{font:520 clamp(17px,1.4vw,24px)/1.2 "TT",sans-serif;font-style:normal;letter-spacing:0;color:var(--mute);padding-left:.4vw}#list .tabs button.on i{color:var(--cream)}   /* счётчик кейсов — крупнее и плотнее */
+#list .tabs button:hover{opacity:.65}#list .tabs button.on{opacity:1;color:var(--red)}#list .tabs button:focus-visible{outline:none}
+#list .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(220px,19vw,320px),1fr));gap:clamp(22px,2.4vw,40px) clamp(16px,1.6vw,28px)}
+#list .grid a{display:flex;flex-direction:column;gap:10px;padding:0;border:0;color:var(--cream);text-decoration:none;opacity:0;animation:cardIn .55s cubic-bezier(.2,.8,.2,1) forwards}
+#list .grid .im{display:block;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#111 radial-gradient(60% 60% at 50% 50%,#1c0807,#0b0b0b)}
+#list .grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .4s;filter:saturate(.9)}
+#list .grid a:hover img{transform:scale(1.05);filter:saturate(1.1)}
+#list .grid a b{font-weight:520;font-size:clamp(18px,1.35vw,24px);line-height:1.1;letter-spacing:-.01em;transition:color .25s}#list .grid a:hover b{color:var(--red)}
+#list .grid a .m{grid-column:auto;margin:0;color:var(--mute);font-size:14px}
+#list .grid a.cur .im{outline:2px solid var(--red);outline-offset:3px}
+#list .grid a:focus-visible{outline:none}#list .grid a:focus-visible .im{outline:2px solid var(--cream);outline-offset:3px}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(max-width:760px){#list .in{grid-template-columns:1fr}#list .tabs{position:static;flex-direction:row;gap:24px}#list .tabs button b{font-size:64px}#list .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}#list .grid a b{overflow-wrap:anywhere;hyphens:auto}}
+@media(prefers-reduced-motion:reduce){#list .grid a{animation:none;opacity:1}}
+/* общий эффект «красный свет за рифлёным стеклом» (как у ATL / BTL): размытый светящийся дубликат текста + рёбра стекла поверх.
+   .fx — текст (название кейса, таб в меню); включается классом .fx-on или по :has(). На превью кейсов — то же стекло поверх картинки */
+.fx{position:relative;display:inline-block}
+.fx .gd-base{position:relative;z-index:2}
+.fx .gd-glow{position:absolute;left:0;top:0;width:100%;z-index:0;pointer-events:none;opacity:0;color:transparent;background:linear-gradient(180deg,#ff7a4a 0%,#f40709 38%,#8a0005 70%,rgba(1,1,1,0) 100%);-webkit-background-clip:text;background-clip:text;filter:blur(.07em);transform:scale(1.14);transform-origin:50% 50%;will-change:opacity;transition:opacity .45s}
+.fx::after,#list .grid .im::after{--rw:.045em;content:"";position:absolute;left:-12%;right:-12%;top:-30%;bottom:-30%;z-index:1;pointer-events:none;opacity:0;transition:opacity .45s;background:linear-gradient(90deg,rgba(255,210,190,0) 0,rgba(255,210,190,.2) 50%,rgba(255,210,190,0) 100%) 0 0/40% 100% no-repeat,repeating-linear-gradient(90deg,rgba(255,235,225,.10) 0,rgba(255,235,225,.02) 22%,rgba(0,0,0,.45) 62%,rgba(255,235,225,.06) 100%) 0 0/var(--rw) 100%;-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 100%);mask:radial-gradient(closest-side,#000 30%,transparent 100%);animation:ribsR 3.4s linear infinite;animation-play-state:paused}
+.fx.fx-on .gd-glow,#case:has(.pill:hover) h2.fx .gd-glow,#list .tabs button.on b.fx .gd-glow{opacity:1}
+.fx.fx-on::after,#case:has(.pill:hover) h2.fx::after,#list .tabs button.on b.fx::after{opacity:1;animation-play-state:running}
+#list .tabs button.on b.fx .gd-base{color:var(--red)}   /* выбранный раздел — красным, на свечении за стеклом */
+/* превью кейса при наведении: рёбра стекла с красным свечением — ПОД картинкой (выглядывают по краям), на самой картинке — наш переливающийся градиент, красная обводка */
+#list .grid .imw{position:relative;display:block}
+#list .grid .imw::before{--rw:12px;content:"";position:absolute;inset:-34px -32px;z-index:0;border-radius:0;-webkit-mask:linear-gradient(90deg,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%),linear-gradient(180deg,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%),linear-gradient(180deg,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%);mask-composite:intersect;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(90deg,rgba(255,210,190,0) 0,rgba(255,210,190,.28) 50%,rgba(255,210,190,0) 100%) 0 0/40% 100% no-repeat,repeating-linear-gradient(90deg,rgba(255,120,90,.35) 0,rgba(244,7,9,.25) 22%,rgba(0,0,0,.5) 62%,rgba(255,120,90,.25) 100%) 0 0/var(--rw) 100%,radial-gradient(closest-side,rgba(244,7,9,.85),rgba(140,0,5,.4) 60%,rgba(1,1,1,0) 100%);filter:blur(4px);animation:ribsR 3s linear infinite;animation-play-state:paused}
+#list .grid .im{position:relative;z-index:1;transition:box-shadow .35s}
+#list .grid .im img{position:absolute;inset:0}#list .grid .imw{align-self:stretch;width:100%}   /* картинка не распирает рамку: все превью строго 16:10, даже у вертикальных обложек */
+#list .grid .im::after{display:none}
+#list .grid .im::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ffd9c4 0%,rgba(255,217,196,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;mix-blend-mode:screen;animation:pillFlow 1.6s ease-in-out infinite alternate;animation-play-state:paused}
+#list .grid a:hover .imw::before{opacity:1;animation-play-state:running}
+#list .grid a:hover .im::before{opacity:.62;animation-play-state:running}
+#list .grid a:hover .im{box-shadow:0 0 0 2px var(--red),0 0 36px rgba(244,7,9,.55)}#list .grid a:hover img{filter:saturate(1.1)}
+/* подпись кейса — вдвое крупнее: блок, название, текст, метка и кнопка */
+#case{width:min(880px,46vw);right:5vw}#case.left{left:5vw}
+#case .t{font-size:clamp(15px,1.25vw,20px)}
+#case h2{font-size:clamp(60px,6.8vw,116px);line-height:.92;letter-spacing:-.02em;margin-top:12px}
+#case .m{font-size:clamp(16px,1.35vw,22px);margin-top:16px}
+#case p{font-size:clamp(20px,1.9vw,32px);line-height:1.3;margin-top:18px;max-width:34ch}
+#case .btn,#case .pill{font-size:clamp(17px,1.35vw,22px);padding:16px 32px;margin-top:32px}#case h2.fx{display:block}   /* «читать кейс» — в стиле кнопок шапки (.pill), крупнее */
+#shade{background:linear-gradient(to left,rgba(1,1,1,.85),rgba(1,1,1,.6) 38%,rgba(1,1,1,0) 64%)}#shade.left{background:linear-gradient(to right,rgba(1,1,1,.85),rgba(1,1,1,.6) 38%,rgba(1,1,1,0) 64%)}
+@media(max-width:760px){#case{width:auto}#case h2{font-size:clamp(36px,10vw,56px)}#case p{font-size:17px}#case .m,#case .t{font-size:13px}#case .btn,#case .pill{font-size:15px;padding:11px 22px;margin-top:20px}}
+
+/* закрытые окна и скрытые кнопки не ловят Tab */
+#form:not(.on),#list:not(.on),#jobs:not(.on),#reel:not(.on),#reelBtn:not(.on),#route:not(.on),#arrows:not(.on),#case:not(.on),#page:not(.on){visibility:hidden;transition-property:opacity,transform,visibility;transition-delay:0s,0s,.4s}
+#fade{position:fixed;inset:0;z-index:9;background:#010101;opacity:0;pointer-events:none;transition:opacity .35s}#fade.on{opacity:1}
+
+/* ===== тач-экраны: наведения нет — эффекты играют сами (карточка в центре экрана, название кейса, нажатие на кнопку) ===== */
+@media(hover:none){
+  #list .grid a.vis .imw::before{opacity:1;animation-play-state:running}#list .grid a.vis .im::before{opacity:.62;animation-play-state:running}
+  #list .grid a.vis .im{box-shadow:0 0 0 2px var(--red),0 0 36px rgba(244,7,9,.55)}#list .grid a.vis img{transform:scale(1.05);filter:saturate(1.1)}#list .grid a.vis b{color:var(--red)}
+  #case h2.fx .gd-glow{opacity:1}#case h2.fx::after{opacity:1;animation-play-state:running}
+  /* развилка: подсвечено то направление, на которое сейчас перетёк эффект (data-h ставит main.js по таймеру) */
+  #route[data-h=atl] button[data-r=atl] b::after,#route[data-h=btl] button[data-r=btl] b::after{opacity:1;animation-play-state:running}
+  #route[data-h=atl] button[data-r=atl] b .gd-glow,#route[data-h=btl] button[data-r=btl] b .gd-glow{opacity:1}
+  #route[data-h=atl] button[data-r=atl] b,#route[data-h=btl] button[data-r=btl] b{color:var(--cream);transform:scale(1.03)}
+  #route[data-h=atl] button[data-r=atl] b .gd-base,#route[data-h=btl] button[data-r=btl] b .gd-base{filter:none}
+  #route[data-h=atl] button[data-r=atl] em,#route[data-h=btl] button[data-r=btl] em{color:var(--cream)}
+  #route button b,#route button em,#route button b .gd-glow,#route button b .gd-base{transition-duration:.9s}
+  .pill:active::before,.btn:active::before{clip-path:circle(75% at 50% 50%);animation-play-state:running}
+}
+/* ===== попапы: крупнее и в стиле сайта — живой красный свет на фоне, стеклянная плашка, наш переливающийся градиент, появление каскадом ===== */
+#form,#jobs,#reel{background:rgba(1,1,1,.8);overflow-x:hidden}
+#form::before,#jobs::before,#reel::before,#list::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s;
+  background:radial-gradient(38% 46% at 18% 82%,rgba(244,7,9,.42),rgba(244,7,9,0) 70%),radial-gradient(34% 40% at 86% 14%,rgba(255,106,61,.26),rgba(255,106,61,0) 70%),radial-gradient(30% 36% at 60% 60%,rgba(225,217,207,.06),rgba(225,217,207,0) 70%);
+  filter:blur(46px);animation:popGlow 11s ease-in-out infinite alternate;animation-play-state:paused}
+#form.on::before,#jobs.on::before,#reel.on::before,#list.on::before{opacity:1;animation-play-state:running}
+#list::before{opacity:0}#list.on::before{opacity:.55}
+@keyframes popGlow{0%{transform:translate(0,0) scale(1.15)}50%{transform:translate(3%,-2%) scale(1.22)}100%{transform:translate(-2%,3%) scale(1.16)}}
+/* плашка: стекло с бликом сверху, внутри — медленно плывущий красный свет и бегущая по верхней кромке искра */
+#form form,#jobs .card{z-index:1;isolation:isolate;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,0) 26%),rgba(8,7,7,.92);border:1px solid rgba(255,255,255,.09);border-radius:34px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 40px 120px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6);padding:clamp(34px,4vw,64px)}
+#form form::before,#jobs .card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:.55;
+  background:radial-gradient(55% 60% at 100% 0%,rgba(244,7,9,.34),rgba(244,7,9,0) 70%),radial-gradient(40% 50% at 0% 100%,rgba(255,106,61,.14),rgba(255,106,61,0) 70%);background-size:160% 160%;animation:pillFlow 6s ease-in-out infinite alternate}
+#form form::after,#jobs .card::after{content:"";position:absolute;left:34px;right:34px;top:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,170,140,.9) 45%,#f40709 50%,rgba(255,170,140,.9) 55%,transparent) 0 0/40% 100% no-repeat;animation:edgeRun 4.5s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes edgeRun{0%{background-position:-60% 0}100%{background-position:160% 0}}
+#form form{width:min(820px,calc(100vw - 32px))}#jobs .card{width:min(820px,calc(100vw - 32px))}
+#form h2,#jobs h2{font-size:clamp(52px,6vw,104px);line-height:.88;letter-spacing:-.025em;margin:14px 0 clamp(26px,3vw,40px)}
+#jobs p{font-size:clamp(18px,1.5vw,23px);line-height:1.45;max-width:44ch}
+#form .t,#jobs .t{font-size:14px}
+#form input,#form textarea{font-size:clamp(18px,1.4vw,22px)}
+/* появление: плашка поднимается и проявляется из размытия, содержимое — каскадом */
+#form form,#jobs .card{opacity:0;transform:translateY(36px) scale(.965);filter:blur(10px);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .6s}
+#form.on form,#jobs.on .card{opacity:1;transform:none;filter:none}
+#form.on form>*:not(.x),#jobs.on .card>*:not(.x){animation:popIn .7s cubic-bezier(.2,.8,.2,1) both}
+#form.on form>:nth-child(2),#jobs.on .card>:nth-child(2){animation-delay:.08s}#form.on form>:nth-child(3),#jobs.on .card>:nth-child(3){animation-delay:.14s}
+#form.on form>:nth-child(4),#jobs.on .card>:nth-child(4){animation-delay:.2s}#form.on form>:nth-child(5),#jobs.on .card>:nth-child(5){animation-delay:.26s}
+#form.on form>:nth-child(6){animation-delay:.31s}#form.on form>:nth-child(7){animation-delay:.36s}#form.on form>:nth-child(n+8){animation-delay:.41s}
+@keyframes popIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* главные кнопки в окнах — красные, как «связаться с нами» */
+#form .row .btn,#jobs .btn{font-size:clamp(17px,1.3vw,20px);padding:17px 36px;border-color:rgba(244,7,9,.75);
+  background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ff9d7a 0%,rgba(255,157,122,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;animation:pillFlow 2.2s ease-in-out infinite alternate;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 28px rgba(244,7,9,.35)}
+#form .row .btn::before,#jobs .btn::before{background:var(--cream);animation:none}#form .row .btn:hover,#jobs .btn:hover{color:#010101;border-color:var(--cream)}
+/* крестик — крупнее, в стекле; при наведении заливается красным и поворачивается */
+#form .x,#list .x,#page .x,#reel .x,#jobs .x{width:60px;height:60px;z-index:3;background:rgba(10,8,8,.7);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.5)}
+#form .x:hover,#list .x:hover,#page .x:hover,#reel .x:hover,#jobs .x:hover{box-shadow:0 10px 34px rgba(244,7,9,.5)}
+#form .x svg,#list .x svg,#page .x svg,#reel .x svg,#jobs .x svg{width:24px;height:24px}
+#form form .x,#jobs .card .x{right:-80px}
+@media(max-width:980px){#form form .x,#jobs .card .x{top:14px;right:14px;width:48px;height:48px}}
+@media(max-width:760px){#list .x,#page .x,#reel .x{top:16px;right:16px;width:50px;height:50px}#list .x svg,#page .x svg,#reel .x svg{width:22px;height:22px}}   /* на телефоне кнопка закрытия — на месте бургера и его размера */
+/* ролик — почти на весь экран, скруглённый, со свечением; выезжает с лёгким увеличением */
+#reel video{position:relative;z-index:1;width:min(1640px,94vw);max-height:86vh;border-radius:24px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 140px rgba(0,0,0,.8),0 0 120px rgba(244,7,9,.22);
+  opacity:0;transform:scale(.92) translateY(20px);filter:blur(8px);transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .6s}
+#reel.on video{opacity:1;transform:none;filter:none}
+/* меню кейсов: табы и сетка выезжают */
+#list .in{position:relative;z-index:1}
+#list .tabs{opacity:0;transform:translateX(-28px);transition:opacity .6s .05s,transform .8s cubic-bezier(.2,.8,.2,1) .05s}#list.on .tabs{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){#form form,#jobs .card,#reel video,#list .tabs{transition:none;filter:none}#form::before,#jobs::before,#reel::before,#list::before,#form form::after,#jobs .card::after{animation:none}}
+@media(max-width:760px){header{padding:16px}.menu .in{columns:1}.l,.r{left:16px;right:16px;text-align:left}.r p{margin-left:0}}
+</style>
+<script src="assets/typo.js" defer></script>
+<script type="importmap">
+{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/jsm/"}}
+</script>
+</head>
+<body>
+<div id="loader" role="progressbar" aria-label="загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="98"/><circle class="pr" cx="100" cy="100" r="98" pathLength="100"/></svg><img src="assets/iskra.svg" alt=""></div><span class="pc"><span id="loadPct">0</span><small>%</small></span></div>
+<script>
+// прелоадер: цифра и кольцо плавно догоняют реальную загрузку (window.__pl.t ставит main.js)
+(function () { const L = document.getElementById('loader'), n = document.getElementById('loadPct'), r = L.querySelector('.pr'), P = window.__pl = { t: 0, v: 0 };
+  let last = performance.now();
+  const tick = () => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;   // по времени, а не по кадрам: в фоне не отстаёт
+    if (P.v < P.t) P.v += Math.max(22 * dt, (P.t - P.v) * (1 - Math.exp(-dt * 5))); if (P.v > P.t) P.v = P.t;
+    const v = Math.floor(P.v + 0.0001); n.textContent = v; r.style.strokeDashoffset = 100 - P.v; L.setAttribute('aria-valuenow', v);
+    if (!L.classList.contains('done')) requestAnimationFrame(tick); }; tick(); })();
+</script>
+<canvas id="gl"></canvas>
+<header><a href="#" data-jump="top"><img src="assets/logo.svg" alt="Oxygen"></a><nav>
+  <a href="#" class="pill" id="listBtn">кейсы</a>
+  <a href="awards.html" class="pill">награды</a>
+  <a href="#" class="pill" id="jobsBtn">вакансии</a>
+  <a href="#" class="pill" id="contactsBtn">контакты</a>
+</nav><button type="button" id="cta" class="pill cta">связаться с нами</button></header>
+<div id="form" role="dialog" aria-modal="true" aria-labelledby="formH">
+  <form novalidate><button type="button" class="x" aria-label="закрыть"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <span class="t">контакты</span>
+    <h2 id="formH" class="lc">Горит? Раздуем</h2>
+    <fieldset class="ask"><legend class="t">С чем вы приходите?</legend>
+      <label><input type="checkbox" name="ask" value="Нужна кампания к запуску"><span>Нужна кампания к запуску</span></label>
+      <label><input type="checkbox" name="ask" value="Скоро тендер"><span>Скоро тендер</span></label>
+      <label><input type="checkbox" name="ask" value="Нужно мероприятие или промо"><span>Нужно мероприятие или промо</span></label>
+      <label><input type="checkbox" name="ask" value="Хотим выйти на новую аудиторию"><span>Хотим выйти на новую аудиторию</span></label>
+      <label><input type="checkbox" name="ask" value="Нужен спецпроект"><span>Нужен спецпроект</span></label>
+    </fieldset>
+    <div class="two"><label><span class="t">имя</span><input name="name" autocomplete="name" required></label><label><span class="t">компания</span><input name="company" autocomplete="organization"></label></div>
+    <label><span class="t">как связаться</span><input name="contact" placeholder="телефон, почта или телеграм" required></label>
+    <label><span class="t">задача</span><textarea name="task" rows="2" placeholder="коротко, что нужно"></textarea></label>
+    <label class="pd"><input type="checkbox" name="pd" required><span>согласен на обработку персональных данных по <a href="policy.html" target="_blank">политике</a></span></label>
+    <p class="note">приём заявок на сайте ещё не подключён: «отправить» откроет письмо с заявкой в вашей почте</p>
+    <div class="row"><button type="submit" class="btn">отправить</button><span class="cts"><a href="mailto:ask@oxygen-agency.ru">ask@oxygen-agency.ru</a><a href="tel:+78126790559">+7 (812) 679 05 59</a></span></div>
+    <p class="ok">письмо с заявкой открылось в вашей почте — отправьте его, и мы ответим. если почта не открылась, напишите на ask@oxygen-agency.ru или позвоните</p>
+  </form>
+</div>
+<div id="fade"></div>
+<div id="list" role="dialog" aria-modal="true" aria-label="кейсы"><button type="button" class="x" aria-label="закрыть"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="in"></div></div><img id="peek" alt="">
+<div id="route" role="group" aria-label="куда дальше: ATL или BTL"><button type="button" data-r="atl"><span class="in"><b>ATL</b><em class="lc">Кампании, которые продолжаются без нас</em></span></button><button type="button" data-r="btl"><span class="in"><b>BTL</b><em class="lc">Гости приходят зрителями — и становятся участниками</em></span></button><p class="go">выберите <br>направление</p></div>
+<svg id="forkline" aria-hidden="true"><defs><radialGradient id="ogG"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#ffe8dc"/><stop offset=".4" stop-color="#ff7a55" stop-opacity=".9"/><stop offset=".7" stop-color="#f40709" stop-opacity=".35"/><stop offset="1" stop-color="#f40709" stop-opacity="0"/></radialGradient></defs><path d=""/><circle r="22" fill="url(#ogG)"/></svg>
+<button type="button" id="reelBtn" aria-label="смотреть ролик"><i aria-hidden="true"></i></button>
+<div id="reel" role="dialog" aria-modal="true" aria-label="ролик"><button type="button" class="x" aria-label="закрыть"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><video controls playsinline preload="none" poster="assets/showreel-poster.webp"></video></div>
+<div id="nshade"></div><aside id="note"></aside>
+<div id="arrows" class="sh"><button type="button" aria-label="следующий кейс"><span class="ms" aria-hidden="true"></span><span class="ch" aria-hidden="true"><i></i><i></i></span></button></div><div id="jobs" role="dialog" aria-modal="true" aria-labelledby="jobsH"><div class="card"><button type="button" class="x" aria-label="закрыть"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <span class="t">вакансии</span>
+  <h2 id="jobsH" class="lc">Ищем тех, кто превращает чужие искры в пламя</h2>
+  <p>открытые вакансии появятся здесь. если хотите в команду — пришлите портфолио и пару слов о себе</p>
+  <a class="btn" href="mailto:ask@oxygen-agency.ru?subject=%D0%92%D0%B0%D0%BA%D0%B0%D0%BD%D1%81%D0%B8%D0%B8">написать нам</a>
+</div></div>
+
+<!-- текст живёт в HTML: его видят поисковики, 3D только иллюстрирует -->
+<section class="ov hint sh on" data-a="-1" data-b="0.054" aria-hidden="true"><span class="ms"></span><span class="ch"><i></i><i></i></span></section>
+<section class="ov reelcap" data-a="0.215" data-b="0.33">
+  <b class="lc">Фильм бренда</b>
+  <p>40 секунд о том, как искра становится огнём</p>
+</section>
+<section class="ov hero" data-a="0.07" data-b="0.13">
+  <h1 class="lc">Топливо<br>ваших идей</h1>
+  <h2 class="lc sub">AI-first рекламное агентство из Петербурга: федеральные кампании, бренд-зоны и ивенты, продакшн полного цикла. Здесь идеи разгораются, а не тлеют в рутине</h2>
+</section>
+<div class="ov endshade" data-a="0.972" data-b="1.01" aria-hidden="true"></div>
+<section class="ov c" data-a="0.972" data-b="1.01">
+  <span class="t fin-t">{04} вентиляция</span>
+  <style>.fin-t{display:none}   /* надзаголовок финала убран везде */</style>
+  <p class="hh lc">Сколько кислорода…<br>нужно вашему огню</p>
+  <div class="fin"><a class="pill" href="#cases" id="finSw">смотреть BTL</a><a class="pill cta" href="#contact" id="finCta">связаться с нами</a></div>
+</section>
+<div id="shade"></div><aside id="case"></aside>
+<div id="page"><button type="button" class="x" aria-label="закрыть"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="in"></div></div>
+
+<!-- смысловой слой: весь текст главной и кейсы ссылками — для поисковиков, ИИ-ассистентов и читалок экрана; 3D только иллюстрирует -->
+<main id="seo" class="sr">
+  <section>
+    <h2>Кампании, которые продолжаются без нас</h2>
+    <p>ATL и AI. Вселенные, бренд-платформы, сезонные рамки и точечные механики. Всё внутри агентства, включая AI-продакшн — режиссуру без площадок, смен и пересъёмок.</p>
+    <!-- cases:atl --><ul><li><a href="cases/avangard.html">время авангарда</a> — ХК Авангард, 2024</li><li><a href="cases/derbent.html">дербент — город историй</a> — администрация Дербента, 2024</li><li><a href="cases/tevredens.html">бунтарский дух в каждой букве</a> — Tevredens, 2024</li><li><a href="cases/izhora.html">хроники ижоры</a> — ФК Зенит, Яндекс, 2025</li><li><a href="cases/treschnutye.html">треснутые 3</a> — Дикси, 2025</li><li><a href="cases/zaklinateli.html">заклинатели</a> — Дикси, 2025</li><li><a href="cases/dino.html">дино</a> — Дикси, 2025</li><li><a href="cases/aiFonbet.html">дождь, неон без ночных смен</a> — fonbet</li><li><a href="cases/aiMango.html">медведь против льва</a> — mango office</li><li><a href="cases/aiLavka.html">дом, дети, собака и никакой съёмки</a> — яндекс лавка</li><li><a href="cases/dracondaz.html">музыкальный клип dracondaz</a> — Dracondaz</li><li><a href="cases/beep.html">ai-аватар для beep</a> — beep</li><li><a href="cases/aiAlfa.html">копилка, которую хочется разбить</a> — альфа-банк × unme</li><li><a href="cases/lion.html">синегривый лев</a> — ФК «Зенит»</li><li><a href="cases/ozonTravel.html">города рф: осенние и зимние маршруты</a> — Ozon Travel, 2026</li><li><a href="cases/tours3d.html">3d-туры</a> — Agent360</li><li><a href="cases/apicenna.html">ребрендинг apicenna</a> — Apicenna</li><li><a href="cases/masloboevo.html">упаковка «село маслобоево»</a> — Маслобоево</li><li><a href="cases/teremok.html">ребрендинг кондитерской «теремок»</a> — Теремок</li><li><a href="cases/contactBar.html">ребрендинг «контакт бара»</a> — Контакт Бар</li><li><a href="cases/digital.html">digital-кейсы</a></li><li><a href="cases/dixyRebrand.html">ребрендинг «дикси»</a> — Дикси</li><li><a href="cases/gorkovskaya.html">горьковская пивоварня</a> — Горьковская пивоварня, 2019</li><li><a href="cases/magnitGrill.html">грилевые игры</a> — Магнит</li><li><a href="cases/jootoon.html">перо</a> — JOOTOON</li><li><a href="cases/klipersy.html">клиперсы</a> — Дикси</li><li><a href="cases/optiCampaign.html">превращай расход в доход</a> — ОПТИ</li><li><a href="cases/opti.html">фирстиль сети азс «опти»</a> — Сеть АЗС «ОПТИ»</li><li><a href="cases/queens.html">дамки</a></li><li><a href="cases/rosneft.html">гайд по брендированию флота «роснефти»</a> — Роснефть</li><li><a href="cases/toxic.html">токсичные отношения</a></li></ul><!-- /cases:atl -->
+  </section>
+  <section>
+    <h2>Гости приходят зрителями — и становятся участниками</h2>
+    <p>BTL. Фестивали, гонки, марафоны, промо, выездные программы. Продумываем до последней вывески и строим сами.</p>
+    <!-- cases:btl --><ul><li><a href="cases/baltikaPlant.html">по заводу бродит гусь</a> — ПК «Балтика»</li><li><a href="cases/megafon.html">золотые ворота</a> — МегаФон</li><li><a href="cases/megafonTravel.html">связь есть везде</a> — МегаФон</li><li><a href="cases/robozone.html">робозон</a> — Ozon Tech, 2026</li><li><a href="cases/mice.html">пивной эксперт в белграде</a> — ПК «Балтика»</li><li><a href="cases/fandom.html">ozon corp</a> — Ozon, 2025</li><li><a href="cases/tbank.html">чёрный пояс по it</a> — Т-Банк, 2026</li><li><a href="cases/selekt.html">ozon селект</a> — Ozon Селект</li><li><a href="cases/gdriveMerch.html">паттерн, а не логотип на груди</a> — G-Drive, 2022</li><li><a href="cases/lionMerch.html">мерч синегривого льва</a> — ФК «Зенит»</li><li><a href="cases/ironstar.html">ironstar sochi sirius</a> — G-Drive, 2022</li><li><a href="cases/oxygenSet.html">набор «100% креатора»</a> — VK Простор, 2025</li><li><a href="cases/gdrive.html">шёлковый путь</a> — сеть АЗС Газпромнефть (бренд G-Drive), 2022</li><li><a href="cases/baltika7.html">#футболеем всей страной</a> — «Балтика 7», 2018</li><li><a href="cases/flashUp.html">промо для flash up</a> — Flash UP</li><li><a href="cases/gpnMerch.html">формула: мерч для «газпромнефти»</a> — Газпромнефть</li><li><a href="cases/merchandising.html">технический мерчандайзинг</a></li></ul><!-- /cases:btl -->
+  </section>
+  <section>
+    <h2>О нас</h2>
+    <h3>Берём на себя скучное и возвращаем интересное</h3>
+    <p>Провести вашу концепцию через сорок носителей, три подрядчика и два круга правок, не растеряв драйв по дороге, — в этой работе мы так же устойчивы, как в креативе.</p>
+    <h3>Раскручиваем то, что в брифе только намечалось</h3>
+    <p>Ищем точку, где вашу идею можно усилить, и доводим её до системы: стратегия или креативная рамка, брендбук или дизайн-система, которые держат консистентность. Чем больше у кампании точек входа, тем дольше она живёт.</p>
+    <h3>Вам есть что показать — мы делаем так, чтобы это заметили</h3>
+    <p>У любого бренда есть то, чем он отличается: продукт, история, люди, привычки его покупателей. Чаще всего преимущество тонет в общем шуме. Мы ищем форму, в которой отличие становится видно, — собственных героев, спецпроект, место, где бренд не ждали. После этого рекламу перестают терпеть и начинают пересматривать.</p>
+    <ul>
+      <li>2007 — год основания агентства</li>
+      <li>52 специалиста в штате</li>
+      <li>10+ лет опыта у ключевых сотрудников</li>
+      <li>география проектов — вся РФ, дом — Петербург</li>
+    </ul>
+    <h3>Что делаем</h3>
+    <p>ATL: креатив — большие идеи и федеральные кампании, от инсайта до эфира; брендинг — платформа, айдентика, брендбук, нейминг, фирменные шрифты; дизайн — ключевой визуал, POSM, упаковка, мокапы, дизайн-системы; продакшн — видео, 3d, cg, анимация, съёмка, ии-продакшн, звук; диджитал — лендинги, промо-сайты, спецпроекты, механики; it-решения; промо.</p>
+    <p>BTL: механики, промо-персонал, поле и отчётность; event — бренд-зоны, фестивали, корпоративы, презентации; MICE — выездные программы под ключ, включая зарубеж; спорт — гонки, марафоны, клубы: от зоны до айдентики сезона; промо; продакшн — застройка, декорации, мерч, печать, свет и звук; креатив — идея, ключевой визуал и айдентика события.</p>
+  </section>
+  <section>
+    <h2>Оценили не только клиенты</h2>
+    <p>4 gold, 6 silver, 6 bronze, 4 short-list на премиях Silver Mercury, Red Apple, E+ Awards, White Square, Perspectum Awards, Sreda, Dprofile Awards. 3 место — AdIndex, качество услуг. 4 место — АКАР, брендинг, 2022. Топ — National Event Services Rating.</p>
+    <ul>
+      <li>Заклинатели · Дикси: Silver Mercury — gold, Red Apple — bronze</li>
+      <li>Треснутые · Дикси: Silver Mercury — silver, Red Apple — bronze, E+ — bronze, Perspectum — silver</li>
+      <li>Дербент — город историй: Red Apple — gold</li>
+      <li>Бренд-зона Ozon · Фандом Фест: Silver Mercury — silver, Silver Mercury — bronze, Red Apple — bronze</li>
+      <li>Дино · Дикси: White Square — short-list</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Ищем тех, кто превращает чужие искры в пламя</h2>
+    <p>Вакансии. Напишите нам: <a href="mailto:ask@oxygen-agency.ru">ask@oxygen-agency.ru</a></p>
+  </section>
+  <section id="contacts">
+    <h2>Горит? Раздуем</h2>
+    <p>С чем вы приходите: нужна кампания к запуску, скоро тендер, нужно мероприятие или промо, хотим выйти на новую аудиторию, нужен спецпроект.</p>
+    <address>Oxygen, Санкт-Петербург, набережная Мойки 37 · <a href="mailto:ask@oxygen-agency.ru">ask@oxygen-agency.ru</a> · <a href="tel:+78126790559">+7 (812) 679 05 59</a></address>
+  </section>
+</main>
+<noscript><style>html.lock,html.lock body{overflow:auto}#loader,canvas#gl,#scroll,#pct,.ov,#arrows,#route{display:none}#seo{position:static!important;width:auto;height:auto;clip:auto;clip-path:none;white-space:normal;max-width:900px;margin:110px auto 80px;padding:0 28px}#seo h2{margin:40px 0 10px}#seo a{color:var(--cream)}</style>
+<p style="max-width:900px;margin:90px auto 0;padding:0 28px">Топливо ваших идей. AI-first рекламное агентство из Петербурга: федеральные кампании, бренд-зоны и ивенты, продакшн полного цикла. Трёхмерная версия сайта работает с включённым JavaScript; ниже — всё содержание текстом.</p></noscript>
+<div id="scroll"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

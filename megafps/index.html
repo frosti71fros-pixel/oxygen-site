@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мега-FPS · Oxygen</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#010101">
+<link rel="icon" href="/assets/iskra.svg"><link rel="stylesheet" href="/assets/preload.css">
+<script type="importmap">
+{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/jsm/","three-mesh-bvh":"/vendor/three-mesh-bvh/index.module.js"}}
+</script>
+<style>
+  /* шрифты и палитра сайта (айдентика 20_26) */
+  @font-face { font-family: "TT"; src: url("/assets/fonts/tiktok-sans.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+  @font-face { font-family: "AP"; src: url("/assets/fonts/anonymous-pro.woff2") format("woff2"); font-display: swap; }
+  :root { --red: #f40709; --cream: #e1d9cf; --ink: #050505; --mute: #8d867e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #020203; color: var(--cream); font: 450 14px/1.3 "TT", system-ui, sans-serif; user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  .mono { font-family: "AP", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  /* прелоадер — общий, как на главной: /assets/preload.css + /assets/preload.js */
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* HUD */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  #cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); }
+  #cross::before, #cross::after { content: ""; position: absolute; background: var(--cream); opacity: .85; transition: background .08s, transform .12s; }
+  #cross::before { left: 10px; top: 3px; width: 2px; height: 16px; } #cross::after { top: 10px; left: 3px; height: 2px; width: 16px; }
+  #cross.lock::before, #cross.lock::after { background: var(--red); opacity: 1; transform: scale(1.25) rotate(45deg); }
+  #range { position: absolute; left: 50%; top: calc(50% + 20px); transform: translateX(-50%); font-size: 11px; color: var(--red); }
+  .tl { position: absolute; left: 22px; top: 18px; } .tr { position: absolute; right: 22px; top: 18px; text-align: right; }
+  #area { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; opacity: .75; }
+  #timer { font-size: 34px; font-weight: 600; letter-spacing: -.01em; } #best { font-size: 12px; opacity: .6; }
+  #sparks { font-size: 30px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+  #sparks::before { content: ""; width: 16px; height: 16px; background: url(/assets/iskra.svg) center/contain no-repeat; filter: drop-shadow(0 0 6px var(--red)); }
+  #fps { font-size: 11px; opacity: .4; margin-top: 4px; }
+  .bot { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 22px; }
+  .slot { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+  .slot small { opacity: .55; }
+  .jumps { display: flex; gap: 5px; } .jumps i { width: 12px; height: 26px; border-radius: 3px; background: var(--cream); transition: opacity .1s, transform .1s; }
+  .jumps i.used { opacity: .15; }
+  #dashI { --k: 1; width: 40px; height: 40px; border-radius: 50%; background: conic-gradient(var(--cream) calc(var(--k) * 360deg), rgba(225,217,207,.12) 0); display: grid; place-items: center; }
+  #dashI::after { content: ""; width: 30px; height: 30px; border-radius: 50%; background: rgba(5,5,5,.75); }
+  #dashI.ready { background: var(--red); box-shadow: 0 0 14px rgba(244,7,9,.6); }
+  #hookI { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(225,217,207,.25); display: grid; place-items: center; transition: border-color .08s, background .08s; }
+  #hookI::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgba(225,217,207,.3); }
+  #hookI.ready { border-color: var(--red); } #hookI.ready::after { background: var(--red); }
+  #hookI.on { background: var(--red); border-color: var(--red); } #hookI.on::after { background: #fff; }
+  #speedBox { min-width: 70px; } #speed { font-size: 22px; font-weight: 600; }
+  .pulse { animation: pulse .28s ease-out; } @keyframes pulse { 0% { transform: scale(1.35); filter: brightness(2); } 100% { transform: scale(1); } }
+  #msg { position: absolute; left: 50%; top: 26%; transform: translate(-50%, 8px); text-align: center; opacity: 0; transition: opacity .2s, transform .2s; }
+  #msg.on { opacity: 1; transform: translate(-50%, 0); } #msg b { display: block; font-size: 26px; letter-spacing: .04em; } #msg span { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+  /* виньетка скорости и вспышки */
+  #vig { --s: 0; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,calc(.25 + var(--s) * .45)) 100%); }
+  #vig::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 40%, rgba(244,7,9,.35) 100%); opacity: 0; }
+  #vig.dash::after { animation: fl .3s ease-out; } @keyframes fl { 0% { opacity: 1; } 100% { opacity: 0; } }
+  #fade { position: absolute; inset: 0; background: #000; opacity: 0; }
+
+  /* бой */
+  #killsBox { margin-top: 6px; font-size: 22px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+  #killsBox::before { content: "✕"; color: var(--red); font-size: 16px; }
+  .bl { position: absolute; left: 22px; bottom: 26px; } .br { position: absolute; right: 22px; bottom: 26px; text-align: right; }
+  #hpBox { display: flex; flex-direction: column; gap: 6px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+  #hpN { font-size: 30px; font-weight: 600; letter-spacing: -.01em; }
+  #hpBar { --k: 1; width: 210px; height: 6px; background: rgba(225,217,207,.14); border-radius: 3px; overflow: hidden; }
+  #hpBar::after { content: ""; display: block; height: 100%; width: calc(var(--k) * 100%); background: var(--cream); transition: width .12s; }
+  #hpBox.low #hpN { color: var(--red); } #hpBox.low #hpBar::after { background: var(--red); }
+  #ammoBox { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; } #ammo { font-size: 30px; font-weight: 600; }
+  #ammoBox.low #ammo { color: var(--red); } #ammoBox.rl #ammo { opacity: .45; }
+  /* хитмаркер: 4 штриха вокруг прицела; голова — крупнее, убийство — красный и больше */
+  #hitm { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; transform: translate(-50%, -50%) rotate(45deg); opacity: 0; }
+  #hitm::before, #hitm::after { content: ""; position: absolute; background: var(--cream); }
+  #hitm::before { left: 16px; top: 0; width: 2px; height: 100%; -webkit-mask: linear-gradient(#000 0 35%, transparent 35% 65%, #000 65%); mask: linear-gradient(#000 0 35%, transparent 35% 65%, #000 65%); }
+  #hitm::after { top: 16px; left: 0; height: 2px; width: 100%; -webkit-mask: linear-gradient(90deg, #000 0 35%, transparent 35% 65%, #000 65%); mask: linear-gradient(90deg, #000 0 35%, transparent 35% 65%, #000 65%); }
+  #hitm.hit { animation: hm .16s ease-out; } #hitm.head { animation: hm .22s ease-out; width: 42px; height: 42px; }
+  #hitm.head::before { left: 20px; } #hitm.head::after { top: 20px; }
+  #hitm.kill { animation: hm .4s ease-out; width: 50px; height: 50px; } #hitm.kill::before, #hitm.kill::after { background: var(--red); }
+  #hitm.kill::before { left: 24px; width: 3px; } #hitm.kill::after { top: 24px; height: 3px; }
+  @keyframes hm { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(45deg) scale(1.35); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(45deg) scale(1); } }
+  /* урон: красный край экрана; стрелки — откуда стреляют */
+  #dmg { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 48%, rgba(244,7,9,.55) 100%); }
+  #dirs { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  #dirs i { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; }
+  #dirs i::before { content: ""; position: absolute; left: 2px; top: -120px; border: 12px solid transparent; border-bottom: 22px solid var(--red); border-top: 0; filter: drop-shadow(0 0 6px rgba(244,7,9,.8)); }
+  #dirs i.threat::before { border-bottom-color: transparent; border-bottom-width: 18px; top: -150px; animation: thr .25s steps(2) infinite; filter: none; }
+  #dirs i.threat::after { content: ""; position: absolute; left: 4px; top: -152px; width: 20px; height: 20px; border: 2px solid var(--red); border-radius: 50%; animation: thr .25s steps(2) infinite; }
+  #dirs i.off { display: none; }
+  @keyframes thr { 50% { opacity: .3; } }
+  #dead { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(60,0,0,.35); opacity: 0; transition: opacity .3s; }
+  #dead.on { opacity: 1; } #dead b { font-size: 34px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+
+  /* меню */
+  .panel { position: fixed; inset: 0; display: none; place-items: center; background: rgba(2,2,3,.72); backdrop-filter: blur(6px); z-index: 20; }
+  .panel.on { display: grid; }
+  /* карточки — тёмное стекло со скруглением, как кнопки и окна сайта */
+  .card { width: min(600px, calc(100vw - 32px)); padding: 36px 38px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 40%), rgba(10,8,8,.88); border-radius: 26px; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.55); }
+  .card h1 { margin: 0 0 6px; font-size: clamp(44px, 5vw, 64px); font-weight: 520; line-height: .95; letter-spacing: -.02em; text-transform: lowercase; } .card h1 em { color: var(--red); font-style: normal; }
+  .card .lead { margin: 0 0 24px; font-size: 16px; line-height: 1.45; color: #b4aca3; }
+  .keys { display: grid; grid-template-columns: max-content 1fr; gap: 9px 18px; margin: 0 0 28px; font-size: 13px; color: #cfc7bd; }
+  kbd { display: inline-block; min-width: 26px; padding: 3px 8px; border: 1px solid rgba(225,217,207,.25); border-bottom-width: 2px; border-radius: 8px; font: 400 11px "AP", ui-monospace, monospace; text-align: center; color: var(--cream); }
+  /* «играть» — как «связаться с нами»: красная, по ней плавает градиент */
+  button { font: 500 16px/1 "TT", sans-serif; letter-spacing: .01em; text-transform: lowercase; padding: 16px 34px; color: var(--cream); border: 1px solid rgba(244,7,9,.75); border-radius: 40px; cursor: pointer;
+    background: radial-gradient(55% 130% at 20% 30%, #ff6a3d 0%, rgba(255,106,61,0) 60%), radial-gradient(45% 140% at 80% 70%, #ff9d7a 0%, rgba(255,157,122,0) 55%), radial-gradient(80% 170% at 50% 50%, #f40709 0%, #8c0003 75%);
+    background-size: 220% 220%; animation: flow 2.2s ease-in-out infinite alternate; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 8px 28px rgba(244,7,9,.35); transition: color .3s, background .3s, border-color .3s; }
+  button:hover { background: var(--cream); color: #010101; border-color: var(--cream); animation: none; }
+  @keyframes flow { 0% { background-position: 0% 0%; } 50% { background-position: 100% 40%; } 100% { background-position: 30% 100%; } }
+  .note { margin-top: 16px; font: 12px/1.4 "AP", monospace; color: var(--mute); }
+  /* туториал: три слайда, в кадре один, лента едет по data-s */
+  .tut { width: min(680px, calc(100vw - 32px)); padding: 26px 0 30px; overflow: hidden; }
+  .tut .tt { display: flex; justify-content: space-between; align-items: center; padding: 0 38px; font-size: 12px; color: var(--mute); }
+  .tut .dots { display: flex; gap: 8px; } .tut .dots i { width: 22px; height: 3px; border-radius: 3px; background: rgba(225,217,207,.18); transition: background .4s, width .4s; }
+  .tut[data-s="0"] .dots i:nth-child(1), .tut[data-s="1"] .dots i:nth-child(2), .tut[data-s="2"] .dots i:nth-child(3) { background: var(--red); width: 40px; box-shadow: 0 0 10px rgba(244,7,9,.7); }
+  .slides { display: flex; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+  .tut[data-s="1"] .slides { transform: translateX(-100%); } .tut[data-s="2"] .slides { transform: translateX(-200%); }
+  .sl { flex: 0 0 100%; min-height: 380px; padding: 26px 38px 0; opacity: .0; transition: opacity .5s; }
+  .tut[data-s="0"] .sl:nth-child(1), .tut[data-s="1"] .sl:nth-child(2), .tut[data-s="2"] .sl:nth-child(3) { opacity: 1; }
+  .sl .lab { display: block; color: var(--red); font-size: 12px; margin-bottom: 12px; }
+  .sl h1 { font-size: clamp(56px, 7vw, 84px); margin-bottom: 22px; }
+  .sl h2 { margin: 0 0 22px; font-size: clamp(30px, 3.6vw, 42px); font-weight: 520; line-height: 1; letter-spacing: -.02em; }
+  .goal { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+  .goal b { font-size: clamp(96px, 12vw, 140px); font-weight: 540; line-height: .78; letter-spacing: -.05em; color: var(--red); text-shadow: 0 0 40px rgba(244,7,9,.5); }
+  .goal span { font-size: 17px; line-height: 1.3; padding-bottom: 4px; }
+  .sl .lead { margin: 0; max-width: 46ch; }
+  .kg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .k { padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.035); border: 1px solid rgba(225,217,207,.09); }
+  .k.wide { grid-column: 1 / -1; }
+  .kk { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; } .kk small { font: 12px "AP", monospace; color: var(--mute); margin-left: 4px; }
+  .k b { display: block; font-size: 16px; font-weight: 520; } .k span { display: block; margin-top: 3px; font-size: 13px; color: var(--mute); line-height: 1.35; }
+  .tut kbd { min-width: 34px; padding: 7px 9px; font-size: 12px; border-radius: 9px; background: rgba(255,255,255,.04); }
+  .tut kbd.w { min-width: 92px; }
+  .warn { display: flex; gap: 14px; align-items: center; padding: 14px 16px; margin-bottom: 10px; border-radius: 18px; border: 1px solid rgba(244,7,9,.4); background: rgba(244,7,9,.08); }
+  .warn i { flex: none; width: 34px; height: 2px; background: var(--red); box-shadow: 0 0 12px 2px rgba(244,7,9,.8); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .warn b { display: block; font-size: 16px; font-weight: 520; } .warn span { font-size: 13px; color: #cfc7bd; }
+  .tut .nav { display: flex; gap: 10px; padding: 24px 38px 0; }
+  .tut .nav button { padding: 15px 30px; }
+  .tut .nav .ghost { background: transparent; border-color: rgba(225,217,207,.25); animation: none; box-shadow: none; }
+  .tut .nav .ghost:hover { background: var(--cream); color: #010101; }
+  .tut[data-s="0"] #tutBack { visibility: hidden; }
+  .tut #play { display: none; } .tut[data-s="2"] #play { display: inline-block; } .tut[data-s="2"] #tutNext { display: none; }
+  .tut .nav button:last-of-type, .tut #tutNext, .tut #play { margin-left: auto; }
+  .tut #tutBack { margin-left: 0; }
+  #finish .card { text-align: center; } #finTime { font-size: 56px; font-weight: 700; margin: 6px 0; } #finRec { color: var(--red); letter-spacing: .14em; text-transform: uppercase; font-size: 12px; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+<div id="loader" role="progressbar" aria-label="загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="98"/><circle class="pr" cx="100" cy="100" r="98" pathLength="100"/></svg><img src="/assets/iskra.svg" alt=""></div><span class="pc"><span id="loadPct">0</span><small>%</small></span></div>
+<script src="/assets/preload.js"></script>
+<canvas id="gl"></canvas>
+
+<div id="hud">
+  <div id="vig"></div>
+  <div id="cross"></div><div id="range" class="mono"></div>
+  <div class="tl"><div id="area">—</div><div id="timer" class="mono">0:00.00</div><div id="best" class="mono">рекорд —</div></div>
+  <div class="tr"><div id="sparks" class="mono">0/0</div><div><span id="killsBox" class="mono"><span id="kills">0</span></span></div><div id="fps" class="mono"></div></div>
+  <div class="bl"><div id="hpBox"><span id="hpN" class="mono">100</span><div id="hpBar"></div>здоровье</div></div>
+  <div class="br"><div id="ammoBox"><div id="ammo" class="mono">24</div>патроны · ЛКМ</div></div>
+  <div id="dmg"></div><div id="dirs"></div><div id="hitm"></div>
+  <div id="dead"><b>Тебя сняли</b></div>
+  <div class="bot">
+    <div class="slot"><div class="jumps"><i id="j0"></i><i id="j1"></i><i id="j2"></i></div>прыжки<small>пробел</small></div>
+    <div class="slot"><div id="dashI"></div>рывок<small>ctrl</small></div>
+    <div class="slot"><div id="hookI"></div>крюк<small>e</small></div>
+    <div class="slot" id="speedBox"><div id="speed" class="mono">0</div>скорость<small>shift</small></div>
+  </div>
+  <div id="msg"></div>
+  <div id="fade"></div>
+</div>
+
+<!-- меню-туториал: три слайда, в кадре один; «далее» листает, на последнем — «играть». После паузы (Esc) меню открывается сразу на последнем слайде -->
+<div id="menu" class="panel"><div class="card tut" data-s="0">
+  <div class="tt"><span class="mono" id="tutN">01 / 03</span><div class="dots"><i></i><i></i><i></i></div></div>
+  <div class="slides">
+    <section class="sl">
+      <span class="lab mono">{цель}</span>
+      <h1>мега<em>-</em>fps</h1>
+      <div class="goal"><b id="totalMenu">0</b><span>искр в мегаструктуре OXYGEN —<br>собери все на время</span></div>
+      <p class="lead">По карте бегают роботы — с теми же прыжками, рывком и крюком. Они стреляют, ты тоже. <span id="bestMenu"></span></p>
+    </section>
+    <section class="sl">
+      <span class="lab mono">{движение}</span>
+      <h2>бегай, прыгай, цепляйся</h2>
+      <div class="kg">
+        <div class="k"><div class="kk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><small>+ мышь</small></div><b>бег и взгляд</b></div>
+        <div class="k"><div class="kk"><kbd class="w">Shift</kbd></div><b>спринт</b></div>
+        <div class="k"><div class="kk"><kbd class="w">Пробел</kbd><small>×3</small></div><b>тройной прыжок</b><span>с земли и ещё два в воздухе</span></div>
+        <div class="k"><div class="kk"><kbd>Ctrl</kbd><kbd>Q</kbd><kbd>ПКМ</kbd></div><b>рывок</b><span>куда жмёшь или куда смотришь</span></div>
+        <div class="k wide"><div class="kk"><kbd>E</kbd><small>держать</small></div><b>крюк-кошка</b><span>тянет к точке, отпусти — летишь по инерции</span></div>
+      </div>
+    </section>
+    <section class="sl">
+      <span class="lab mono">{бой}</span>
+      <h2>стреляй и уходи рывком</h2>
+      <div class="warn"><i></i><div><b>красный лазер и писк</b><span>бот сейчас даст очередь — уходи рывком</span></div></div>
+      <div class="kg">
+        <div class="k"><div class="kk"><kbd>ЛКМ</kbd></div><b>стрельба</b></div>
+        <div class="k"><div class="kk"><kbd>R</kbd></div><b>к чекпоинту</b></div>
+        <div class="k"><div class="kk"><kbd class="w">Backspace</kbd></div><b>новый забег</b></div>
+        <div class="k"><div class="kk"><kbd>M</kbd><small>· колесо</small></div><b>звук · мышь</b></div>
+      </div>
+      <div class="note">Игра уходит в полный экран: так Ctrl+W не закроет вкладку. Esc — пауза.</div>
+    </section>
+  </div>
+  <div class="nav"><button type="button" class="ghost" id="tutBack">назад</button><button type="button" id="tutNext">далее</button><button id="play">играть</button></div>
+</div></div>
+<script>
+(function () { const c = document.querySelector('#menu .tut'), n = document.getElementById('tutN'), back = document.getElementById('tutBack'), next = document.getElementById('tutNext');
+  let played = false;
+  const go = s => { s = Math.max(0, Math.min(2, s)); c.dataset.s = s; n.textContent = `0${s + 1} / 03`; };
+  next.onclick = () => go(+c.dataset.s + 1); back.onclick = () => go(+c.dataset.s - 1);
+  document.getElementById('play').addEventListener('click', () => { played = true; });
+  addEventListener('keydown', e => { if (!document.getElementById('menu').classList.contains('on')) return;
+    if (e.code === 'ArrowRight') go(+c.dataset.s + 1); if (e.code === 'ArrowLeft') go(+c.dataset.s - 1); });
+  new MutationObserver(() => { if (played && document.getElementById('menu').classList.contains('on')) go(2); }).observe(document.getElementById('menu'), { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+
+<div id="finish" class="panel"><div class="card">
+  <div style="letter-spacing:.2em;text-transform:uppercase;font-size:12px;opacity:.7">Все искры собраны</div>
+  <div id="finTime" class="mono">0:00.00</div><div id="finRec"></div><div id="finKills" class="mono" style="opacity:.7;margin-bottom:14px"></div>
+  <div class="note" style="opacity:.7">Enter или Backspace — ещё забег</div>
+</div></div>
+
+<script type="module" src="/megafps/src/main.js"></script>
+</body>
+</html>
