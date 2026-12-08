@@ -28,7 +28,6 @@
 - [ai-аватар для beep](https://oxygen-agency.ru/cases/beep.html): beep. показать швейцарский сервис аренды роботов так, будто на локации побывала съёмочная группа
 - [копилка, которую хочется разбить](https://oxygen-agency.ru/cases/aiAlfa.html): альфа-банк × unme. digital-ролик для Инвесткопилки с ламой-пиньятой: много эффектов и фактур, но один мир
 - [синегривый лев](https://oxygen-agency.ru/cases/lion.html): ФК «Зенит». маскот был только костюмом для аниматора на матчах — нужно было обратить любовь трибун в медиаактив
-- [города рф: осенние и зимние маршруты](https://oxygen-agency.ru/cases/ozonTravel.html): Ozon Travel, 2026. собрать лендинги десяти туристических направлений для осеннего и зимнего сезонов
 - [ребрендинг apicenna](https://oxygen-agency.ru/cases/apicenna.html): Apicenna
 - [упаковка «село маслобоево»](https://oxygen-agency.ru/cases/masloboevo.html): Маслобоево
 - [ребрендинг кондитерской «теремок»](https://oxygen-agency.ru/cases/teremok.html): Теремок
@@ -60,3 +59,4 @@
 - [#футболеем всей страной](https://oxygen-agency.ru/cases/baltika7.html): «Балтика 7», 2018. спонсору чемпионата мира нужна была креативная рамка для интеграции — за месяц и сразу в четырёх городах
 - [промо для flash up](https://oxygen-agency.ru/cases/flashUp.html): Flash UP
 - [формула: мерч для «газпромнефти»](https://oxygen-agency.ru/cases/gpnMerch.html): Газпромнефть
+- [библиотека пивной культуры](https://oxygen-agency.ru/cases/baltikaLibrary.html): ПК «Балтика», 2026. упаковать номерную линейку в премиальный гифтпак
