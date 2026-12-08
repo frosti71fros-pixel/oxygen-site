@@ -11,7 +11,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { CASES, ORDER } from './cases.js';
+import { CASES, ORDER, yearOf } from './cases.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -1714,7 +1714,8 @@ addEventListener('keydown', e => { if (e.key !== 'Tab' || !TRAP.el) return; cons
   // превью — обложка кейса со старого сайта (cases-ox.js), иначе кадр со стены мегаструктуры
   const img = c => CASES[c.id]?.cover || (c.img ? `assets/${c.img}.jpg` : '');
   // в списке — кейсы маршрута из 3D и кейсы со старого сайта, у которых нет места в мире (только страница)
-  const items = r => [...ALL.filter(c => c.dir === r), ...(ORDER[r] || []).filter(id => CASES[id] && CASES[id].dir === r && id !== 'ai' && !ALL.some(c => c.id === id)).map(id => ({ id, dir: r }))];
+  const items = r => { const all = [...ALL.filter(c => c.dir === r && CASES[c.id]), ...(ORDER[r] || []).filter(id => CASES[id] && CASES[id].dir === r && id !== 'ai' && !ALL.some(c => c.id === id)).map(id => ({ id, dir: r }))];
+    return all.map((c, i) => [c, i]).sort((a, b) => yearOf(b[0].id) - yearOf(a[0].id) || a[1] - b[1]).map(([c]) => c); };   // по свежести, сверху новые
   const cnt = r => items(r).length;
   L.querySelector('.in').innerHTML = `<nav class="tabs" role="tablist" aria-label="направления">${['atl', 'btl'].map(r => `<button type="button" role="tab" data-t="${r}"><b class="fx"><span class="gd-base">${r.toUpperCase()}</span><span class="gd-glow" aria-hidden="true">${r.toUpperCase()}</span></b><i>${cnt(r)} кейсов</i></button>`).join('')}</nav><div class="grid" role="tabpanel"></div>`;
   const grid = L.querySelector('.grid');
