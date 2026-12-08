@@ -1017,6 +1017,8 @@ for (const [id, o] of Object.entries(OX)) {
 // ===== правки Антона 08.12 =====
 // превью «Синегривого льва» — знак-голова на синем (решение 08.12)
 CASES.lion.cover = 'assets/dp/lion-1.jpg';
+// обложка Tevredens — с Behance (behance.net/gallery/214354947), кадрирована как там
+CASES.tevredens.cover = 'assets/cases/ox/tevredens-bh-cover.jpg';
 // убраны кейсы: «превращай расход в доход», «digital-кейсы», «3d-туры», «технический мерчандайзинг»
 for (const id of ['optiCampaign', 'digital', 'tours3d', 'merchandising', 'ozonTravel']) { delete CASES[id]; for (const d in ORDER) ORDER[d] = ORDER[d].filter(x => x !== id); }
 // «Библиотека пивной культуры» — материалы и тексты с Behance (behance.net/gallery/254789289), дословно
