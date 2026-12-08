@@ -252,7 +252,10 @@ header nav{display:flex;gap:12px;align-items:flex-start;position:absolute;left:5
 #list .grid a.big .imw{flex:1 1 auto;display:flex;min-height:0}
 #list .grid a.big .im{flex:1 1 auto;aspect-ratio:auto;min-height:clamp(220px,22vw,420px)}
 #list .grid a.big b{font-size:clamp(22px,1.9vw,34px)}
-@media(max-width:760px){#list .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#list .grid a.big{grid-row:auto}#list .grid a.big .im{aspect-ratio:16/10;min-height:0}#list .grid a.big b{font-size:22px}}#list .grid .imw{align-self:stretch;width:100%}   /* картинка не распирает рамку: все превью строго 16:10, даже у вертикальных обложек */
+@media(max-width:760px){   /* на телефоне — как было: все плитки одного размера, по две в ряд */
+  #list .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #list .grid a.big{grid-column:auto;grid-row:auto}#list .grid a.big .imw{display:block;flex:none}
+  #list .grid a.big .im{aspect-ratio:16/10;min-height:0}#list .grid a.big b{font-size:clamp(18px,1.35vw,24px)}}#list .grid .imw{align-self:stretch;width:100%}   /* картинка не распирает рамку: все превью строго 16:10, даже у вертикальных обложек */
 #list .grid .im::after{display:none}
 #list .grid .im::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ffd9c4 0%,rgba(255,217,196,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;mix-blend-mode:screen;animation:pillFlow 1.6s ease-in-out infinite alternate;animation-play-state:paused}
 #list .grid a:hover .imw::before{opacity:1;animation-play-state:running}
