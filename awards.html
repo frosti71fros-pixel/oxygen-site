@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Награды · Oxygen</title>
+<meta name="description" content="Награды и рейтинги агентства Oxygen: Silver Mercury, Red Apple, E+ Awards, ADCR, Perspectum, White Square; ADINDEX и АКАР">
+<meta name="robots" content="noindex, nofollow"><!-- черновик -->
+<meta name="theme-color" content="#010101">
+<link rel="icon" href="assets/iskra.svg"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/page.css"><link rel="stylesheet" href="assets/preload.css"><script src="assets/typo.js" defer></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/jsm/"}}</script>
+<style>
+/* награды: 3D-зал на фоне (canvas), поверх — разделы по премиям; камера едет от постамента к постаменту по скроллу */
+html{scroll-behavior:auto}body{background:#010101;overflow-x:hidden}
+#hall{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(90% 80% at 62% 50%,rgba(1,1,1,0) 40%,rgba(1,1,1,.75) 100%),linear-gradient(90deg,rgba(1,1,1,.78),rgba(1,1,1,.25) 42%,rgba(1,1,1,0) 60%)}
+header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1,1,1,.85),rgba(1,1,1,0))}
+.stops{position:relative;z-index:2;max-width:none}
+.stop{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(16px,5vw,96px) 80px;max-width:min(720px,52vw);pointer-events:none}
+.stop>*{pointer-events:auto}
+.stop .t{color:var(--red);font-size:clamp(13px,1vw,16px)}
+.stop h1{white-space:nowrap;font-weight:540;font-size:clamp(64px,9.4vw,180px);line-height:.82;letter-spacing:-.04em;margin:14px 0 22px}
+.stop h2{font:520 clamp(46px,6vw,104px)/.9 "TT",sans-serif;letter-spacing:-.025em;color:var(--cream);margin:12px 0 22px}
+.stop p{font-size:clamp(18px,1.5vw,22px);line-height:1.45;color:#cfc7bd;max-width:36ch}
+/* вход — сетка героя главной: заголовок «18 наград» слева сверху (top 20vh), подводка со сдвигом вправо-вниз (left 61vw, top 58vh), под ней медали;
+   3D-искра — в пустом левом нижнем поле; иконка «листайте» как на главной, гаснет при скролле */
+#s-intro{position:relative;max-width:none;min-height:100vh;padding:0;overflow:hidden}
+#s-intro .ih{position:absolute;left:clamp(16px,5vw,96px);right:clamp(16px,5vw,96px);top:96px;display:flex;justify-content:space-between;border-top:1px solid rgba(225,217,207,.16);padding-top:12px}
+#s-intro .ih .t:last-child{color:var(--mute)}
+#s-intro .big{position:absolute;left:clamp(16px,5vw,96px);top:20vh;display:flex;align-items:baseline;gap:.22em;margin:0;white-space:nowrap;font-size:clamp(72px,11vw,210px);line-height:.85;letter-spacing:-.045em}
+#s-intro .big b{font-weight:540;color:var(--red);text-shadow:0 0 60px rgba(244,7,9,.45);opacity:0;transform:translateY(22px);transition:opacity .9s ease-out,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+#s-intro .big span{font-weight:520;color:var(--cream);opacity:0;transform:translateY(22px);transition:opacity .9s ease-out .12s,transform 1.1s cubic-bezier(.2,.8,.2,1) .12s}
+/* подводка и медали — на стеклянной плашке справа, на уровне заголовка */
+#s-intro .plate{position:absolute;left:61vw;right:clamp(16px,5vw,96px);top:23vh;padding:clamp(22px,2vw,34px);border-radius:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 46%),rgba(12,9,9,.66);border:1px solid rgba(225,217,207,.12);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(22px);transition:opacity .9s ease-out .45s,transform 1.1s cubic-bezier(.2,.8,.2,1) .45s}
+#s-intro .lead{margin:0 0 22px;max-width:26ch;font-size:clamp(20px,1.75vw,32px);line-height:1.3;color:var(--cream)}
+.br{list-style:none;display:flex;flex-wrap:wrap;gap:8px}   /* пилюли переносятся, не вылезают за плашку на узких окнах */.br li{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:40px;background:rgba(10,8,8,.7);border:1px solid rgba(225,217,207,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:clamp(15px,1.1vw,18px);opacity:0;transform:translateY(12px);transition:opacity .6s var(--d),transform .8s cubic-bezier(.2,.8,.2,1) var(--d)}
+.br li i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 -2px 3px rgba(0,0,0,.35),0 0 10px var(--c)}
+.br li b{font-weight:540;margin-left:2px}
+/* иконка «листайте» — как на главной (.sh в index.html) */
+#s-intro .go{position:absolute;left:50%;bottom:clamp(56px,11vh,110px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity .9s .9s}
+#s-intro .go.off{opacity:0!important;transition:opacity .3s;pointer-events:none}
+.sh .ms{width:28px;height:44px;border:2px solid var(--cream);border-radius:16px;position:relative}.sh .ms::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:var(--red);animation:wheel 1.6s ease-in-out infinite}
+.sh .ch{display:flex;flex-direction:column;align-items:center;margin-top:-4px}.sh .ch i{width:10px;height:10px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg);margin-top:-3px;animation:chev 1.6s ease-in-out infinite}.sh .ch i+i{animation-delay:.2s}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:0}}
+@keyframes chev{0%,100%{opacity:.15}50%{opacity:1}}
+.stop.in#s-intro .big b,.stop.in#s-intro .big span,.stop.in .br li,.stop.in#s-intro .plate,.stop.in#s-intro .go{opacity:1}
+.stop.in#s-intro .big b,.stop.in#s-intro .big span,.stop.in .br li,.stop.in#s-intro .plate{transform:none}.md b{font-weight:520}
+.cs{margin-top:28px}.cs .t{display:block;margin-bottom:12px}.cs ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.cs a.pill{font-size:15px;padding:11px 20px}
+/* рейтинги — плашки поверх зала: стекло, номер {01}, логотип или крупное красное место, подпись; бегущая кромка и красное свечение */
+#s-ratings{max-width:min(1180px,100%)}
+.rc{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.2vw,18px);margin-top:8px}
+.rc li{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:clamp(220px,17vw,290px);padding:clamp(22px,1.9vw,32px);border-radius:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 46%),rgba(12,9,9,.62);border:1px solid rgba(225,217,207,.12);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(26px) scale(.97);transition:opacity .7s var(--d),transform .9s cubic-bezier(.2,.8,.2,1) var(--d),border-color .4s}
+.stop.in .rc li{opacity:1;transform:none}
+.rc li::before{content:"";position:absolute;z-index:-1;width:120%;aspect-ratio:1;right:-60%;bottom:-75%;border-radius:50%;background:radial-gradient(closest-side,rgba(244,7,9,.42),rgba(244,7,9,0));transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s;opacity:.55}
+.rc li::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(244,7,9,.95) 45%,#ffb39a 50%,rgba(244,7,9,.95) 55%,transparent);background-size:240% 100%;animation:rcEdge 5s linear infinite;animation-delay:var(--d);opacity:.8}
+@keyframes rcEdge{from{background-position:140% 0}to{background-position:-140% 0}}
+.rc li:hover{border-color:rgba(244,7,9,.5)}.rc li:hover::before{transform:translate(-18%,-22%) scale(1.25);opacity:1}
+.rc .n{display:flex;justify-content:space-between;font:13px "AP",monospace;color:var(--red)}.rc .n i{font-style:normal;color:var(--mute)}
+.rc .v{flex:1;display:flex;align-items:center;min-height:84px;margin:14px 0}
+.rc .v img{height:clamp(34px,3.2vw,52px);width:auto;max-width:90%;filter:brightness(0) invert(.9)}
+.rc .v em{font-style:normal;font-weight:540;font-size:clamp(56px,5.6vw,98px);line-height:.85;letter-spacing:-.04em;color:var(--red);text-shadow:0 0 34px rgba(244,7,9,.45)}
+.rc b{font-weight:520;font-size:clamp(21px,1.8vw,30px);line-height:1.05;letter-spacing:-.015em;color:var(--cream)}
+.rc .s{margin-top:8px;color:var(--mute);font-size:clamp(14px,1.05vw,16px);line-height:1.35}
+.stop h1,.stop h2{hyphens:none;-webkit-hyphens:none}.nw{white-space:nowrap}
+.fin h2{font-size:clamp(56px,7.4vw,132px)}.fin p{font-size:clamp(19px,1.6vw,24px)}
+.rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px;max-width:640px}
+.rt div{padding:20px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 50%),rgba(10,8,8,.8);border:1px solid rgba(255,255,255,.08)}
+.rt img{display:block;height:34px;width:auto;max-width:100%;filter:invert(1) brightness(1.1);margin-bottom:14px}.rt b{display:block;font-weight:520;font-size:20px;line-height:1.15}.rt span{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.prog{position:fixed;right:clamp(14px,2vw,32px);top:50%;z-index:4;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+.prog a{width:10px;height:10px;border-radius:50%;border:1px solid rgba(225,217,207,.45);transition:background .3s,transform .3s,border-color .3s}.prog a.on{background:var(--red);border-color:var(--red);transform:scale(1.35);box-shadow:0 0 10px var(--red)}
+.hint{margin-top:34px;font:12px "AP",monospace;color:var(--mute)}
+.fin .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.fin .acts .btn{font-size:17px;padding:16px 30px}
+.btn.red{border-color:rgba(244,7,9,.75);background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ff9d7a 0%,rgba(255,157,122,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;animation:pillFlow 2.2s ease-in-out infinite alternate;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 28px rgba(244,7,9,.35)}
+.btn.red::before{background:var(--cream);animation:none}.btn.red:hover{color:#010101;border-color:var(--cream)}
+footer{position:relative;z-index:2;background:#010101}
+/* большие мониторы: 4 плашки рейтингов в один ряд */
+@media(min-width:1700px){
+  #s-ratings{max-width:min(2000px,100%);width:100%}
+  .rc{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rc li{container-type:inline-size;min-height:clamp(260px,15vw,320px)}
+  .rc .v em{font-size:min(23cqw,104px)}   /* «3 место» всегда помещается в ширину плашки */
+  .rc .s{font-size:clamp(14px,.85vw,16px)}
+}
+@media(max-width:760px){
+  .vig{background:linear-gradient(0deg,rgba(1,1,1,.92),rgba(1,1,1,.55) 45%,rgba(1,1,1,0) 70%)}
+  .stop{max-width:none;justify-content:flex-end;padding:90px 16px 64px}
+  .stop h1{font-size:clamp(64px,22vw,120px)}.stop h2{font-size:clamp(40px,12vw,64px)}
+  .rt{grid-template-columns:1fr 1fr}.prog{display:none}
+  /* на телефоне — обычный поток снизу вверх: заголовок, подводка, медали; искра сверху */
+  #s-intro{display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px calc(8vh + 56px)}
+  #s-intro .big,#s-intro .plate{position:static;max-width:none}#s-intro .plate{order:2;padding:18px;border-radius:22px}
+  #s-intro .big{font-size:clamp(52px,16vw,84px);margin-bottom:18px}
+  #s-intro .lead{font-size:17px;margin-bottom:14px;max-width:none}#s-intro .big{order:1}
+  .br{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}.br li{padding:7px 12px;gap:8px;font-size:14px}
+  #s-intro .go{left:16px;bottom:22px;transform:none}   /* на телефоне — иконка свайпа (assets/typo.js) в левом нижнем углу */
+  /* рейтинги: 4 плашки одна под другой, текст не режется */
+  #s-ratings{justify-content:flex-start;padding-top:110px}
+  .rc{grid-template-columns:minmax(0,1fr);gap:10px}.rc li{min-height:0;padding:20px 20px 22px;border-radius:22px}
+  .rc .v{min-height:0;margin:14px 0 12px}.rc .v img{height:32px}.rc .v em{font-size:clamp(48px,15vw,64px);white-space:nowrap}
+  .rc b{font-size:22px}.rc .s{font-size:14px}
+  .rc li.vis::before{transform:translate(-18%,-22%) scale(1.25);opacity:1}.rc li.vis{border-color:rgba(244,7,9,.4)}
+}
+@media(prefers-reduced-motion:reduce){.rc li::after{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="loader" role="progressbar" aria-label="загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="98"/><circle class="pr" cx="100" cy="100" r="98" pathLength="100"/></svg><img src="assets/iskra.svg" alt=""></div><span class="pc"><span id="loadPct">0</span><small>%</small></span></div>
+<script src="assets/preload.js"></script>
+<canvas id="hall" aria-hidden="true"></canvas><div class="vig" aria-hidden="true"></div>
+<a class="skip" href="#main">к содержанию</a>
+<header><a href="./" aria-label="Oxygen — на главную"><img src="assets/logo.svg" alt="Oxygen" width="120" height="22"></a><nav><a class="pill" href="./#cases">кейсы</a><a class="pill on" href="awards.html" aria-current="page">награды</a><a class="pill" href="./#jobs">вакансии</a><a class="pill" href="./#contact">контакты</a></nav><a class="pill cta" href="./#contact">связаться с нами</a></header>
+<main id="main" class="stops"></main>
+
+<footer><div><b>Горит? Раздуем</b><a href="mailto:ask@oxygen-agency.ru">ask@oxygen-agency.ru</a><a href="tel:+78126790559">+7 (812) 679 05 59</a></div><p class="t">oxygen · 20_26 · награды</p></footer>
+<script type="module" src="assets/awards.js"></script>
+</body>
+</html>

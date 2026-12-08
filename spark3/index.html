@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Искры · три в ряд · Oxygen</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#010101">
+<link rel="icon" href="/assets/iskra.svg">
+<style>
+/* «Искры» — три в ряд для 404 на телефоне. Айдентика 20_26: чёрный, красный #F40709, кремовый #E1D9CF, TT + AP, стекло, красные кнопки с плывущим градиентом */
+@font-face{font-family:"TT";src:url("/assets/fonts/tiktok-sans.woff2") format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"AP";src:url("/assets/fonts/anonymous-pro.woff2") format("woff2");font-display:swap}
+:root{--red:#F40709;--cream:#E1D9CF;--mute:#8d867e;--n:7;--g:6px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#010101;color:var(--cream);font:450 15px/1.3 "TT",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(55% 40% at 80% 6%,rgba(244,7,9,.35),transparent 70%),radial-gradient(60% 45% at 10% 100%,rgba(255,106,61,.2),transparent 70%);filter:blur(30px);animation:bgGlow 9s ease-in-out infinite alternate}
+@keyframes bgGlow{to{transform:translate(-4%,3%) scale(1.08)}}
+body::after{content:"";position:fixed;inset:-50%;z-index:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(env(safe-area-inset-top) + 70px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+/* HUD */
+.hud{width:var(--bw);display:flex;justify-content:space-between;align-items:flex-end}
+.hud .t{font:12px "AP",monospace;color:var(--red);display:block;margin-bottom:6px}
+.hud b{display:block;font-weight:540;font-size:44px;line-height:.85;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hud .r{text-align:right}.hud .r b{color:var(--mute);font-size:22px}
+.time{width:var(--bw);height:4px;border-radius:4px;background:rgba(225,217,207,.12);overflow:hidden}
+.time i{display:block;height:100%;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,#8c0003,#f40709,#ff6a3d);box-shadow:0 0 12px rgba(244,7,9,.8)}
+.time.low i{animation:blink .5s steps(2) infinite}@keyframes blink{50%{opacity:.35}}
+/* поле */
+.board{position:relative;width:var(--bw);height:var(--bw);border-radius:26px;padding:var(--g);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 40%),rgba(12,9,9,.7);border:1px solid rgba(225,217,207,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 70px rgba(0,0,0,.6)}
+.cell{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);transition:transform .2s cubic-bezier(.3,.7,.3,1),opacity .2s}
+.cell .tile{position:absolute;inset:3px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),rgba(24,18,18,.9);border:1px solid rgba(225,217,207,.09);transition:transform .18s,box-shadow .2s,border-color .2s}
+.cell svg{width:62%;height:62%;overflow:visible}
+.cell.sel .tile{transform:scale(1.08);border-color:rgba(244,7,9,.8);box-shadow:0 0 0 2px rgba(244,7,9,.35),0 0 24px rgba(244,7,9,.45)}
+.cell.pop{opacity:0;transition:transform .22s cubic-bezier(.5,0,.5,1),opacity .22s}.cell.pop .tile{transform:scale(1.35)}
+.cell.hint .tile{animation:nudge 1s ease-in-out infinite}@keyframes nudge{0%,100%{transform:none}50%{transform:scale(1.1);border-color:rgba(244,7,9,.6)}}
+.cell.super .tile{border-color:rgba(244,7,9,.7);background:radial-gradient(70% 70% at 50% 40%,rgba(244,7,9,.35),rgba(24,18,18,.9));box-shadow:0 0 20px rgba(244,7,9,.5)}
+.cell.super svg{animation:spin 5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* искры при сборе */
+.fx{position:absolute;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;background:var(--c);box-shadow:0 0 10px var(--c);animation:fly .6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.combo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);font-weight:560;font-size:64px;letter-spacing:-.04em;color:var(--red);text-shadow:0 0 30px rgba(244,7,9,.7);opacity:0;pointer-events:none;transition:none}
+.combo.on{animation:combo .9s cubic-bezier(.2,.8,.2,1) forwards}@keyframes combo{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1.05)}}
+.tip{font:12px "AP",monospace;color:var(--mute);text-align:center}
+/* окна: старт и итог */
+.card{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(1,1,1,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
+.card.on{opacity:1;pointer-events:auto}
+.card>div{width:min(420px,100%);padding:28px 24px 26px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),rgba(12,9,9,.9);border:1px solid rgba(225,217,207,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.6)}
+.card .t{font:12px "AP",monospace;color:var(--red)}
+.card h1{margin:10px 0 12px;font-weight:520;font-size:52px;line-height:.9;letter-spacing:-.03em}.card h1 em{font-style:normal;color:var(--red)}
+.card p{margin:0 0 22px;color:#b4aca3;line-height:1.45}
+.card .sc{font-weight:540;font-size:92px;line-height:.85;letter-spacing:-.05em;color:var(--red);text-shadow:0 0 40px rgba(244,7,9,.5);margin:12px 0 6px}
+.card .rec{font:13px "AP",monospace;color:var(--mute);margin-bottom:22px}
+.keys{display:flex;gap:10px;margin:0 0 22px}.keys span{flex:1;padding:12px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(225,217,207,.09);font-size:13px;color:#cfc7bd}.keys b{display:block;font-size:15px;color:var(--cream);margin-bottom:4px}
+.btn{all:unset;box-sizing:border-box;display:flex;justify-content:center;align-items:center;width:100%;min-height:58px;border-radius:40px;cursor:pointer;font:500 18px/1 "TT",sans-serif;color:var(--cream);border:1px solid rgba(244,7,9,.75);
+  background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ff9d7a 0%,rgba(255,157,122,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;animation:flow 2.2s ease-in-out infinite alternate;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 28px rgba(244,7,9,.35)}
+.btn:active{transform:scale(.98)}
+@keyframes flow{0%{background-position:0% 0%}50%{background-position:100% 40%}100%{background-position:30% 100%}}
+@media(prefers-reduced-motion:reduce){body::before,.btn,.cell.super svg{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hud"><div><span class="t">{счёт}</span><b id="score">0</b></div><div class="r"><span class="t">{рекорд}</span><b id="best">0</b></div></div>
+  <div class="time" id="time"><i id="bar"></i></div>
+  <div class="board" id="board"><div class="combo" id="combo"></div></div>
+  <div class="tip">свайп или два тапа — поменять соседние фишки</div>
+</div>
+<div class="card on" id="start"><div>
+  <span class="t">{летсплей} oxygen · 20_26</span>
+  <h1>искры<em>.</em></h1>
+  <p>собирай три и больше одинаковых фишек в ряд. четыре в ряд — горящая искра: взрывает строку и столбец. на всё — 60 секунд</p>
+  <div class="keys"><span><b>×3</b>фишки сгорают</span><span><b>×4</b>горящая искра</span><span><b>каскад</b>множитель очков</span></div>
+  <button class="btn" id="go">играть</button>
+</div></div>
+<div class="card" id="end"><div>
+  <span class="t">{время вышло}</span>
+  <div class="sc" id="final">0</div>
+  <div class="rec" id="finRec"></div>
+  <button class="btn" id="again">ещё раз</button>
+</div></div>
+<script>
+(() => {
+  const N = 7, KINDS = 6, ROUND = 60;
+  // фишки — знаки айдентики: искра, круг, кольцо, ромб, скобки, плюс (красные и кремовые)
+  const R = '#F40709', C = '#E1D9CF';
+  const ISKRA = '<path d="M50 6v88M12 28l76 44M12 72l76-44" stroke="currentColor" stroke-width="20" stroke-linecap="round"/>';
+  const ICON = [
+    [R, ISKRA],
+    [C, '<circle cx="50" cy="50" r="38" fill="currentColor"/>'],
+    [R, '<circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="15"/>'],
+    [C, '<path d="M50 6 94 50 50 94 6 50z" fill="currentColor"/>'],
+    [C, '<path d="M38 10c-14 0-16 8-16 18v8c0 8-4 12-12 14 8 2 12 6 12 14v8c0 10 2 18 16 18M62 10c14 0 16 8 16 18v8c0 8 4 12 12 14-8 2-12 6-12 14v8c0 10-2 18-16 18" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/>'],
+    [R, '<path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="22" stroke-linecap="round"/>'],
+  ];
+  const $ = id => document.getElementById(id), board = $('board');
+  let grid = [], els = [], cs = 0, busy = false, sel = null, score = 0, best = 0, tLeft = ROUND, running = false, hintT = 0, last = 0;
+  try { best = +localStorage.getItem('spark3best') || 0; } catch (e) {}
+  $('best').textContent = best;
+  // размер поля: квадрат по ширине экрана, но так, чтобы влезли счёт и подсказка
+  const size = () => { const bw = Math.min(innerWidth - 32, innerHeight - 250, 520); document.documentElement.style.setProperty('--bw', bw + 'px');
+    cs = (bw - 12 - 2) / N; document.documentElement.style.setProperty('--cs', cs + 'px'); els.forEach((row, y) => row.forEach((el, x) => el && place(el, x, y))); };
+  const place = (el, x, y) => { el.style.transform = `translate(${6 + x * cs}px, ${6 + y * cs}px)`; };
+  const mk = (k, x, y, from) => { const el = document.createElement('div'); el.className = 'cell'; const [col, path] = ICON[k];
+    el.innerHTML = `<div class="tile"><svg viewBox="0 0 100 100" style="color:${col}">${path}</svg></div>`; board.appendChild(el);
+    place(el, x, from ?? y); if (from !== undefined) requestAnimationFrame(() => requestAnimationFrame(() => place(el, x, y))); return el; };
+  const rnd = () => Math.floor(Math.random() * KINDS);
+  const kindAt = (x, y) => grid[y] && grid[y][x] ? grid[y][x].k : -1;
+  // стартовое поле без готовых троек и с хотя бы одним ходом
+  const fill = () => { do { grid = []; for (let y = 0; y < N; y++) { grid[y] = []; for (let x = 0; x < N; x++) { let k;
+      do k = rnd(); while ((x > 1 && grid[y][x - 1].k === k && grid[y][x - 2].k === k) || (y > 1 && grid[y - 1][x].k === k && grid[y - 2][x].k === k));
+      grid[y][x] = { k, sup: false }; } } } while (!findMove());
+    board.querySelectorAll('.cell').forEach(e => e.remove());
+    els = grid.map((row, y) => row.map((c, x) => mk(c.k, x, y, y - N - 1))); };
+  const runs = () => { const out = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N;) { let e = x; while (e + 1 < N && kindAt(e + 1, y) === kindAt(x, y)) e++; if (e - x >= 2) out.push({ cells: Array.from({ length: e - x + 1 }, (_, i) => [x + i, y]), len: e - x + 1 }); x = e + 1; }
+    for (let x = 0; x < N; x++) for (let y = 0; y < N;) { let e = y; while (e + 1 < N && kindAt(x, e + 1) === kindAt(x, y)) e++; if (e - y >= 2) out.push({ cells: Array.from({ length: e - y + 1 }, (_, i) => [x, y + i]), len: e - y + 1 }); y = e + 1; }
+    return out; };
+  const swapG = (a, b) => { const t = grid[a[1]][a[0]]; grid[a[1]][a[0]] = grid[b[1]][b[0]]; grid[b[1]][b[0]] = t; const e = els[a[1]][a[0]]; els[a[1]][a[0]] = els[b[1]][b[0]]; els[b[1]][b[0]] = e; };
+  const findMove = () => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (const [dx, dy] of [[1, 0], [0, 1]]) { const b = [x + dx, y + dy]; if (b[0] >= N || b[1] >= N) continue;
+      const t = grid[y][x]; grid[y][x] = grid[b[1]][b[0]]; grid[b[1]][b[0]] = t; const ok = runs().length > 0; grid[b[1]][b[0]] = grid[y][x]; grid[y][x] = t; if (ok) return [[x, y], b]; } return null; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const burst = (x, y, col) => { for (let i = 0; i < 6; i++) { const f = document.createElement('i'); f.className = 'fx'; const a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 30;
+      f.style.cssText = `left:${6 + (x + .5) * cs}px;top:${6 + (y + .5) * cs}px;--c:${col};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px`; board.appendChild(f); setTimeout(() => f.remove(), 650); } };
+  const showCombo = n => { const c = $('combo'); c.textContent = `×${n}`; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); };
+  const addScore = v => { score += v; $('score').textContent = score; };
+  async function resolve(swapAt) {
+    let chain = 0;
+    for (;;) {
+      const rs = runs(); if (!rs.length) break; chain++;
+      const kill = new Set(), makeSuper = [];
+      rs.forEach(r => { r.cells.forEach(([x, y]) => kill.add(x + ',' + y));
+        if (r.len >= 4) { const at = (swapAt && r.cells.find(([x, y]) => swapAt.some(s => s[0] === x && s[1] === y))) || r.cells[1]; makeSuper.push([at[0], at[1], grid[at[1]][at[0]].k]); } });
+      // горящая искра в сборке — сжигает свою строку и столбец
+      [...kill].forEach(s => { const [x, y] = s.split(',').map(Number); if (grid[y][x].sup) for (let i = 0; i < N; i++) { kill.add(i + ',' + y); kill.add(x + ',' + i); } });
+      makeSuper.forEach(([x, y]) => kill.delete(x + ',' + y));
+      addScore(kill.size * 10 * chain + makeSuper.length * 50);
+      if (chain > 1) showCombo(chain);
+      kill.forEach(s => { const [x, y] = s.split(',').map(Number); const el = els[y][x]; if (!el) return; burst(x, y, ICON[grid[y][x].k][0]); el.classList.add('pop'); setTimeout(() => el.remove(), 230); els[y][x] = null; grid[y][x] = null; });
+      makeSuper.forEach(([x, y, k]) => { grid[y][x] = { k, sup: true }; els[y][x].classList.add('super'); });
+      await wait(230);
+      // падение и досыпка сверху
+      for (let x = 0; x < N; x++) { let w = N - 1;
+        for (let y = N - 1; y >= 0; y--) if (grid[y][x]) { if (w !== y) { grid[w][x] = grid[y][x]; els[w][x] = els[y][x]; grid[y][x] = null; els[y][x] = null; place(els[w][x], x, w); } w--; }
+        for (let y = w, n = 1; y >= 0; y--, n++) { grid[y][x] = { k: rnd(), sup: false }; els[y][x] = mk(grid[y][x].k, x, y, -n); } }
+      await wait(260); swapAt = null;
+    }
+    if (!findMove()) { await wait(200); fill(); await wait(300); }   // ходов нет — поле пересыпается
+  }
+  async function trySwap(a, b) {
+    if (busy || !running) return; busy = true; clearHint();
+    swapG(a, b); place(els[a[1]][a[0]], a[0], a[1]); place(els[b[1]][b[0]], b[0], b[1]); await wait(200);
+    if (runs().length) await resolve([a, b]);
+    else { swapG(a, b); place(els[a[1]][a[0]], a[0], a[1]); place(els[b[1]][b[0]], b[0], b[1]); if (navigator.vibrate) navigator.vibrate(18); await wait(200); }
+    busy = false; last = performance.now();
+  }
+  // управление: свайп по фишке или два тапа по соседним
+  let down = null;
+  const cellOf = e => { const r = board.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left - 6) / cs), y = Math.floor((e.clientY - r.top - 6) / cs); return x >= 0 && y >= 0 && x < N && y < N ? [x, y] : null; };
+  const setSel = c => { if (sel) els[sel[1]][sel[0]]?.classList.remove('sel'); sel = c; if (sel) els[sel[1]][sel[0]]?.classList.add('sel'); };
+  board.addEventListener('pointerdown', e => { if (!running || busy) return; const c = cellOf(e); if (!c) return; down = { c, x: e.clientX, y: e.clientY, moved: false }; board.setPointerCapture(e.pointerId); });
+  board.addEventListener('pointermove', e => { if (!down || down.moved) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) < cs * 0.35) return;
+    down.moved = true; const d = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)], b = [down.c[0] + d[0], down.c[1] + d[1]];
+    setSel(null); if (b[0] >= 0 && b[1] >= 0 && b[0] < N && b[1] < N) trySwap(down.c, b); });
+  board.addEventListener('pointerup', () => { if (!down) return; const c = down.c, moved = down.moved; down = null; if (moved) return;
+    if (sel && Math.abs(sel[0] - c[0]) + Math.abs(sel[1] - c[1]) === 1) { const a = sel; setSel(null); trySwap(a, c); } else setSel(sel && sel[0] === c[0] && sel[1] === c[1] ? null : c); });
+  // подсказка: 5 секунд без хода — подсвечиваем возможную пару
+  let hinted = [];
+  const clearHint = () => { hinted.forEach(([x, y]) => els[y][x]?.classList.remove('hint')); hinted = []; };
+  // таймер раунда
+  const tick = now => { if (!running) return; tLeft = ROUND - (performance.now() - tick.t0) / 1000;   // по часам, а не по кадрам: при просадке fps раунд не растягивается
+    $('bar').style.transform = `scaleX(${Math.max(0, tLeft / ROUND)})`; $('time').classList.toggle('low', tLeft < 10);
+    if (!busy && !hinted.length && now - last > 5000) { const m = findMove(); if (m) { hinted = m; m.forEach(([x, y]) => els[y][x]?.classList.add('hint')); } }
+    if (tLeft <= 0 && !busy) return finish(); requestAnimationFrame(tick); };
+  const begin = () => { score = 0; addScore(0); tLeft = ROUND; setSel(null); clearHint(); fill(); running = true; last = performance.now(); tick.t0 = performance.now();
+    $('start').classList.remove('on'); $('end').classList.remove('on'); requestAnimationFrame(tick); };
+  const finish = () => { running = false; clearHint(); const rec = score > best; if (rec) { best = score; try { localStorage.setItem('spark3best', best); } catch (e) {} $('best').textContent = best; }
+    $('final').textContent = score; $('finRec').textContent = rec ? 'новый рекорд' : `рекорд — ${best}`; $('end').classList.add('on'); };
+  $('go').addEventListener('click', begin); $('again').addEventListener('click', begin);
+  addEventListener('resize', size); size(); fill();
+})();
+</script>
+</body>
+</html>

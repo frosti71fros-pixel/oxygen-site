@@ -1,0 +1,15 @@
+/* прелоадер — как на главной (index.html): искра в красном кольце прогресса и крупный процент. Разметка:
+   <div id="loader" role="progressbar" aria-label="загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="98"/><circle class="pr" cx="100" cy="100" r="98" pathLength="100"/></svg><img src="/assets/iskra.svg" alt=""></div><span class="pc"><span id="loadPct">0</span><small>%</small></span></div>
+   прогресс: window.__pl.t = 0…100 (assets/preload.js плавно догоняет), в конце — #loader.done */
+#loader{position:fixed;inset:0;z-index:60;background:#010101;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,4vh,44px);transition:opacity 1.2s ease-out}
+#loader .pl{position:relative;width:clamp(170px,30vmin,320px);aspect-ratio:1}
+#loader .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#loader .ring circle{fill:none;vector-effect:non-scaling-stroke}
+#loader .ring .tr{stroke:rgba(244,7,9,.16);stroke-width:1.5}
+#loader .ring .pr{stroke:#F40709;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 6px rgba(244,7,9,.8))}
+#loader .pl img{position:absolute;left:21%;top:21%;width:58%;height:58%;object-fit:contain;filter:drop-shadow(0 0 22px rgba(244,7,9,.7)) drop-shadow(0 0 70px rgba(255,90,60,.3));animation:plSpin 3.6s linear infinite}
+#loader .pc{font-family:"TT",sans-serif;font-weight:520;font-size:clamp(64px,11vw,168px);line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#E1D9CF}
+#loader .pc small{font-size:.42em;letter-spacing:0;color:#F40709;margin-left:.08em;vertical-align:.95em}
+#loader.done{opacity:0;pointer-events:none}
+@keyframes plSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#loader .pl img{animation:none}}
