@@ -48,7 +48,7 @@ main.innerHTML = `<section class="stop" id="s-intro">
   <a class="sh go" href="#s-${AW[0].id}" aria-label="листайте — пройдём по залу"><span class="ms" aria-hidden="true"></span><span class="ch" aria-hidden="true"><i></i><i></i></span></a></section>`
   + AW.map((a, i) => { const w = winners(a.key);
     return `<section class="stop" id="s-${a.id}"><span class="t">{${String(i + 1).padStart(2, '0')}} премия</span><h2>${esc(a.name.toLowerCase())}</h2>
-    <div class="md">${a.medals.map(([k, n]) => `<span style="--c:${MCOL[k]}"><i style="background:${MCOL[k]}"></i><b>${MNAME[k]}</b> ×${n}</span>`).join('')}</div>
+    <div class="md">${(t => `<span>${t} ${t % 10 === 1 && t % 100 !== 11 ? 'награда' : [2, 3, 4].includes(t % 10) && ![12, 13, 14].includes(t % 100) ? 'награды' : 'наград'}</span>`)(a.medals.reduce((s, [, n]) => s + n, 0))}</div>
     ${w.length ? `<div class="cs"><span class="t">кейсы с этой премией</span><ul>${w.map(c => `<li><a class="pill" href="cases/${c.id}.html">${esc(c.title)} · ${esc(c.m.join(', '))}</a></li>`).join('')}</ul></div>` : ''}</section>`; }).join('')
   + `<section class="stop" id="s-ratings"><span class="t">{рейтинги}</span><h2>входим в рейтинги</h2>
     <ul class="rc">${RATINGS.map((r, k) => `<li style="--d:${k * 0.09}s"><span class="n">{${String(k + 1).padStart(2, '0')}}<i>рейтинг</i></span>
