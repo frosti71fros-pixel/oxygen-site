@@ -1084,8 +1084,15 @@ for (const id of ['optiCampaign', 'digital', 'tours3d', 'merchandising', 'ozonTr
     I(29, 2000, 1125),
   ];
   const BH = 'https://www.behance.net/gallery/254832875/sinegrivyj-lev-talisman-fk-zenit';
-  Object.assign(CASES.lion, { flow: FULL, noMedia: false, src: BH, credits: ['Lada Kobrinskaya'] }); CASES.lion.pass.год = '2026';
-  Object.assign(CASES.lionMerch, { flow: MERCH, noMedia: false, src: BH, credits: ['Lada Kobrinskaya'] }); CASES.lionMerch.pass.год = '2026'; }
+  Object.assign(CASES.lion, { flow: FULL, noMedia: false, src: BH, credits: [] }); CASES.lion.pass.год = '2026';   // команду проекта убрали по просьбе Антона
+  Object.assign(CASES.lionMerch, { flow: MERCH, noMedia: false, src: BH, credits: [] }); CASES.lionMerch.pass.год = '2026'; }
 // в обоих направлениях — по свежести: сверху самые новые; без года — в конце, в прежнем порядке
 export const yearOf = id => { const m = String(CASES[id]?.pass?.год ?? '').match(/\d{4}/g); return m ? Math.max(...m.map(Number)) : -1; };
-for (const d in ORDER) ORDER[d] = ORDER[d].map((id, i) => [id, i]).sort((a, b) => yearOf(b[0]) - yearOf(a[0]) || a[1] - b[1]).map(([id]) => id);
+// ручные перестановки Антона: кейс встаёт на место другого (тот сдвигается на одну позицию раньше)
+const MOVES = [['gdriveMerch', 'mice'], ['ironstar', 'selekt']];
+export const arrange = (list, idOf = x => x) => {
+  const L = list.map((x, i) => [x, i]).sort((a, b) => yearOf(idOf(b[0])) - yearOf(idOf(a[0])) || a[1] - b[1]).map(([x]) => x);
+  for (const [a, b] of MOVES) { const i = L.findIndex(x => idOf(x) === a), j = L.findIndex(x => idOf(x) === b);
+    if (i < 0 || j < 0) continue; const [x] = L.splice(i, 1); L.splice(j, 0, x); }
+  return L; };
+for (const d in ORDER) ORDER[d] = arrange(ORDER[d]);
