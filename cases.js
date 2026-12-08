@@ -1090,9 +1090,11 @@ for (const id of ['optiCampaign', 'digital', 'tours3d', 'merchandising', 'ozonTr
 export const yearOf = id => { const m = String(CASES[id]?.pass?.год ?? '').match(/\d{4}/g); return m ? Math.max(...m.map(Number)) : -1; };
 // ручные перестановки Антона: кейс встаёт на место другого (тот сдвигается на одну позицию раньше)
 const MOVES = [['gdriveMerch', 'mice'], ['ironstar', 'selekt']];
+const FIRST = ['selekt'];   // закреплены в самом начале своего направления
 export const arrange = (list, idOf = x => x) => {
   const L = list.map((x, i) => [x, i]).sort((a, b) => yearOf(idOf(b[0])) - yearOf(idOf(a[0])) || a[1] - b[1]).map(([x]) => x);
   for (const [a, b] of MOVES) { const i = L.findIndex(x => idOf(x) === a), j = L.findIndex(x => idOf(x) === b);
     if (i < 0 || j < 0) continue; const [x] = L.splice(i, 1); L.splice(j, 0, x); }
+  for (const a of [...FIRST].reverse()) { const i = L.findIndex(x => idOf(x) === a); if (i > 0) L.unshift(...L.splice(i, 1)); }
   return L; };
 for (const d in ORDER) ORDER[d] = arrange(ORDER[d]);
