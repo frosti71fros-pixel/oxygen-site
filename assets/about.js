@@ -131,7 +131,8 @@ const squareReady = new Promise(res => { const ld = new GLTFLoader(); const dr =
     const col = g.scene.getObjectByName('column'), pal = g.scene.getObjectByName('palace');
     col.position.copy(COL); col.scale.setScalar(COL_S); square.add(col);
     pal.position.set(172, 0, 8); pal.rotation.y = -Math.PI / 2; square.add(pal);   // фасад вдоль Z, смотрит на −X — навстречу камере
-    col.updateMatrixWorld(true); g.scene.getObjectByName('columnTop').getWorldPosition(starF.position); starF.position.y += 0.6;
+    // искра — не на вершине, а перед колонной, правее и ниже: крутится в пустом поле справа (по скрину Антона)
+    starF.position.set(COL.x - 6, MOBILE ? 12 : 8.5, MOBILE ? COL.z + 1 : COL.z + 2.2); starF.scale.setScalar(0.75);
     finLight.position.copy(starF.position).add(new THREE.Vector3(-5, -1, -2));
     res(); }, undefined, () => res()); });
 { const pave = new THREE.Mesh(new THREE.PlaneGeometry(160, 120), cobbleMat(160, 120));
