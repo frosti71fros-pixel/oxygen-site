@@ -20,7 +20,8 @@ const TEAM = 46;
 
 // ---------- HTML ----------
 const main = document.getElementById('main'), secs = [...main.querySelectorAll('.stop')];
-const go = document.querySelector('.go'); const goTick = () => go.classList.toggle('off', scrollY > 40); addEventListener('scroll', goTick, { passive: true }); goTick();
+const PAGE = document.body.dataset.page || 'about';   // 'contacts' — та же сцена, но сразу финальный кадр на Дворцовой
+const go = document.querySelector('.go'); const goTick = () => go && go.classList.toggle('off', scrollY > 40); addEventListener('scroll', goTick, { passive: true }); goTick();
 
 // ---------- сцена ----------
 const canvas = document.getElementById('hall');
@@ -176,14 +177,18 @@ const sparksReady = new Promise(res => new SVGLoader().load('assets/iskra.svg', 
   const a = face(new THREE.Mesh(g, sparkMat)); a.scale.setScalar(0.016); star.add(a);
   const f = face(new THREE.Mesh(g, sparkMat)); f.scale.setScalar(0.032); starF.add(f);
   // медальон на кулоне Окси: серебряный ободок, чёрный глянцевый диск, внутри — наша искра. Координаты — в системе модели (рост 1, грудь смотрит на +X)
-  { const medal = new THREE.Group(); medal.position.set(0.0575, 0.735, 0); medal.rotation.y = Math.PI / 2;   // плоскость медальона — лицом вперёд (+X)
-    const silver = new THREE.MeshStandardMaterial({ color: 0xd9d4ce, metalness: 1, roughness: 0.22 });
-    // знак как в логотипе: сплошной круг (серебро) и чёрная искра поверх
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, 0.003, 40), silver);
-    disc.rotation.x = Math.PI / 2; medal.add(disc);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.0128, 0.0016, 10, 48), silver); medal.add(rim);
-    const sp = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: 0x050404, metalness: 0.3, roughness: 0.2, clearcoat: 1 }));
-    sp.scale.setScalar(0.000066); sp.rotation.x = Math.PI; sp.position.z = 0.0022; medal.add(sp);
+  // знак — точная форма «О» из логотипа (assets/logo.svg): неровный круг с искрой-прорезью. Серебро, искра — чёрная (подложка за прорезью)
+  { const medal = new THREE.Group(); medal.position.set(0.0575, 0.722, 0); medal.rotation.y = Math.PI / 2;   // ниже по цепочке; лицом вперёд (+X)
+    const O_PATH = 'M228.68,64.92c-1.69-16.09-6.19-29.07-13.68-39.05-7.45-9.98-17.94-16.45-31.37-20.57C170.2,1.17,153.64-.02,134.36,0c-19.3.05-36.38,1.24-51.24,5.39-14.88,4.1-27.53,10.57-38.19,20.55-10.68,10-19.47,22.94-26.47,39.01-7.03,15.95-12.13,34.23-15.3,53.86-2.55,15.72-3.56,30.55-3.02,44.09.61,13.59,2.93,25.42,7.1,35.38,4.19,9.98,10.19,17.78,18.13,23.78,7.920,6.07,17.810,9.91,29.610,12.35,11.78,2.44,25.54,3.23,40.97,3.23,13.12.02,25.16-.49,36.08-2.13,10.94-1.62,20.73-4.08,29.59-7.92,8.86-3.79,16.73-8.9,23.75-15.58,7.08-6.68,13.26-14.67,18.6-24.04,5.41-9.42,9.98-20.08,13.7-31.86,3.75-11.78,6.65-24.34,8.74-37.3,3.19-19.61,4.03-37.88,2.25-53.88ZM198.01,144.81l-9.18,28.49c-.87,2.13-2.83,2.83-4.62,1.41l-51.89-33.45,21.51,54.09c.54,2.16.19,3.56-1.94,3.56h-35.59c-2.13,0-3.21-1.41-3.75-3.56l-5.83-54.09-34.98,33.45c-1.08,1.43-3.4.73-5.34-1.41l-23.57-28.49c-1.97-2.13-1.8-4.26.16-4.99l44.44-21.34-55.06-20.64c-2.32-.73-3.56-2.86-2.7-4.99l9.21-28.46c.87-2.16,2.83-2.86,4.62-1.43l51.87,33.46-20.78-54.09c-.54-2.16-.19-3.56,1.94-3.56h34.18c2.13,0,3.21,1.41,3.75,3.56l6.54,54.09,34.98-33.46c1.05-1.43,3.37-.73,5.34,1.43l23.57,28.46c1.97,2.13,1.78,4.26-.16,4.99l-44.61,20.64,55.2,21.34c2.32.73,2.88,2.86,2.69,4.99Z';
+    const svg = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${O_PATH}"/></svg>`);
+    const shapes = svg.paths.flatMap(p => SVGLoader.createShapes(p));
+    const silver = new THREE.MeshStandardMaterial({ color: 0xd9d4ce, metalness: 1, roughness: 0.2 });
+    const blackM = new THREE.MeshPhysicalMaterial({ color: 0x050404, metalness: 0.3, roughness: 0.2, clearcoat: 1 });
+    const sg = new THREE.ExtrudeGeometry(shapes, { depth: 14, bevelEnabled: true, bevelThickness: 3, bevelSize: 2, bevelSegments: 2, curveSegments: 12 });
+    const bg = new THREE.ExtrudeGeometry(shapes.map(s => new THREE.Shape(s.getPoints(24))), { depth: 6, bevelEnabled: false, curveSegments: 12 });   // подложка без прорези — видна чёрной искрой
+    for (const geo of [sg, bg]) { geo.translate(-115.5, -118.8, 0); }
+    const S = 0.000118, fr = new THREE.Mesh(sg, silver), bk = new THREE.Mesh(bg, blackM);
+    fr.scale.set(S, -S, S); bk.scale.set(S, -S, S); bk.position.z = -0.0008; fr.position.z = 0; medal.add(bk, fr);   // y — вниз в SVG, поэтому −S
     OXY.man.add(medal); }
   res(); }));
 
@@ -192,7 +197,7 @@ const sparksReady = new Promise(res => new SVGLoader().load('assets/iskra.svg', 
 // ---------- камера по скроллу: только вперёд по коридору ----------
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // десктоп: взгляд чуть вправо — текст слева, предметы справа; мобилка: взгляд прямо и чуть вверх — предметы над текстом
-const stopCam = i => { const x = STOP_X[i], m = isM();
+const stopCam = i => { if (PAGE === 'contacts') i = LAST; const x = STOP_X[i], m = isM();
   if (i === LAST) return m ? [V(x - 4, 3, COL.z), V(x + 20, 14.5, COL.z)] : [V(x, 4.5, LZ), V(x + 20, 10.5, LZ + 7)];   // площадь: взгляд вверх на колонну с искрой
   return m ? [V(x, CAM_Y - 0.4, LZ + 2), V(x + 20, CAM_Y + 2.6, LZ + 2.4)] : [V(x, CAM_Y, LZ), V(x + 20, CAM_Y + 0.4, LZ + 5.2)]; };
 let cams = [];

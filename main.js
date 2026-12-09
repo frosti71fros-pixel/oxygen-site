@@ -1753,7 +1753,7 @@ function buildNotes() {
 { const fm = document.getElementById('form'), form = fm.querySelector('form'), html = document.documentElement;
   const open = (caseId) => { if (caseId && CASES[caseId]) form.elements.task.value = `по мотивам кейса «${CASES[caseId].title}»\n`; fm.classList.remove('sent'); fm.classList.add('on'); html.classList.add('lock'); trapOpen(fm, form.elements.name); };
   const close = () => { fm.classList.remove('on'); if (!pageEl.classList.contains('on')) html.classList.remove('lock'); trapClose(fm); };
-  openForm = open; document.getElementById('contactsBtn').addEventListener('click', e => { e.preventDefault(); open(); });
+  openForm = open; document.getElementById('contactsBtn')?.addEventListener('click', e => { e.preventDefault(); open(); });   // «контакты» теперь отдельная страница contacts.html
   fm.querySelector('.x').addEventListener('click', close);
   fm.addEventListener('click', e => { if (e.target === fm) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && fm.classList.contains('on')) close(); });

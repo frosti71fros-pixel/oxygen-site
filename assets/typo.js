@@ -71,6 +71,7 @@ a[href^="tel:"]{text-decoration:none}`;
   ];  const socHTML = cls => `<div class="${cls}">${SOC.map(s => { const ic = `<svg viewBox="${s.vb}" aria-hidden="true"><path fill="currentColor"${s.rule ? ' fill-rule="evenodd"' : ''} d="${s.d}"/></svg>`;
     return s.url ? `<a href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name}">${ic}</a>` : `<span aria-label="${s.name}" title="${s.name}">${ic}</span>`; }).join('')}</div>`;
   const META = '* Instagram принадлежит компании Meta, признанной экстремистской и запрещённой на территории РФ';
+  window.OXY_SOC = { html: socHTML, meta: META };   // страница «Контакты» берёт отсюда ряд соцсетей
   // попап «связаться» (главная): ряд соцсетей внизу, почта и телефон — с воздухом между ними
   const formSoc = () => { const f = document.querySelector('#form form'); if (!f || f.querySelector('.socr')) return;
     const st2 = document.createElement('style');
