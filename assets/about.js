@@ -175,44 +175,16 @@ const glowTex = (() => { const c = document.createElement('canvas'); c.width = c
   x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
 // ---------- Окси на первом экране: шлем с красным светом за визором, наплечник, костюм, чёрные глянцевые руки ----------
 // при первом скролле он поднимает руку и щёлкает пальцами — из пальцев вспыхивает искра, взлетает и дальше вращается вокруг своей оси
-const OXY = (() => {
-  const suit = new THREE.MeshStandardMaterial({ color: 0x1c1818, roughness: 0.88, metalness: 0 });
-  const knit = new THREE.MeshStandardMaterial({ color: 0x15151d, roughness: 0.95 });
-  const silver = new THREE.MeshStandardMaterial({ color: 0xcfcac4, metalness: 1, roughness: 0.25 });
-  const M = (g, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; };
-  const man = new THREE.Group();                                  // в метрах; лицом к +z
-  // ноги: широкие укороченные брюки и кеды
-  for (const s of [-1, 1]) {
-    man.add(M(new THREE.CylinderGeometry(0.115, 0.125, 0.86, 16), suit, s * 0.12, 0.55, 0));
-    man.add(M(new THREE.CapsuleGeometry(0.07, 0.2, 4, 10), black, s * 0.12, 0.07, 0.05, 1.25, 1, 1).rotateX(Math.PI / 2));
-    man.add(M(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 10), knit, s * 0.12, 0.12, 0)); }
-  // пиджак: корпус, полы, плечи; водолазка в вырезе
-  man.add(M(new THREE.CapsuleGeometry(0.25, 0.42, 6, 18), suit, 0, 1.26, 0, 1.08, 1, 0.66));
-  man.add(M(new THREE.CylinderGeometry(0.27, 0.29, 0.2, 18), suit, 0, 0.95, 0, 1, 1, 0.68));
-  const vee = new THREE.Shape(); vee.moveTo(-0.11, 0.24); vee.lineTo(0.11, 0.24); vee.lineTo(0, -0.12); vee.closePath();
-  man.add(M(new THREE.ShapeGeometry(vee), knit, 0, 1.36, 0.168));
-  man.add(M(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 16), knit, 0, 1.62, 0));
-  const pend = M(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 16), silver, 0, 1.38, 0.172); pend.rotation.x = Math.PI / 2; man.add(pend);
-  // шлем: глянцевая сфера, визор чуть темнее, наушники-диски, красное свечение за визором
-  const helmet = new THREE.Group(); helmet.position.set(0, 1.83, 0); man.add(helmet);
-  helmet.add(M(new THREE.SphereGeometry(0.17, 32, 24), black, 0, 0, 0, 1, 1.12, 1.06));
-  for (const s of [-1, 1]) { const d = M(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 24), black, s * 0.165, -0.01, 0); d.rotation.z = Math.PI / 2; helmet.add(d); }
-  const eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xff2a1a }));
-  eye.scale.setScalar(0.2); eye.position.set(0, 0.0, 0.185); helmet.add(eye);
-  // наплечник на правом плече
-  man.add(M(new THREE.SphereGeometry(0.12, 24, 16), black, -0.29, 1.53, 0, 1.05, 0.62, 1.1));
-  // руки: плечо → локоть → кисть; правая (−x) щёлкает
-  const arm = s => { const sh = new THREE.Group(); sh.position.set(s * 0.29, 1.5, 0); man.add(sh);
-    sh.add(M(new THREE.CapsuleGeometry(0.07, 0.24, 4, 12), suit, 0, -0.17, 0));
-    const el = new THREE.Group(); el.position.set(0, -0.33, 0); sh.add(el);
-    el.add(M(new THREE.CapsuleGeometry(0.062, 0.22, 4, 12), suit, 0, -0.15, 0));
-    const wr = new THREE.Group(); wr.position.set(0, -0.31, 0); el.add(wr);
-    wr.add(M(new THREE.CapsuleGeometry(0.045, 0.07, 4, 10), black, 0, -0.06, 0, 1.1, 1, 0.7));   // ладонь
-    const th = M(new THREE.CapsuleGeometry(0.016, 0.05, 3, 8), black, s * -0.04, -0.05, 0.03); th.rotation.z = s * 0.6; wr.add(th);   // большой палец
-    const fi = M(new THREE.CapsuleGeometry(0.015, 0.06, 3, 8), black, 0, -0.14, 0.01); wr.add(fi);   // средний палец
-    return { sh, el, wr, th, fi }; };
-  const R = arm(-1), L = arm(1); L.sh.rotation.z = 0.06; R.sh.rotation.z = -0.06;
-  return { man, R, helmet, eye }; })();
+// модель собрана в Blender (tools/oxy-man.py → assets/models/oxy.glb); узлы правой руки: armR → elbowR → wristR → fingerR / thumbR, шлем — helmet
+const OXY = { man: new THREE.Group(), R: null, helmet: null, eye: null };
+const oxyReady = new Promise(res => new GLTFLoader().load('assets/models/oxy.glb', g => {
+  g.scene.traverse(o => { if (o.isMesh && o.material) { o.material.envMapIntensity = 1.2; } });
+  OXY.man.add(g.scene); const n = k => g.scene.getObjectByName(k);
+  OXY.R = { sh: n('armR'), el: n('elbowR'), wr: n('wristR'), fi: n('fingerR'), th: n('thumbR') }; OXY.R.th0 = OXY.R.th.position.y;
+  OXY.helmet = n('helmet');
+  OXY.eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xff2a1a }));
+  OXY.eye.scale.setScalar(0.2); OXY.eye.position.set(0, 0.0, 0.2); OXY.helmet.add(OXY.eye);   // красный свет за визором
+  n('armL').rotation.z = 0.05; OXY.R.sh.rotation.z = -0.05; res(); }));
 const oxyPos = MOBILE ? new THREE.Vector3(STOP_X[0] + 11, 0, LZ + 2.6) : new THREE.Vector3(STOP_X[0] + 13, 0, LZ + 6.2);
 OXY.man.scale.setScalar(2.35); OXY.man.position.copy(oxyPos); OXY.man.rotation.y = -Math.PI / 2 - 0.35; scene.add(OXY.man);   // лицом к камере, чуть вполоборота
 const oxyKey = new THREE.SpotLight(0xffe6d6, 260, 30, 0.45, 0.6, 1.3); oxyKey.position.set(oxyPos.x - 9, 9, oxyPos.z - 5); oxyKey.target.position.set(oxyPos.x, 2.4, oxyPos.z); scene.add(oxyKey, oxyKey.target);
@@ -223,12 +195,13 @@ let snapT = -1;   // время начала щелчка (−1 — ещё не 
 const STAR_HOME = () => V(oxyPos.x + 0.6, (MOBILE ? 6.4 : 5.6), oxyPos.z + (MOBILE ? 0 : 2.6));
 const tipW = new THREE.Vector3();
 const oxyAnim = t => {
+  if (!OXY.R) return;
   if (snapT < 0 && scrollY > 4) snapT = t;
   const u = snapT < 0 ? 0 : t - snapT, R = OXY.R, ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
   // 0–0.55 c: поднять руку; 0.62 c — щелчок (палец резко вниз); после 1.6 c рука плавно опускается наполовину
   const up = ease(u / 0.55) * (1 - 0.45 * ease((u - 1.6) / 0.8));
   R.sh.rotation.x = -1.05 * up; R.sh.rotation.z = -0.06 - 0.25 * up; R.el.rotation.x = -1.25 * up; R.wr.rotation.z = 0.25 * up;
-  const sn = u > 0.6 && u < 0.72 ? 1 : 0; R.fi.rotation.x = sn ? 1.1 : 0.2 * up; R.th.position.y = -0.05 - (sn ? 0.03 : 0);
+  const sn = u > 0.6 && u < 0.72 ? 1 : 0; R.fi.rotation.x = sn ? 1.1 : 0.2 * up; R.th.position.y = R.th0 - (sn ? 0.02 : 0);
   OXY.helmet.rotation.y = Math.sin(t * 0.5) * 0.12 + (up * 0.25); OXY.helmet.rotation.x = Math.sin(t * 0.7) * 0.03 - up * 0.12;
   OXY.eye.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.2 + (u > 0.6 && u < 1 ? 0.4 : 0);
   // искра: рождается у кончиков пальцев в момент щелчка, растёт и взлетает к своему месту
@@ -273,7 +246,7 @@ function frame() {
   finLight.intensity = 50 + Math.sin(t * 1.6) * 12;
   composer.render(); requestAnimationFrame(frame);
 }
-await Promise.all([hallReady, sparksReady]);
+await Promise.all([hallReady, sparksReady, oxyReady]);
 layout(); frame();
 new ResizeObserver(layout).observe(main);
 if (window.__pl) window.__pl.done(); else document.getElementById('loader')?.classList.add('done');
