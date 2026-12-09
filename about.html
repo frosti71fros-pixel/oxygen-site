@@ -95,7 +95,11 @@ footer{position:relative;z-index:2;background:#010101}
   .go{left:16px;bottom:22px;transform:none}   /* на телефоне — иконка свайпа (assets/typo.js) в левом нижнем углу */
 }
 @media(prefers-reduced-motion:reduce){.stop .t,.stop h1,.stop h2,.stop .num,.stop p,.stop .acts,.stop .adr{transition:none}}
-</style>
+/* без плашек: текст прямо на сцене, строка длиннее — меньше строк */
+.card{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important;overflow:visible!important}
+.card::before,.card::after{display:none!important}
+.stop.txt{max-width:min(1100px,72vw)}
+.stop.txt .card p{max-width:62ch!important;font-size:clamp(19px,1.4vw,24px)!important;text-shadow:0 2px 18px rgba(0,0,0,.85)}</style>
 </head>
 <body>
 <div id="loader" role="progressbar" aria-label="загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="98"/><circle class="pr" cx="100" cy="100" r="98" pathLength="100"/></svg><img src="assets/iskra.svg" alt=""></div><span class="pc"><span id="loadPct">0</span><small>%</small></span></div>
