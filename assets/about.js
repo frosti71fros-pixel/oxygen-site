@@ -175,6 +175,15 @@ const sparksReady = new Promise(res => new SVGLoader().load('assets/iskra.svg', 
   const face = m => { m.rotation.set(Math.PI, -Math.PI / 2, 0); return m; };
   const a = face(new THREE.Mesh(g, sparkMat)); a.scale.setScalar(0.016); star.add(a);
   const f = face(new THREE.Mesh(g, sparkMat)); f.scale.setScalar(0.032); starF.add(f);
+  // медальон на кулоне Окси: серебряный ободок, чёрный глянцевый диск, внутри — наша искра. Координаты — в системе модели (рост 1, грудь смотрит на +X)
+  { const medal = new THREE.Group(); medal.position.set(0.0575, 0.735, 0); medal.rotation.y = Math.PI / 2;   // плоскость медальона — лицом вперёд (+X)
+    const silver = new THREE.MeshStandardMaterial({ color: 0xd9d4ce, metalness: 1, roughness: 0.22 });
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, 0.003, 40), new THREE.MeshPhysicalMaterial({ color: 0x0b0a0a, metalness: 0.4, roughness: 0.15, clearcoat: 1 }));
+    disc.rotation.x = Math.PI / 2; medal.add(disc);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.0128, 0.0016, 10, 48), silver); medal.add(rim);
+    const sp = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf40709, emissive: 0x8a0003, emissiveIntensity: 1.2, metalness: 0.3, roughness: 0.3 }));
+    sp.scale.setScalar(0.000062); sp.rotation.x = Math.PI; sp.position.z = 0.0022; medal.add(sp);
+    OXY.man.add(medal); }
   res(); }));
 
 
