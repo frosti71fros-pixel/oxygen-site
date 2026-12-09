@@ -70,7 +70,7 @@ a[href^="tel:"]{text-decoration:none}`;
     { k: 'dp', name: 'DProfile', url: '', vb: '0 0 40 40', d: 'M28.327 3.45l8.224 8.223c4.599 4.599 4.599 12.055 0 16.654l-8.224 8.224c-4.599 4.599-12.055 4.599-16.654 0l-8.224-8.224c-4.599-4.599-4.599-12.055 0-16.654l8.224-8.224c4.599-4.599 12.055-4.599 16.654 0zM5.5 24.792v-9.586C5.5 9.846 9.846 5.5 15.207 5.5h9.586c5.361 0 9.707 4.346 9.707 9.707v9.586c0 5.361-4.346 9.707-9.707 9.707h-9.586c-5.361 0-9.707-4.346-9.707-9.707z', rule: 'evenodd' },
   ];  const socHTML = cls => `<div class="${cls}">${SOC.map(s => { const ic = `<svg viewBox="${s.vb}" aria-hidden="true"><path fill="currentColor"${s.rule ? ' fill-rule="evenodd"' : ''} d="${s.d}"/></svg>`;
     return s.url ? `<a href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name}">${ic}</a>` : `<span aria-label="${s.name}" title="${s.name}">${ic}</span>`; }).join('')}</div>`;
-  const META = '* Instagram принадлежит компании Meta, признанной экстремистской и запрещённой на территории РФ';
+  const META = '* Meta, признанной экстремистской и запрещённой на территории РФ';
   window.OXY_SOC = { html: socHTML, meta: META };   // страница «Контакты» берёт отсюда ряд соцсетей
   // попап «связаться» (главная): ряд соцсетей внизу, почта и телефон — с воздухом между ними
   const formSoc = () => { const f = document.querySelector('#form form'); if (!f || f.querySelector('.socr')) return;
