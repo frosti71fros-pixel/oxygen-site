@@ -42,18 +42,25 @@ const neonMat = new THREE.MeshBasicMaterial({ color: RED.clone().multiplyScalar(
 const creamMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe9da).multiplyScalar(2.2), toneMapped: false });
 
 // брусчатка: тёмные камни со швами, рисуется на канвасе (цвет, рельеф, шероховатость — камни чуть влажные, швы матовые)
-const COBBLE = (() => { const S = 1024, N = 8, cs = S / N, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return [c, c.getContext('2d')]; };
+// камни неровные: каждый — свой многоугольник со скруглёнными углами, разной ширины и высоты, ряды плавают; 16×16 камней на текстуру — повтор не бросается в глаза
+const COBBLE = (() => { const S = 2048, N = 16, cs = S / N, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return [c, c.getContext('2d')]; };
   const [cc, x] = mk(), [bc, b] = mk(), [rc, r] = mk(); let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  x.fillStyle = '#050404'; x.fillRect(0, 0, S, S); b.fillStyle = '#000'; b.fillRect(0, 0, S, S); r.fillStyle = '#fff'; r.fillRect(0, 0, S, S);
-  const rr = (g, X, Y, w, h, rad) => { g.beginPath(); g.roundRect(X, Y, w, h, rad); g.fill(); };
-  for (let j = 0; j < N; j++) for (let i = -1; i <= N; i++) {
-    const X = i * cs + (j % 2) * cs / 2 + 5 + (rnd() - 0.5) * 4, Y = j * cs + 5 + (rnd() - 0.5) * 4, w = cs - 10, h = cs - 10, rad = 18 + rnd() * 10;
-    const v = 18 + rnd() * 16; x.fillStyle = `rgb(${v + 2},${v},${v - 1})`; rr(x, X, Y, w, h, rad);
-    const gr = b.createRadialGradient(X + w / 2, Y + h / 2, 4, X + w / 2, Y + h / 2, w * 0.62); gr.addColorStop(0, '#fff'); gr.addColorStop(0.75, '#bbb'); gr.addColorStop(1, '#333'); b.fillStyle = gr; rr(b, X, Y, w, h, rad);
-    r.fillStyle = `rgb(${110 + rnd() * 50 | 0},${110 + rnd() * 50 | 0},${110 + rnd() * 50 | 0})`; rr(r, X, Y, w, h, rad); }
+  x.fillStyle = '#020202'; x.fillRect(0, 0, S, S); b.fillStyle = '#000'; b.fillRect(0, 0, S, S); r.fillStyle = '#fff'; r.fillRect(0, 0, S, S);
+  const stone = (g, cx, cy, w, h) => { const n = 7 + (rnd() * 3 | 0), pts = [];   // неровный камень: точки по эллипсу с разбросом, сглаженные кривыми
+    for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + (rnd() - 0.5) * 0.4, f = 0.82 + rnd() * 0.2; pts.push([cx + Math.cos(a) * w / 2 * f * Math.min(1.25, 1 / Math.max(Math.abs(Math.cos(a)), 0.7)), cy + Math.sin(a) * h / 2 * f * Math.min(1.25, 1 / Math.max(Math.abs(Math.sin(a)), 0.7))]); }
+    g.beginPath(); const m0 = pts.map((p, i) => { const q = pts[(i + 1) % n]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; });
+    g.moveTo(...m0[n - 1]); for (let i = 0; i < n; i++) g.quadraticCurveTo(...pts[i], ...m0[i]); g.fill(); };
+  for (let j = 0; j < N; j++) { let X = -cs * rnd(); const rowH = cs * (0.85 + rnd() * 0.3);
+    while (X < S + cs) { const w = cs * (0.75 + rnd() * 0.7), h = rowH * (0.82 + rnd() * 0.14), cx = X + w / 2, cy = (j + 0.5) * cs + (rnd() - 0.5) * cs * 0.12;
+      for (const ox of [0, -S, S]) for (const oy of [0, -S, S]) {   // по краям — с переносом, чтобы шов текстуры не был виден
+        if (cx + ox < -cs || cx + ox > S + cs || cy + oy < -cs || cy + oy > S + cs) continue;
+        const v = 9 + rnd() * 12; x.fillStyle = `rgb(${v + 1 | 0},${v | 0},${v - 1 | 0})`; stone(x, cx + ox, cy + oy, w - 9, h - 9);
+        const gr = b.createRadialGradient(cx + ox, cy + oy, 3, cx + ox, cy + oy, Math.max(w, h) * 0.6); gr.addColorStop(0, '#fff'); gr.addColorStop(0.7, '#aaa'); gr.addColorStop(1, '#222'); b.fillStyle = gr; stone(b, cx + ox, cy + oy, w - 9, h - 9);
+        const q = 95 + rnd() * 70 | 0; r.fillStyle = `rgb(${q},${q},${q})`; stone(r, cx + ox, cy + oy, w - 9, h - 9); }
+      X += w; } }
   const tex = (c, srgb) => { const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; if (srgb) tx.colorSpace = THREE.SRGBColorSpace; return tx; };
   return { map: tex(cc, true), bump: tex(bc), rough: tex(rc) }; })();
-const cobbleMat = (w, h, cell = 5.2) => { const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.5, 0.48, 0.47), map: COBBLE.map.clone(), bumpMap: COBBLE.bump.clone(), bumpScale: 2.2, roughnessMap: COBBLE.rough.clone(), roughness: 1, metalness: 0, envMapIntensity: 0.05 });
+const cobbleMat = (w, h, cell = 9) => { const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.42, 0.4, 0.39), map: COBBLE.map.clone(), bumpMap: COBBLE.bump.clone(), bumpScale: 2.2, roughnessMap: COBBLE.rough.clone(), roughness: 1, metalness: 0, envMapIntensity: 0.05 });
   for (const k of ['map', 'bumpMap', 'roughnessMap']) { m[k].repeat.set(w / cell, h / cell); m[k].needsUpdate = true; } return m; };
 // пол коридора — своя плоскость с брусчаткой (пол из hall.glb скрыт)
 { const fl = new THREE.Mesh(new THREE.PlaneGeometry(190, 40), cobbleMat(190, 40)); fl.rotation.x = -Math.PI / 2; fl.position.set(48, 0.002, 10); scene.add(fl); }
@@ -87,6 +94,14 @@ const archGeo = (() => {
   for (let i = 1; i <= 48; i++) { const a = Math.PI - Math.PI * i / 48, p = P(zc + r * Math.cos(a), ARCH.h + rise * Math.sin(a)); path.add(new THREE.LineCurve3(prev, p)); prev = p; }   // свод — полуэллипс
   path.add(new THREE.LineCurve3(prev, P(ARCH.z1, 0)));
   return new THREE.TubeGeometry(path, 160, ARCH.t, 8, false); })();
+// свод подворотни: тёмный бетонный потолок по профилю арок — между неоновыми рамами, от первой до последней; справа — стена до пяты свода
+{ const r = (ARCH.z1 - ARCH.z0) / 2, zc = (ARCH.z0 + ARCH.z1) / 2, rise = r * 0.62, X0 = -26, X1 = 106, segA = 48, pos = [], idx = [];
+  const prof = []; for (let i = 0; i <= segA; i++) { const a = Math.PI - Math.PI * i / segA; prof.push([zc + r * Math.cos(a), ARCH.h + rise * Math.sin(a) + 0.12]); }
+  prof.push([ARCH.z1 + 0.12, 0]);   // правая стена вниз до пола
+  prof.forEach(([z, y]) => pos.push(X0, y, z, X1, y, z));
+  for (let i = 0; i < prof.length - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const vault = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x0b0a0a, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.05 })); scene.add(vault); }
 for (let x = -14, k = 0; x <= 106; x += 12, k++) {   // последняя арка — выход из коридора на площадь
   const a = new THREE.Mesh(archGeo, creamMat); a.position.x = x; scene.add(a);
   // свет коридора: из замка каждой арки — тёплый конус на пол; через арку — красный отсвет на стене
@@ -197,7 +212,7 @@ const oxyReady = new Promise(res => new GLTFLoader().load('assets/models/oxy.glb
   n('armL').rotation.z = 0.05; OXY.R.sh.rotation.z = -0.05; res(); }));
 const oxyPos = MOBILE ? new THREE.Vector3(STOP_X[0] + 11, 0, LZ + 2.6) : new THREE.Vector3(STOP_X[0] + 13, 0, LZ + 6.2);
 OXY.man.scale.setScalar(2.35); OXY.man.position.copy(oxyPos); OXY.man.rotation.y = -Math.PI / 2 - 0.35; scene.add(OXY.man);   // лицом к камере, чуть вполоборота
-const oxyKey = new THREE.SpotLight(0xffe6d6, 260, 30, 0.45, 0.6, 1.3); oxyKey.position.set(oxyPos.x - 9, 9, oxyPos.z - 5); oxyKey.target.position.set(oxyPos.x, 2.4, oxyPos.z); scene.add(oxyKey, oxyKey.target);
+const oxyKey = new THREE.SpotLight(0xffe6d6, 110, 30, 0.45, 0.6, 1.3); oxyKey.position.set(oxyPos.x - 9, 9, oxyPos.z - 5); oxyKey.target.position.set(oxyPos.x, 2.4, oxyPos.z); scene.add(oxyKey, oxyKey.target);
 const oxyRim = new THREE.PointLight(0xf40709, 90, 14, 1.4); oxyRim.position.set(oxyPos.x + 3, 4.5, oxyPos.z + 2.5); scene.add(oxyRim);
 const flash = new THREE.PointLight(0xff3a1a, 0, 12, 1.5); scene.add(flash);
 const flashSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); flashSpr.scale.setScalar(0); scene.add(flashSpr);
