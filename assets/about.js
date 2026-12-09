@@ -226,7 +226,7 @@ const oxyReady = new Promise(res => { const ld = new GLTFLoader(); const dr = ne
     OXY.R = { sh: n('armR'), el: n('elbowR'), wr: n('wristR'), fi: n('wristR') }; OXY.R0 = { sh: OXY.R.sh.rotation.clone(), el: OXY.R.el.rotation.clone(), wr: OXY.R.wr.rotation.clone() };
     OXY.helmet = n('helmet'); OXY.H0 = OXY.helmet.rotation.clone();
     OXY.eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xff2a1a }));
-    OXY.eye.scale.setScalar(0.09); OXY.eye.position.set(0.075, 0.945, 0); OXY.man.add(OXY.eye);   // красный свет за визором
+    OXY.eye.visible = false;   // свой красный визор есть в текстуре модели — лишнее свечение не нужно (мерцало)
     res(); }, undefined, () => res()); });
 const oxyPos = MOBILE ? new THREE.Vector3(STOP_X[0] + 6.5, 0, LZ + 2.2) : new THREE.Vector3(STOP_X[0] + 5.2, 0, LZ + 2.2);   // крупно, на переднем плане справа
 OXY.man.scale.setScalar(4.4); OXY.man.position.copy(oxyPos); OXY.man.rotation.y = Math.PI - 0.35; scene.add(OXY.man);   // модель смотрит на +X — разворачиваем к камере, чуть вполоборота   // лицом к камере, чуть вполоборота
@@ -247,7 +247,7 @@ const oxyAnim = t => {
   const R0 = OXY.R0, sn = u > 0.6 && u < 0.72 ? 1 : 0;
   // рука неподвижна (сросшийся с пиджаком рукав при движении тянет ткань) — искра рождается у кисти со вспышкой
   OXY.helmet.rotation.y = OXY.H0.y + Math.sin(t * 0.5) * 0.1 + up * 0.18; OXY.helmet.rotation.x = OXY.H0.x + Math.sin(t * 0.7) * 0.03;
-  OXY.eye.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.2 + (u > 0.6 && u < 1 ? 0.4 : 0);
+
   // искра: рождается у кончиков пальцев в момент щелчка, растёт и взлетает к своему месту
   R.fi.getWorldPosition(tipW);
   const b = ease((u - 0.62) / 0.9);
@@ -255,7 +255,7 @@ const oxyAnim = t => {
   else { star.scale.setScalar(Math.max(0.0001, b)); star.position.lerpVectors(tipW, STAR_HOME(), b); star.position.y += b >= 1 ? Math.sin(t * 0.8) * 0.15 : 0; }
   const f = u > 0.6 ? Math.max(0, 1 - (u - 0.6) / 0.5) : 0;   // вспышка щелчка
   flash.position.copy(tipW); flash.intensity = 120 * f; flashSpr.position.copy(tipW); flashSpr.scale.setScalar(2.6 * f);
-  starLight.position.copy(star.position).add(V(1.5, 0.5, 2.5)); starLight.intensity = (12 + Math.sin(t * 2) * 3) * b; };   // свет искры — сзади-сбоку, фигуру не заливает
+  starLight.position.copy(star.position).add(V(1.5, 0.5, 2.5)); starLight.intensity = 12 * b;   // ровный свет, без пульсации };   // свет искры — сзади-сбоку, фигуру не заливает
 
 // огонёк — тот же, что на лендингах ATL/BTL (main.js: buildOgonek + лента neonMat): раскалённое белое ядро с красным ореолом,
 // за ним по полу тянется неоновая лента со скруглёнными концами и яркой «головой»; появляется после щелчка Окси и ведёт по коридору до площади
@@ -307,7 +307,7 @@ function frame() {
   // искры вращаются вокруг своей вертикальной оси (как волчок), а не колесом
   star.rotation.y = RM ? 0 : t * 0.9; if (!RM) starF.rotation.y = t * 0.5;
   oxyAnim(t); ember(dt, t);
-  finLight.intensity = 50 + Math.sin(t * 1.6) * 12;
+  finLight.intensity = 50;
   composer.render(); requestAnimationFrame(frame);
 }
 await Promise.all([hallReady, sparksReady, oxyReady, squareReady]);
