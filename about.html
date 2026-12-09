@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>О нас · Oxygen</title>
-<meta name="description" content="Oxygen — рекламное агентство из Петербурга: 46 сотрудников, работаем с 2007 года, офис в центре города на набережной Мойки, 37">
+<meta name="description" content="Oxygen — рекламное агентство из Петербурга: 46 сотрудников, работаем с 2007 года, офис в самом сердце Петербурга, на набережной Мойки, 37">
 <meta name="robots" content="noindex, nofollow"><!-- черновик -->
 <meta name="theme-color" content="#010101">
 <link rel="icon" href="assets/iskra.svg"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -21,7 +21,14 @@ header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1
 .stop>*{pointer-events:auto}
 .stop .t{color:var(--red);font-size:clamp(13px,1vw,16px)}
 .stop h1{font-weight:540;font-size:clamp(72px,11vw,210px);line-height:.85;letter-spacing:-.045em;margin:14px 0 26px;hyphens:none}
-.stop h2{font:520 clamp(46px,6vw,104px)/.9 "TT",sans-serif;letter-spacing:-.025em;color:var(--cream);margin:12px 0 22px;hyphens:none}
+.stop h2{font:520 clamp(46px,5.4vw,104px)/.92 "TT",sans-serif;letter-spacing:-.025em;color:var(--cream);margin:12px 0 22px}
+/* заголовки без переносов по слогам; строка рвётся только между заранее заданными кусками (.ln) */
+.stop h1,.stop h2,.stop .lead,.num{hyphens:none!important;-webkit-hyphens:none!important;overflow-wrap:normal;word-break:normal}
+.stop h2 .ln{white-space:nowrap}
+/* текстовые разделы (чем занимаемся): заголовок поменьше, слева красная неоновая черта, абзац шире */
+.stop.txt h2{font-size:clamp(34px,3.7vw,68px);line-height:.98;margin-bottom:26px}
+.stop.txt h2::before{content:"";display:block;width:64px;height:3px;margin-bottom:26px;border-radius:2px;background:var(--red);box-shadow:0 0 14px rgba(244,7,9,.8)}
+.stop.txt p{max-width:46ch;font-size:clamp(18px,1.35vw,22px);line-height:1.5}.stop h1,.stop h2:not(:has(.ln)){white-space:nowrap}
 .stop p{font-size:clamp(18px,1.5vw,22px);line-height:1.45;color:#cfc7bd;max-width:34ch}
 .stop .lead{font-size:clamp(22px,2vw,34px);line-height:1.25;color:var(--cream);max-width:22ch}
 /* крупная красная цифра раздела */
@@ -50,8 +57,6 @@ header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1
 .sh .ch{display:flex;flex-direction:column;align-items:center;margin-top:-4px}.sh .ch i{width:10px;height:10px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg);margin-top:-3px;animation:chev 1.6s ease-in-out infinite}.sh .ch i+i{animation-delay:.2s}
 @keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:0}}
 @keyframes chev{0%,100%{opacity:.15}50%{opacity:1}}
-.prog{position:fixed;right:clamp(14px,2vw,32px);top:50%;z-index:4;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
-.prog a{width:10px;height:10px;border-radius:50%;border:1px solid rgba(225,217,207,.45);transition:background .3s,transform .3s,border-color .3s}.prog a.on{background:var(--red);border-color:var(--red);transform:scale(1.35);box-shadow:0 0 10px var(--red)}
 footer{position:relative;z-index:2;background:#010101}
 @media(max-width:760px){
   .vig{background:linear-gradient(0deg,rgba(1,1,1,.92),rgba(1,1,1,.55) 45%,rgba(1,1,1,0) 70%)}
@@ -59,8 +64,8 @@ footer{position:relative;z-index:2;background:#010101}
   .stop h1{font-size:clamp(64px,20vw,110px)}.stop h2{font-size:clamp(38px,11vw,60px)}
   .num{font-size:clamp(110px,38vw,190px)}
   .stop .lead{font-size:20px}.stop p{font-size:17px}
+  .stop h2{font-size:9.4vw}.stop.txt h2{font-size:6.7vw}.stop.txt h2::before{margin-bottom:18px}.stop.txt p{font-size:16px}
   .adr{gap:14px;border-radius:22px}.adr i{width:44px;height:44px}
-  .prog{display:none}
   .go{left:16px;bottom:22px;transform:none}   /* на телефоне — иконка свайпа (assets/typo.js) в левом нижнем углу */
 }
 @media(prefers-reduced-motion:reduce){.stop .t,.stop h1,.stop h2,.stop .num,.stop p,.stop .acts,.stop .adr{transition:none}}
@@ -73,15 +78,20 @@ footer{position:relative;z-index:2;background:#010101}
 <a class="skip" href="#main">к содержанию</a>
 <header><a href="./" aria-label="Oxygen — на главную"><img src="assets/logo.svg" alt="Oxygen" width="120" height="22"></a><nav><a class="pill" href="./#cases">кейсы</a><a class="pill on" href="about.html" aria-current="page">о нас</a><a class="pill" href="awards.html">награды</a><a class="pill" href="./#jobs">вакансии</a><a class="pill" href="./#contact">контакты</a></nav><a class="pill cta" href="./#contact">связаться с нами</a></header>
 <main id="main" class="stops">
-  <section class="stop" id="s-intro"><span class="t">{о нас}</span><h1>oxygen</h1><p class="lead">AI-first рекламное агентство из Петербурга</p></section>
-  <section class="stop" id="s-team"><span class="t">{01} команда</span><b class="num">46</b><h2>сотрудников</h2></section>
-  <section class="stop" id="s-year"><span class="t">{02} работаем с 2007 года</span><b class="num">2007</b><h2>год, с которого мы работаем</h2></section>
-  <section class="stop" id="s-office"><span class="t">{03} офис</span><h2>в центре Петербурга</h2>
+  <section class="stop" id="s-intro"><h1>oxygen</h1><p class="lead">AI-first рекламное агентство из Петербурга</p></section>
+  <section class="stop" id="s-team"><b class="num">46</b><h2>сотрудников</h2></section>
+  <section class="stop" id="s-year"><b class="num">2007</b><h2>работаем с тех пор</h2></section>
+  <section class="stop txt" id="s-m1"><h2><span class="ln">Берём на себя скучное</span> <span class="ln">и возвращаем интересное</span></h2>
+    <p>Провести вашу концепцию через сорок носителей, три подрядчика и два круга правок, не растеряв драйв по дороге, — в этой работе мы так же устойчивы, как в креативе.</p></section>
+  <section class="stop txt" id="s-m2"><h2><span class="ln">Раскручиваем то,</span> <span class="ln">что в брифе</span> <span class="ln">только намечалось</span></h2>
+    <p>Ищем точку, где вашу идею можно усилить, и доводим её до системы: стратегия или креативная рамка, брендбук или дизайн-система, которые держат консистентность. Чем больше у кампании точек входа, тем дольше она живёт.</p></section>
+  <section class="stop txt" id="s-m3"><h2><span class="ln">Вам есть что показать —</span> <span class="ln">мы делаем так,</span> <span class="ln">чтобы это заметили</span></h2>
+    <p>У любого бренда есть то, чем он отличается: продукт, история, люди, привычки его покупателей. Чаще всего преимущество тонет в общем шуме. Мы ищем форму, в которой отличие становится видно, — собственных героев, спецпроект, место, где бренд не ждали. После этого рекламу перестают терпеть и начинают пересматривать.</p></section>
+  <section class="stop" id="s-office"><h2><span class="ln">в самом сердце</span> <span class="ln">Петербурга</span></h2>
     <a class="adr" href="https://yandex.ru/maps/org/oksidzhn/198603245677/?ll=30.318986%2C59.940533&amp;z=17.08" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E1D9CF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><div><b>Санкт-Петербург, набережная Мойки 37</b><small>открыть в Яндекс Картах ↗</small></div></a>
     <div class="acts"><a class="btn red" href="./#contact">связаться с нами</a><a class="btn" href="./#cases">все кейсы</a></div></section>
 </main>
 <a class="sh go" href="#s-team" aria-label="листайте"><span class="ms" aria-hidden="true"></span><span class="ch" aria-hidden="true"><i></i><i></i></span></a>
-<nav class="prog" aria-label="разделы"><a href="#s-intro" aria-label="о нас"></a><a href="#s-team" aria-label="команда"></a><a href="#s-year" aria-label="с 2007 года"></a><a href="#s-office" aria-label="офис"></a></nav>
 <footer><div><b>Горит? Раздуем</b><a href="mailto:ask@oxygen-agency.ru">ask@oxygen-agency.ru</a><a href="tel:+78126790559">+7 (812) 679 05 59</a></div><p class="t">oxygen · 20_26 · о нас</p></footer>
 <script type="module" src="assets/about.js"></script>
 </body>
