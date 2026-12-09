@@ -25,10 +25,26 @@ header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1
 /* заголовки без переносов по слогам; строка рвётся только между заранее заданными кусками (.ln) */
 .stop h1,.stop h2,.stop .lead,.num{hyphens:none!important;-webkit-hyphens:none!important;overflow-wrap:normal;word-break:normal}
 .stop h2 .ln{white-space:nowrap}
-/* текстовые разделы (чем занимаемся): заголовок поменьше, слева красная неоновая черта, абзац шире */
-.stop.txt h2{font-size:clamp(34px,3.7vw,68px);line-height:.98;margin-bottom:26px}
-.stop.txt h2::before{content:"";display:block;width:64px;height:3px;margin-bottom:26px;border-radius:2px;background:var(--red);box-shadow:0 0 14px rgba(244,7,9,.8)}
-.stop.txt p{max-width:46ch;font-size:clamp(18px,1.35vw,22px);line-height:1.5}.stop h1,.stop h2:not(:has(.ln)){white-space:nowrap}
+/* чем занимаемся: стеклянная плашка как на сайте — бегущая красная кромка, красное свечение из угла, пилюли с ключевыми словами */
+.stop.txt{max-width:min(720px,56vw)}
+.card{position:relative;isolation:isolate;overflow:hidden;padding:clamp(26px,2.6vw,46px);border-radius:32px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 42%),rgba(12,9,9,.62);border:1px solid rgba(225,217,207,.13);
+  -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 30px 80px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(30px) scale(.97);transition:opacity .8s ease-out,transform 1s cubic-bezier(.2,.8,.2,1),border-color .4s}
+.stop.in .card{opacity:1;transform:none}
+.card::before{content:"";position:absolute;z-index:-1;width:110%;aspect-ratio:1;right:-58%;bottom:-78%;border-radius:50%;background:radial-gradient(closest-side,rgba(244,7,9,.5),rgba(244,7,9,0));transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.stop.in .card::before{transform:translate(-14%,-18%) scale(1.15)}
+.card::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(244,7,9,.95) 45%,#ffb39a 50%,rgba(244,7,9,.95) 55%,transparent);background-size:240% 100%;animation:cardEdge 4.5s linear infinite}
+@keyframes cardEdge{from{background-position:140% 0}to{background-position:-140% 0}}
+.stop.txt .card h2{font-size:clamp(36px,3.6vw,66px);line-height:.98;margin:0 0 22px}
+.stop.txt .card p{max-width:44ch;font-size:clamp(18px,1.3vw,22px);line-height:1.5;color:#d9d1c7}
+.tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.tags li{padding:10px 18px;border-radius:40px;font-size:clamp(14px,1vw,17px);color:var(--cream);background:rgba(10,8,8,.72);border:1px solid rgba(225,217,207,.14);
+  opacity:0;transform:translateY(10px);transition:opacity .6s ease-out,transform .8s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.tags li:first-child{border-color:rgba(244,7,9,.6);box-shadow:0 0 18px rgba(244,7,9,.25)}
+.stop.in .tags li{opacity:1;transform:none}
+.stop.in .tags li:nth-child(1){transition-delay:.45s}.stop.in .tags li:nth-child(2){transition-delay:.53s}.stop.in .tags li:nth-child(3){transition-delay:.61s}.stop.in .tags li:nth-child(4){transition-delay:.69s}
+.stop.txt .card h2,.stop.txt .card p{opacity:1;transform:none}.stop h1,.stop h2:not(:has(.ln)){white-space:nowrap}
 .stop p{font-size:clamp(18px,1.5vw,22px);line-height:1.45;color:#cfc7bd;max-width:34ch}
 .stop .lead{font-size:clamp(22px,2vw,34px);line-height:1.25;color:var(--cream);max-width:22ch}
 /* крупная красная цифра раздела */
@@ -47,6 +63,8 @@ header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1
 .adr i svg{width:24px;height:24px}
 .adr b{display:block;font-weight:520;font-size:clamp(20px,1.6vw,26px);line-height:1.15}
 .adr small{display:block;margin-top:6px;color:var(--mute);font:13px "AP",monospace}
+.acts .btn.up{text-transform:none;letter-spacing:.04em}
+.stop p.near{max-width:36ch;margin:-6px 0 24px}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.acts .btn{font-size:17px;padding:16px 30px}
 .btn.red{border-color:rgba(244,7,9,.75);background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ff9d7a 0%,rgba(255,157,122,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;animation:pillFlow 2.2s ease-in-out infinite alternate;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 28px rgba(244,7,9,.35)}
 .btn.red::before{background:var(--cream);animation:none}.btn.red:hover{color:#010101;border-color:var(--cream)}
@@ -64,7 +82,8 @@ footer{position:relative;z-index:2;background:#010101}
   .stop h1{font-size:clamp(64px,20vw,110px)}.stop h2{font-size:clamp(38px,11vw,60px)}
   .num{font-size:clamp(110px,38vw,190px)}
   .stop .lead{font-size:20px}.stop p{font-size:17px}
-  .stop h2{font-size:9.4vw}.stop.txt h2{font-size:6.7vw}.stop.txt h2::before{margin-bottom:18px}.stop.txt p{font-size:16px}
+  .stop h2{font-size:9.4vw}.stop.txt{max-width:none}.stop.txt .card h2{font-size:6.1vw;margin-bottom:16px}.stop.txt .card p{font-size:16px}
+  .card{padding:22px;border-radius:24px}.tags{margin-top:18px;gap:6px}.tags li{padding:8px 13px;font-size:13px}
   .adr{gap:14px;border-radius:22px}.adr i{width:44px;height:44px}
   .go{left:16px;bottom:22px;transform:none}   /* на телефоне — иконка свайпа (assets/typo.js) в левом нижнем углу */
 }
@@ -78,18 +97,22 @@ footer{position:relative;z-index:2;background:#010101}
 <a class="skip" href="#main">к содержанию</a>
 <header><a href="./" aria-label="Oxygen — на главную"><img src="assets/logo.svg" alt="Oxygen" width="120" height="22"></a><nav><a class="pill" href="./#cases">кейсы</a><a class="pill on" href="about.html" aria-current="page">о нас</a><a class="pill" href="awards.html">награды</a><a class="pill" href="./#jobs">вакансии</a><a class="pill" href="./#contact">контакты</a></nav><a class="pill cta" href="./#contact">связаться с нами</a></header>
 <main id="main" class="stops">
-  <section class="stop" id="s-intro"><h1>oxygen</h1><p class="lead">AI-first рекламное агентство из Петербурга</p></section>
+  <section class="stop" id="s-intro"><h1>о нас</h1><p class="lead">AI-first рекламное агентство из Петербурга</p></section>
   <section class="stop" id="s-team"><b class="num">46</b><h2>сотрудников</h2></section>
   <section class="stop" id="s-year"><b class="num">2007</b><h2>работаем с тех пор</h2></section>
-  <section class="stop txt" id="s-m1"><h2><span class="ln">Берём на себя скучное</span> <span class="ln">и возвращаем интересное</span></h2>
-    <p>Провести вашу концепцию через сорок носителей, три подрядчика и два круга правок, не растеряв драйв по дороге, — в этой работе мы так же устойчивы, как в креативе.</p></section>
-  <section class="stop txt" id="s-m2"><h2><span class="ln">Раскручиваем то,</span> <span class="ln">что в брифе</span> <span class="ln">только намечалось</span></h2>
-    <p>Ищем точку, где вашу идею можно усилить, и доводим её до системы: стратегия или креативная рамка, брендбук или дизайн-система, которые держат консистентность. Чем больше у кампании точек входа, тем дольше она живёт.</p></section>
-  <section class="stop txt" id="s-m3"><h2><span class="ln">Вам есть что показать —</span> <span class="ln">мы делаем так,</span> <span class="ln">чтобы это заметили</span></h2>
-    <p>У любого бренда есть то, чем он отличается: продукт, история, люди, привычки его покупателей. Чаще всего преимущество тонет в общем шуме. Мы ищем форму, в которой отличие становится видно, — собственных героев, спецпроект, место, где бренд не ждали. После этого рекламу перестают терпеть и начинают пересматривать.</p></section>
+  <section class="stop txt" id="s-m1"><div class="card"><h2>Скучное берём на себя</h2>
+    <p>Согласования, подрядчики, правки — это к нам. Вы занимаетесь интересным, а драйв по дороге не теряется. Рутину мы тащим так же уверенно, как придумываем.</p>
+    <ul class="tags"><li>согласования</li><li>подрядчики</li><li>правки</li></ul></div></section>
+  <section class="stop txt" id="s-m2"><div class="card"><h2>Докручиваем бриф</h2>
+    <p>В брифе была только заготовка. Мы доводим её до системы: стратегия или креативная рамка, брендбук, дизайн-система. Чтобы всё держалось вместе и кампания жила долго.</p>
+    <ul class="tags"><li>стратегия</li><li>креативная рамка</li><li>брендбук</li><li>дизайн-система</li></ul></div></section>
+  <section class="stop txt" id="s-m3"><div class="card"><h2><span class="ln">Вам есть что показать,</span> <span class="ln">мы поможем это заметить</span></h2>
+    <p>У бренда всегда есть что-то своё: продукт, история, люди. Но всё тонет в шуме. Мы ищем форму, в которой это видно: свои герои, спецпроект, место, где вас не ждали. И рекламу уже не терпят, а смотрят.</p>
+    <ul class="tags"><li>свои герои</li><li>спецпроект</li><li>место, где вас не ждали</li></ul></div></section>
   <section class="stop" id="s-office"><h2><span class="ln">в самом сердце</span> <span class="ln">Петербурга</span></h2>
+    <p class="near">Офис — на набережной Мойки, у самой Дворцовой площади. От нас до Эрмитажа пара минут пешком. Заходите в гости.</p>
     <a class="adr" href="https://yandex.ru/maps/org/oksidzhn/198603245677/?ll=30.318986%2C59.940533&amp;z=17.08" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E1D9CF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><div><b>Санкт-Петербург, набережная Мойки 37</b><small>открыть в Яндекс Картах ↗</small></div></a>
-    <div class="acts"><a class="btn red" href="./#contact">связаться с нами</a><a class="btn" href="./#cases">все кейсы</a></div></section>
+    <div class="acts"><a class="btn red" href="./#contact">связаться с нами</a><a class="btn up" href="./?route=atl">ATL</a><a class="btn up" href="./?route=btl">BTL</a></div></section>
 </main>
 <a class="sh go" href="#s-team" aria-label="листайте"><span class="ms" aria-hidden="true"></span><span class="ch" aria-hidden="true"><i></i><i></i></span></a>
 <footer><div><b>Горит? Раздуем</b><a href="mailto:ask@oxygen-agency.ru">ask@oxygen-agency.ru</a><a href="tel:+78126790559">+7 (812) 679 05 59</a></div><p class="t">oxygen · 20_26 · о нас</p></footer>
