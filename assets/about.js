@@ -46,7 +46,7 @@ const hallReady = new Promise(res => new GLTFLoader().load('assets/awards/hall.g
   const base = (c, n) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(...c), map: tile, lightMap: lm(n), lightMapIntensity: 2 * Math.PI });
   const MAT = { floor: base([0.24, 0.23, 0.22], 'lm-floor'), wall: base([0.18, 0.17, 0.165], 'lm-wall'), props: base([0.72, 0.68, 0.64], 'lm-props') };
   g.scene.traverse(o => { if (!o.isMesh) return; const n = o.name;
-    if (/^(panel|emi_red_|props)/.test(n)) { o.visible = false; return; }   // постаменты наград здесь не нужны
+    if (/^(panel|emi_red_|emi_cream|props)/.test(n)) { o.visible = false; return; }   // без вертикальных неоновых прорезей на стене   // постаменты наград здесь не нужны
     o.material = MAT[n] || (n.startsWith('emi_cream') ? creamMat : new THREE.MeshBasicMaterial({ color: 0x111111 })); });
   scene.add(g.scene); res(); }));
 scene.add(new THREE.HemisphereLight(0x8a8580, 0x080606, 0.35));
@@ -144,16 +144,7 @@ const sparksReady = new Promise(res => new SVGLoader().load('assets/iskra.svg', 
   const f = face(new THREE.Mesh(g, sparkMat)); f.scale.setScalar(0.032); starF.add(f);
   res(); }));
 
-// команда: 46 тонких кремовых неоновых колонн клином (как рамы-арки), у основания каждой — красная точка; колонны «дышат» по очереди
-const teamBars = [];
-{ const rnd = (k => () => (k = (k * 16807) % 2147483647) / 2147483647)(7), CZ = MOBILE ? 8.5 : 13;
-  const rows = [3, 5, 7, 9, 11, 11];   // = 46
-  const barG = new THREE.BoxGeometry(0.06, 1, 0.06), dotG = new THREE.SphereGeometry(0.07, 10, 8);
-  let n = 0; rows.forEach((cnt, r) => { for (let j = 0; j < cnt; j++) {
-    const h = 2.2 + rnd() * 2.2, x = TC.x + r * 1.5, z = CZ + (j - (cnt - 1) / 2) * (MOBILE ? 0.7 : 0.85);
-    const m = new THREE.Mesh(barG, creamMat.clone()); m.scale.y = h; m.position.set(x, h / 2, z); scene.add(m);
-    const d = new THREE.Mesh(dotG, neonMat); d.position.set(x, 0.07, z); scene.add(d);
-    teamBars.push({ m, ph: n * 0.37 }); n++; } }); }
+
 
 // ---------- камера по скроллу: только вперёд по коридору ----------
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -221,24 +212,35 @@ const OG_TEX = (() => { const cv = document.createElement('canvas'); cv.width = 
   x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const ogSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: OG_TEX, color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
 ogSpr.renderOrder = 5; scene.add(ogSpr);
-const RIB_W = 0.05, RIB_X0 = STOP_X[0] + 6, RIB_X1 = COL.x - 3, ribZ = () => (isM() ? 3 : LZ + 2.2);
-const ribbon = (() => {   // прямая лента по полу вдоль коридора; aS — длина от начала, aU — поперёк (для скруглённых концов)
-  const z = ribZ(), w = RIB_W, L = RIB_X1 - RIB_X0;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([RIB_X0 - w, 0.03, z + w, RIB_X0 - w, 0.03, z - w, RIB_X1 + w, 0.03, z + w, RIB_X1 + w, 0.03, z - w], 3));
-  g.setAttribute('aS', new THREE.Float32BufferAttribute([-w, -w, L + w, L + w], 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute([1, -1, 1, -1], 1)); g.setIndex([0, 1, 2, 1, 3, 2]);
+// лента идёт по полу небольшим зигзагом (как на лендинге — прямые отрезки с изломами); aS — длина вдоль ломаной, aU — поперёк
+const RIB_W = 0.022, RIB_X0 = STOP_X[0] + 6, RIB_X1 = COL.x - 3;
+const RIB = (() => { const z0 = MOBILE ? 3 : LZ + 2.2, pts = [];
+  for (let x = RIB_X0, k = 0; x < RIB_X1; x += 6.5, k++) pts.push(new THREE.Vector3(x, 0.03, z0 + (k % 2 ? 1.3 : -1.3) * (k ? 1 : 0)));
+  pts.push(new THREE.Vector3(RIB_X1, 0.03, z0));
+  const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  return { pts, len }; })();
+const ribAt = (s, out) => { const { pts, len } = RIB; let i = 1; while (i < len.length - 1 && len[i] < s) i++;
+  const k = Math.min(1, Math.max(0, (s - len[i - 1]) / (len[i] - len[i - 1]))); return out.lerpVectors(pts[i - 1], pts[i], k); };
+const sOfX = x => { const { pts, len } = RIB; let i = 1; while (i < pts.length - 1 && pts[i].x < x) i++;
+  const k = Math.min(1, Math.max(0, (x - pts[i - 1].x) / (pts[i].x - pts[i - 1].x))); return len[i - 1] + k * (len[i] - len[i - 1]); };
+const ribbon = (() => { const pos = [], ss = [], uu = [], idx = [], w = RIB_W, up = new THREE.Vector3(0, 1, 0);
+  for (let i = 1; i < RIB.pts.length; i++) { const a = RIB.pts[i - 1], b = RIB.pts[i], dir = b.clone().sub(a).normalize(), side = dir.clone().cross(up).normalize().multiplyScalar(w);
+    const A = a.clone().addScaledVector(dir, -w), B = b.clone().addScaledVector(dir, w), k = pos.length / 3;
+    [A.clone().add(side), A.clone().sub(side), B.clone().add(side), B.clone().sub(side)].forEach(p => pos.push(p.x, p.y, p.z));
+    ss.push(RIB.len[i - 1] - w, RIB.len[i - 1] - w, RIB.len[i] + w, RIB.len[i] + w); uu.push(1, -1, 1, -1); idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(ss, 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute(uu, 1)); g.setIndex(idx);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMapped: false, uniforms: { uDraw: { value: -1 }, uHead: { value: -1 }, uT: { value: 0 }, uW: { value: w } },
     vertexShader: 'attribute float aS; attribute float aU; varying float vS; varying float vU; void main(){ vS = aS; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: 'uniform float uDraw, uHead, uT, uW; varying float vS; varying float vU; void main(){ float r = uW * sqrt(max(0.0, 1.0 - vU * vU)); if (vS > uDraw - uW + r || vS < -r) discard; float head = exp(-max(uHead - vS, 0.0) / 1.2); float pulse = 0.85 + 0.15 * sin(vS * 0.6 - uT * 3.0); vec3 c = vec3(1.0, 0.03, 0.035) * (4.2 * pulse + 9.0 * head); gl_FragColor = vec4(c, 1.0); }' }));
   m.frustumCulled = false; scene.add(m); return m; })();
-let ribS = 0;
+let ribS = 0; const ogP = new THREE.Vector3();
 const ember = (dt, t) => {
   const on = snapT < 0 ? 0 : Math.min(1, Math.max(0, (t - snapT - 1.1) / 0.6));   // после щелчка, когда искра уже взлетела
-  const lead = isM() ? 12 : 15, target = Math.min(camP.x + lead, RIB_X1) - RIB_X0;
+  const target = sOfX(Math.min(camP.x + (isM() ? 12 : 15), RIB_X1));
   ribS += (target - ribS) * (1 - Math.exp(-dt * 4.5));   // голова ленты догоняет камеру плавно, как на лендинге
   const U = ribbon.material.uniforms; U.uDraw.value = on > 0 ? Math.max(0.001, ribS) * on : -1; U.uHead.value = U.uDraw.value; U.uT.value = t;
-  ogSpr.position.set(RIB_X0 + U.uDraw.value, 0.32, ribZ()); ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;
-  ogSpr.scale.setScalar(1.25 * (0.975 + 0.025 * Math.sin(t * 2.1))); };
+  ribAt(Math.max(0, U.uDraw.value), ogP); ogSpr.position.set(ogP.x, 0.3, ogP.z); ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;
+  ogSpr.scale.setScalar(1.1 * (0.975 + 0.025 * Math.sin(t * 2.1))); };
 
 const clock = new THREE.Clock(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V(1, 1, 1), P = V(0, 0, 0);
 let first = true;
@@ -251,7 +253,6 @@ function frame() {
   // искры вращаются вокруг своей вертикальной оси (как волчок), а не колесом
   star.rotation.y = RM ? 0 : t * 0.9; if (!RM) starF.rotation.y = t * 0.5;
   oxyAnim(t); ember(dt, t);
-  for (const b of teamBars) b.m.material.color.setRGB(1, 0.91, 0.85).multiplyScalar(1.2 + 1.2 * (0.5 + 0.5 * Math.sin(t * 1.6 - b.ph)));
   finLight.intensity = 50 + Math.sin(t * 1.6) * 12;
   composer.render(); requestAnimationFrame(frame);
 }

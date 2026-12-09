@@ -21,7 +21,7 @@ header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1
 .stop>*{pointer-events:auto}
 .stop .t{color:var(--red);font-size:clamp(13px,1vw,16px)}
 .stop h1{font-weight:540;font-size:clamp(72px,11vw,210px);line-height:.85;letter-spacing:-.045em;margin:14px 0 26px;hyphens:none}
-.stop h2{font:520 clamp(56px,7vw,150px)/.88 "TT",sans-serif;letter-spacing:-.035em;color:var(--cream);margin:12px 0 26px}
+.stop h2{font:520 clamp(64px,9.4vw,210px)/.86 "TT",sans-serif;letter-spacing:-.035em;color:var(--cream);margin:12px 0 26px}
 .stop h2 .ln{display:block}   /* строки заголовка — заданы вручную, без случайных переносов */
 .stop p.pre{font-size:clamp(22px,2.2vw,40px);color:var(--cream);margin:0 0 -.1em;max-width:none}
 .num.big{font-size:clamp(150px,24vw,460px);line-height:.78;margin:0}
@@ -29,8 +29,8 @@ header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1
 .stop h1,.stop h2,.stop .lead,.num{hyphens:none!important;-webkit-hyphens:none!important;overflow-wrap:normal;word-break:normal}
 .stop h2 .ln{white-space:nowrap}
 /* чем занимаемся: стеклянная плашка как на сайте — бегущая красная кромка, красное свечение из угла, пилюли с ключевыми словами */
-.stop.txt{max-width:min(760px,58vw)}.stop.txt h2{font-size:clamp(54px,6.4vw,138px);margin-bottom:30px}
-#s-office h2{font-size:clamp(50px,5.6vw,120px)}
+.stop.txt{max-width:min(760px,58vw)}.stop.txt h2{font-size:clamp(64px,8.8vw,200px);margin-bottom:30px}   /* заголовки крупные и могут уходить за правый край экрана — это нормально */
+#s-office h2{font-size:clamp(60px,8vw,180px)}
 .card{position:relative;isolation:isolate;overflow:hidden;padding:clamp(26px,2.6vw,46px);border-radius:32px;
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 42%),rgba(12,9,9,.62);border:1px solid rgba(225,217,207,.13);
   -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 30px 80px rgba(0,0,0,.5);
@@ -86,7 +86,7 @@ footer{position:relative;z-index:2;background:#010101}
   .stop h1{font-size:clamp(64px,20vw,110px)}.stop h2{font-size:clamp(38px,11vw,60px)}
   .num{font-size:clamp(110px,38vw,190px)}
   .stop .lead{font-size:20px}.stop p{font-size:17px}
-  .stop h2{font-size:12.5vw}.stop.txt h2{font-size:12.5vw;margin-bottom:18px}#s-office h2{font-size:11vw}.stop.txt{max-width:none}.stop.txt .card p{font-size:16px}
+  .stop h2{font-size:16vw}.stop.txt h2{font-size:16vw;margin-bottom:18px}#s-office h2{font-size:14.5vw}.stop.txt{max-width:none}.stop.txt .card p{font-size:16px}
   .stop p.pre{font-size:22px}.num.big{font-size:40vw}
   .card{padding:22px;border-radius:24px}.tags{margin-top:18px;gap:6px}.tags li{padding:8px 13px;font-size:13px}
   .adr{gap:14px;border-radius:22px}.adr i{width:44px;height:44px}
@@ -105,15 +105,12 @@ footer{position:relative;z-index:2;background:#010101}
   <section class="stop" id="s-intro"><h1>о нас</h1><p class="lead">AI-first рекламное агентство из Петербурга</p></section>
   <section class="stop" id="s-team"><b class="num">46</b><h2>сотрудников</h2></section>
   <section class="stop" id="s-year"><p class="pre">начали работать в</p><b class="num big">2007</b></section>
-  <section class="stop txt" id="s-m1"><h2><span class="ln">Скучное</span> <span class="ln">берём на себя</span></h2><div class="card">
-    <p>Согласования, подрядчики, правки — это к нам. Вы занимаетесь интересным, а драйв по дороге не теряется. Рутину мы тащим так же уверенно, как придумываем.</p>
-    <ul class="tags"><li>согласования</li><li>подрядчики</li><li>правки</li></ul></div></section>
-  <section class="stop txt" id="s-m2"><h2><span class="ln">Докручиваем</span> <span class="ln">бриф</span></h2><div class="card">
-    <p>В брифе была только заготовка. Мы доводим её до системы: стратегия или креативная рамка, брендбук, дизайн-система. Чтобы всё держалось вместе и кампания жила долго.</p>
-    <ul class="tags"><li>стратегия</li><li>креативная рамка</li><li>брендбук</li><li>дизайн-система</li></ul></div></section>
-  <section class="stop txt" id="s-m3"><h2><span class="ln">Вам есть</span> <span class="ln">что показать,</span> <span class="ln">мы поможем</span> <span class="ln">это заметить</span></h2><div class="card">
-    <p>У бренда всегда есть что-то своё: продукт, история, люди. Но всё тонет в шуме. Мы ищем форму, в которой это видно: свои герои, спецпроект, место, где вас не ждали. И рекламу уже не терпят, а смотрят.</p>
-    <ul class="tags"><li>свои герои</li><li>спецпроект</li><li>место, где вас не ждали</li></ul></div></section>
+  <section class="stop txt" id="s-m1"><h2><span class="ln">скучное</span> <span class="ln">берём на себя</span></h2><div class="card">
+    <p>Согласования, подрядчики, правки — это к нам. Вы занимаетесь интересным, а драйв по дороге не теряется. Рутину мы тащим так же уверенно, как придумываем.</p></div></section>
+  <section class="stop txt" id="s-m2"><h2><span class="ln">докручиваем</span> <span class="ln">бриф</span></h2><div class="card">
+    <p>В брифе была только заготовка. Мы доводим её до системы: стратегия или креативная рамка, брендбук, дизайн-система. Чтобы всё держалось вместе и кампания жила долго.</p></div></section>
+  <section class="stop txt" id="s-m3"><h2><span class="ln">вам есть</span> <span class="ln">что показать,</span> <span class="ln">мы поможем</span> <span class="ln">это заметить</span></h2><div class="card">
+    <p>У бренда всегда есть что-то своё: продукт, история, люди. Но всё тонет в шуме. Мы ищем форму, в которой это видно: свои герои, спецпроект, место, где вас не ждали. И рекламу уже не терпят, а смотрят.</p></div></section>
   <section class="stop" id="s-office"><h2><span class="ln">в самом сердце</span> <span class="ln">Петербурга</span></h2>
     <p class="near">Офис — на набережной Мойки, у самой Дворцовой площади. Эрмитаж — буквально соседнее здание. Заходите в гости.</p>
     <a class="adr" href="https://yandex.ru/maps/org/oksidzhn/198603245677/?ll=30.318986%2C59.940533&amp;z=17.08" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E1D9CF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><div><b>Санкт-Петербург, набережная Мойки 37</b><small>открыть в Яндекс Картах ↗</small></div></a>
