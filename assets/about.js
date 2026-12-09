@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 if (window.__pl) { window.__pl.t = 15; THREE.DefaultLoadingManager.onProgress = (u, a, b) => { window.__pl.t = Math.max(window.__pl.t, 15 + 80 * a / b); }; }
 
 const MOBILE = matchMedia('(max-width: 760px)').matches;
@@ -44,7 +45,9 @@ const hallReady = new Promise(res => new GLTFLoader().load('assets/awards/hall.g
   const lm = n => { const t = tl.load(`assets/awards/${n}.jpg`); t.flipY = false; t.channel = 1; t.colorSpace = THREE.NoColorSpace; return t; };
   const tile = conc.clone(); tile.flipY = false;
   const base = (c, n) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(...c), map: tile, lightMap: lm(n), lightMapIntensity: 2 * Math.PI });
-  const MAT = { floor: base([0.24, 0.23, 0.22], 'lm-floor'), wall: base([0.18, 0.17, 0.165], 'lm-wall'), props: base([0.72, 0.68, 0.64], 'lm-props') };
+  // без запечённых лайтмапов зала наград (на полу оставались тени постаментов и пятна прожекторов) — живой бетон, который освещают огни сцены
+  const live = (c, rough) => new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...c), map: tile, roughness: rough, metalness: 0 });
+  const MAT = { floor: live([0.2, 0.19, 0.18], 0.72), wall: live([0.14, 0.13, 0.13], 0.9), props: live([0.5, 0.5, 0.5], 0.8) };
   g.scene.traverse(o => { if (!o.isMesh) return; const n = o.name;
     if (/^(panel|emi_red_|emi_cream|props)/.test(n)) { o.visible = false; return; }   // без вертикальных неоновых прорезей на стене   // постаменты наград здесь не нужны
     o.material = MAT[n] || (n.startsWith('emi_cream') ? creamMat : new THREE.MeshBasicMaterial({ color: 0x111111 })); });
@@ -99,30 +102,23 @@ const galLight = new THREE.HemisphereLight(0xffe2d0, 0x200404, 0.25); scene.add(
 // Александровская колонна (вместо ангела наверху — наша искра) и фасад Зимнего дворца: два яруса колонн, тёплые окна, статуи и вазы по кромке крыши
 const COL = new THREE.Vector3(140, 0, MOBILE ? 7.5 : 26);   // на десктопе — справа от текста
 const square = new THREE.Group(); scene.add(square);
+const COL_S = 0.9;   // масштаб колонны из Blender (вершина ~26)
+// модели собраны в Blender: tools/palace.py → assets/models/palace.glb (узлы column, columnTop, palace), меши сжаты Draco
+const squareReady = new Promise(res => { const ld = new GLTFLoader(); const dr = new DRACOLoader(); dr.setDecoderPath('vendor/three/jsm/libs/draco/gltf/'); ld.setDRACOLoader(dr);
+  ld.load('assets/models/palace.glb', g => {
+    g.scene.traverse(o => { if (o.isMesh && o.material) o.material.envMapIntensity = 1.3; });
+    const col = g.scene.getObjectByName('column'), pal = g.scene.getObjectByName('palace');
+    col.position.copy(COL); col.scale.setScalar(COL_S); square.add(col);
+    pal.position.set(172, 0, 8); pal.rotation.y = -Math.PI / 2; square.add(pal);   // фасад вдоль Z, смотрит на −X — навстречу камере
+    col.updateMatrixWorld(true); g.scene.getObjectByName('columnTop').getWorldPosition(starF.position); starF.position.y += 0.6;
+    finLight.position.copy(starF.position).add(new THREE.Vector3(-5, -1, -2));
+    res(); }, undefined, () => res()); });
 { const pave = new THREE.Mesh(new THREE.PlaneGeometry(160, 120), new THREE.MeshPhysicalMaterial({ color: 0x070606, roughness: 0.35, metalness: 0.2, clearcoat: 0.6 }));
   pave.rotation.x = -Math.PI / 2; pave.position.set(215, -0.01, 10); square.add(pave);   // мостовая за пределами зала
-  const st = (w, h, d, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), black); m.position.set(COL.x, y, COL.z); square.add(m); return m; };
-  st(6.4, 0.5, 6.4, 0.25); st(5.4, 0.5, 5.4, 0.75); st(3.8, 4.6, 3.8, 3.3); st(4.3, 0.45, 4.3, 5.8);   // ступени, пьедестал, карниз
-  const shaft = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [1.05, 0], [1.02, 6], [0.92, 13], [0.82, 16.5], [0, 16.5]].map(([r, y]) => new THREE.Vector2(r, y)), 32), black);
-  shaft.position.set(COL.x, 6, COL.z); square.add(shaft);
-  st(2.4, 0.5, 2.4, 22.75); const top = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 1.4, 24), black); top.position.set(COL.x, 23.7, COL.z); square.add(top);
-  // фасад дворца: смотрит навстречу камере (на −x)
-  const FX0 = 170, W = 110, H = 18, zc = 8;
-  const body = new THREE.Mesh(new THREE.BoxGeometry(8, H, W), black); body.position.set(FX0 + 4, H / 2, zc); square.add(body);
-  const ledge = (y, h = 0.5, d = 1.2) => { const m = new THREE.Mesh(new THREE.BoxGeometry(d, h, W), black); m.position.set(FX0 - d / 2 + 0.2, y, zc); square.add(m); };
-  ledge(0.6, 1.2, 1.6); ledge(8.6, 0.6, 1.4); ledge(H, 0.8, 1.6); ledge(H + 0.9, 0.3, 1.2);
-  const colG = new THREE.CylinderGeometry(0.32, 0.36, 7.4, 16), winG = new THREE.PlaneGeometry(1.5, 3.2);
-  const nCol = 34, step = W / nCol, cols = new THREE.InstancedMesh(colG, black, nCol * 2 * 2), wins = new THREE.InstancedMesh(winG, winMat, nCol * 2);
-  const M = new THREE.Matrix4(), R = new THREE.Matrix4().makeRotationY(-Math.PI / 2); let ci = 0, wi = 0;
-  for (let i = 0; i < nCol; i++) { const z = zc - W / 2 + step * (i + 0.5);
-    for (const y of [4.6, 12.9]) { for (const dz of [-0.55, 0.55]) cols.setMatrixAt(ci++, M.makeTranslation(FX0 - 0.6, y, z + dz)); }   // парные колонны в два яруса
-    if (i < nCol - 1) for (const y of [4.4, 12.8]) { M.makeTranslation(FX0 - 0.02, y, z + step / 2).multiply(R); wins.setMatrixAt(wi++, M); } }
-  cols.count = ci; wins.count = wi; square.add(cols, wins);
-  for (let i = 0; i <= 26; i++) { const z = zc - W / 2 + 2 + i * ((W - 4) / 26);   // кромка крыши: статуи через вазу
-    const o = i % 2 ? VASE() : STATUE(i % 3); o.scale.setScalar(i % 2 ? 1.3 : 0.62); o.position.set(FX0 + 0.2, H + 1.05, z); o.rotation.y = -Math.PI / 2; square.add(o); }
-  // свет площади: тёплая заливка фасада и красный контровой у колонны
-  const wash = new THREE.SpotLight(0xffd8c0, 4000, 120, 0.7, 0.6, 1.3); wash.position.set(132, 30, 6); wash.target.position.set(FX0, 8, zc); square.add(wash, wash.target);
-  const colRim = new THREE.PointLight(0xf40709, 160, 40, 1.4); colRim.position.set(COL.x + 6, 14, COL.z - 6); square.add(colRim); }
+  // свет площади: тёплая заливка фасада, контровой красный у колонны, холодная подсветка ствола слева
+  const wash = new THREE.SpotLight(0xffd8c0, 14000, 160, 0.8, 0.6, 1.2); wash.position.set(128, 34, 2); wash.target.position.set(172, 10, 8); square.add(wash, wash.target);
+  const colRim = new THREE.PointLight(0xf40709, 260, 45, 1.4); colRim.position.set(COL.x + 7, 16, COL.z - 7); square.add(colRim);
+  const colKey = new THREE.SpotLight(0xffe6d6, 2500, 70, 0.35, 0.7, 1.3); colKey.position.set(COL.x - 26, 22, COL.z - 14); colKey.target.position.set(COL.x, 14, COL.z); square.add(colKey, colKey.target); }
 
 // искры
 const sparkMat = new THREE.MeshStandardMaterial({ color: 0xf40709, emissive: 0x7a0002, emissiveIntensity: 0.9, metalness: 0.4, roughness: 0.3 });
@@ -215,7 +211,7 @@ ogSpr.renderOrder = 5; scene.add(ogSpr);
 // лента идёт по полу небольшим зигзагом (как на лендинге — прямые отрезки с изломами); aS — длина вдоль ломаной, aU — поперёк
 const RIB_W = 0.022, RIB_X0 = STOP_X[0] + 6, RIB_X1 = COL.x - 3;
 const RIB = (() => { const z0 = MOBILE ? 3 : LZ + 2.2, pts = [];
-  for (let x = RIB_X0, k = 0; x < RIB_X1; x += 6.5, k++) pts.push(new THREE.Vector3(x, 0.03, z0 + (k % 2 ? 1.3 : -1.3) * (k ? 1 : 0)));
+  for (let x = RIB_X0; x < RIB_X1; x += 0.4) pts.push(new THREE.Vector3(x, 0.03, z0 + Math.sin((x - RIB_X0) * 0.24) * 1.2));   // плавная волна
   pts.push(new THREE.Vector3(RIB_X1, 0.03, z0));
   const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
   return { pts, len }; })();
@@ -256,7 +252,7 @@ function frame() {
   finLight.intensity = 50 + Math.sin(t * 1.6) * 12;
   composer.render(); requestAnimationFrame(frame);
 }
-await Promise.all([hallReady, sparksReady, oxyReady]);
+await Promise.all([hallReady, sparksReady, oxyReady, squareReady]);
 layout(); frame();
 new ResizeObserver(layout).observe(main);
 if (window.__pl) window.__pl.done(); else document.getElementById('loader')?.classList.add('done');
