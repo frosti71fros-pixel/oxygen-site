@@ -21,12 +21,16 @@ header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1
 .stop>*{pointer-events:auto}
 .stop .t{color:var(--red);font-size:clamp(13px,1vw,16px)}
 .stop h1{font-weight:540;font-size:clamp(72px,11vw,210px);line-height:.85;letter-spacing:-.045em;margin:14px 0 26px;hyphens:none}
-.stop h2{font:520 clamp(46px,5.4vw,104px)/.92 "TT",sans-serif;letter-spacing:-.025em;color:var(--cream);margin:12px 0 22px}
+.stop h2{font:520 clamp(56px,7vw,150px)/.88 "TT",sans-serif;letter-spacing:-.035em;color:var(--cream);margin:12px 0 26px}
+.stop h2 .ln{display:block}   /* строки заголовка — заданы вручную, без случайных переносов */
+.stop p.pre{font-size:clamp(22px,2.2vw,40px);color:var(--cream);margin:0 0 -.1em;max-width:none}
+.num.big{font-size:clamp(150px,24vw,460px);line-height:.78;margin:0}
 /* заголовки без переносов по слогам; строка рвётся только между заранее заданными кусками (.ln) */
 .stop h1,.stop h2,.stop .lead,.num{hyphens:none!important;-webkit-hyphens:none!important;overflow-wrap:normal;word-break:normal}
 .stop h2 .ln{white-space:nowrap}
 /* чем занимаемся: стеклянная плашка как на сайте — бегущая красная кромка, красное свечение из угла, пилюли с ключевыми словами */
-.stop.txt{max-width:min(720px,56vw)}
+.stop.txt{max-width:min(760px,58vw)}.stop.txt h2{font-size:clamp(54px,6.4vw,138px);margin-bottom:30px}
+#s-office h2{font-size:clamp(50px,5.6vw,120px)}
 .card{position:relative;isolation:isolate;overflow:hidden;padding:clamp(26px,2.6vw,46px);border-radius:32px;
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 42%),rgba(12,9,9,.62);border:1px solid rgba(225,217,207,.13);
   -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 30px 80px rgba(0,0,0,.5);
@@ -36,7 +40,7 @@ header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1
 .stop.in .card::before{transform:translate(-14%,-18%) scale(1.15)}
 .card::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(244,7,9,.95) 45%,#ffb39a 50%,rgba(244,7,9,.95) 55%,transparent);background-size:240% 100%;animation:cardEdge 4.5s linear infinite}
 @keyframes cardEdge{from{background-position:140% 0}to{background-position:-140% 0}}
-.stop.txt .card h2{font-size:clamp(36px,3.6vw,66px);line-height:.98;margin:0 0 22px}
+
 .stop.txt .card p{max-width:44ch;font-size:clamp(18px,1.3vw,22px);line-height:1.5;color:#d9d1c7}
 .tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
 .tags li{padding:10px 18px;border-radius:40px;font-size:clamp(14px,1vw,17px);color:var(--cream);background:rgba(10,8,8,.72);border:1px solid rgba(225,217,207,.14);
@@ -44,7 +48,7 @@ header{position:fixed;left:0;right:0;z-index:5;background:linear-gradient(rgba(1
 .tags li:first-child{border-color:rgba(244,7,9,.6);box-shadow:0 0 18px rgba(244,7,9,.25)}
 .stop.in .tags li{opacity:1;transform:none}
 .stop.in .tags li:nth-child(1){transition-delay:.45s}.stop.in .tags li:nth-child(2){transition-delay:.53s}.stop.in .tags li:nth-child(3){transition-delay:.61s}.stop.in .tags li:nth-child(4){transition-delay:.69s}
-.stop.txt .card h2,.stop.txt .card p{opacity:1;transform:none}.stop h1,.stop h2:not(:has(.ln)){white-space:nowrap}
+.stop.txt .card p{opacity:1;transform:none}.stop h1,.stop h2:not(:has(.ln)){white-space:nowrap}
 .stop p{font-size:clamp(18px,1.5vw,22px);line-height:1.45;color:#cfc7bd;max-width:34ch}
 .stop .lead{font-size:clamp(22px,2vw,34px);line-height:1.25;color:var(--cream);max-width:22ch}
 /* крупная красная цифра раздела */
@@ -82,7 +86,8 @@ footer{position:relative;z-index:2;background:#010101}
   .stop h1{font-size:clamp(64px,20vw,110px)}.stop h2{font-size:clamp(38px,11vw,60px)}
   .num{font-size:clamp(110px,38vw,190px)}
   .stop .lead{font-size:20px}.stop p{font-size:17px}
-  .stop h2{font-size:9.4vw}.stop.txt{max-width:none}.stop.txt .card h2{font-size:6.1vw;margin-bottom:16px}.stop.txt .card p{font-size:16px}
+  .stop h2{font-size:12.5vw}.stop.txt h2{font-size:12.5vw;margin-bottom:18px}#s-office h2{font-size:11vw}.stop.txt{max-width:none}.stop.txt .card p{font-size:16px}
+  .stop p.pre{font-size:22px}.num.big{font-size:40vw}
   .card{padding:22px;border-radius:24px}.tags{margin-top:18px;gap:6px}.tags li{padding:8px 13px;font-size:13px}
   .adr{gap:14px;border-radius:22px}.adr i{width:44px;height:44px}
   .go{left:16px;bottom:22px;transform:none}   /* на телефоне — иконка свайпа (assets/typo.js) в левом нижнем углу */
@@ -99,14 +104,14 @@ footer{position:relative;z-index:2;background:#010101}
 <main id="main" class="stops">
   <section class="stop" id="s-intro"><h1>о нас</h1><p class="lead">AI-first рекламное агентство из Петербурга</p></section>
   <section class="stop" id="s-team"><b class="num">46</b><h2>сотрудников</h2></section>
-  <section class="stop" id="s-year"><b class="num">2007</b><h2>работаем с тех пор</h2></section>
-  <section class="stop txt" id="s-m1"><div class="card"><h2>Скучное берём на себя</h2>
+  <section class="stop" id="s-year"><p class="pre">начали работать в</p><b class="num big">2007</b></section>
+  <section class="stop txt" id="s-m1"><h2><span class="ln">Скучное</span> <span class="ln">берём на себя</span></h2><div class="card">
     <p>Согласования, подрядчики, правки — это к нам. Вы занимаетесь интересным, а драйв по дороге не теряется. Рутину мы тащим так же уверенно, как придумываем.</p>
     <ul class="tags"><li>согласования</li><li>подрядчики</li><li>правки</li></ul></div></section>
-  <section class="stop txt" id="s-m2"><div class="card"><h2>Докручиваем бриф</h2>
+  <section class="stop txt" id="s-m2"><h2><span class="ln">Докручиваем</span> <span class="ln">бриф</span></h2><div class="card">
     <p>В брифе была только заготовка. Мы доводим её до системы: стратегия или креативная рамка, брендбук, дизайн-система. Чтобы всё держалось вместе и кампания жила долго.</p>
     <ul class="tags"><li>стратегия</li><li>креативная рамка</li><li>брендбук</li><li>дизайн-система</li></ul></div></section>
-  <section class="stop txt" id="s-m3"><div class="card"><h2><span class="ln">Вам есть что показать,</span> <span class="ln">мы поможем это заметить</span></h2>
+  <section class="stop txt" id="s-m3"><h2><span class="ln">Вам есть</span> <span class="ln">что показать,</span> <span class="ln">мы поможем</span> <span class="ln">это заметить</span></h2><div class="card">
     <p>У бренда всегда есть что-то своё: продукт, история, люди. Но всё тонет в шуме. Мы ищем форму, в которой это видно: свои герои, спецпроект, место, где вас не ждали. И рекламу уже не терпят, а смотрят.</p>
     <ul class="tags"><li>свои герои</li><li>спецпроект</li><li>место, где вас не ждали</li></ul></div></section>
   <section class="stop" id="s-office"><h2><span class="ln">в самом сердце</span> <span class="ln">Петербурга</span></h2>

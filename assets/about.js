@@ -57,14 +57,18 @@ const STOP_X = [-30, -6, 14, 34, 54, 74, 106];   // вход, команда, 20
 const LAST = STOP_X.length - 1;
 const AHEAD = 15;                  // на каком расстоянии впереди камеры стоит предмет остановки
 
-// кремовые неоновые рамы-арки поперёк коридора — каждые 12 единиц: дают ощущение движения вперёд
-const ARCH = { z0: -5.6, z1: 19, h: 9.2, t: 0.09 };
+// кремовые неоновые арки поперёк коридора — как петербургские подворотни: две опоры и полукруглый свод; каждые 12 единиц
+const ARCH = { z0: -5.6, z1: 19, h: 5.2, t: 0.075 };
+const archGeo = (() => {
+  const r = (ARCH.z1 - ARCH.z0) / 2, zc = (ARCH.z0 + ARCH.z1) / 2, rise = r * 0.62, path = new THREE.CurvePath();
+  const P = (z, y) => new THREE.Vector3(0, y, z);
+  path.add(new THREE.LineCurve3(P(ARCH.z0, 0), P(ARCH.z0, ARCH.h)));
+  let prev = P(ARCH.z0, ARCH.h);
+  for (let i = 1; i <= 48; i++) { const a = Math.PI - Math.PI * i / 48, p = P(zc + r * Math.cos(a), ARCH.h + rise * Math.sin(a)); path.add(new THREE.LineCurve3(prev, p)); prev = p; }   // свод — полуэллипс
+  path.add(new THREE.LineCurve3(prev, P(ARCH.z1, 0)));
+  return new THREE.TubeGeometry(path, 160, ARCH.t, 8, false); })();
 for (let x = -14; x <= 106; x += 12) {   // последняя арка — выход из коридора на площадь
-  const g = new THREE.Group(); g.position.x = x;
-  const w = ARCH.z1 - ARCH.z0, zc = (ARCH.z0 + ARCH.z1) / 2;
-  const top = new THREE.Mesh(new THREE.BoxGeometry(ARCH.t, ARCH.t, w), creamMat); top.position.set(0, ARCH.h, zc); g.add(top);
-  const right = new THREE.Mesh(new THREE.BoxGeometry(ARCH.t, ARCH.h, ARCH.t), creamMat); right.position.set(0, ARCH.h / 2, ARCH.z1); g.add(right);
-  scene.add(g); }
+  const a = new THREE.Mesh(archGeo, creamMat); a.position.x = x; scene.add(a); }
 
 // отражения для чёрного глянца статуй и дворца
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
