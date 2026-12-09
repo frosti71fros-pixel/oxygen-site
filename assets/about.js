@@ -213,14 +213,14 @@ const oxyReady = new Promise(res => { const ld = new GLTFLoader(); const dr = ne
     OXY.eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xff2a1a }));
     OXY.eye.scale.setScalar(0.09); OXY.eye.position.set(0.075, 0.945, 0); OXY.man.add(OXY.eye);   // красный свет за визором
     res(); }, undefined, () => res()); });
-const oxyPos = MOBILE ? new THREE.Vector3(STOP_X[0] + 11, 0, LZ + 2.6) : new THREE.Vector3(STOP_X[0] + 13, 0, LZ + 6.2);
+const oxyPos = MOBILE ? new THREE.Vector3(STOP_X[0] + 6.5, 0, LZ + 2.2) : new THREE.Vector3(STOP_X[0] + 5.2, 0, LZ + 3.6);   // крупно, на переднем плане справа
 OXY.man.scale.setScalar(4.4); OXY.man.position.copy(oxyPos); OXY.man.rotation.y = Math.PI - 0.35; scene.add(OXY.man);   // модель смотрит на +X — разворачиваем к камере, чуть вполоборота   // лицом к камере, чуть вполоборота
 const oxyKey = new THREE.SpotLight(0xffe6d6, 110, 30, 0.45, 0.6, 1.3); oxyKey.position.set(oxyPos.x - 9, 9, oxyPos.z - 5); oxyKey.target.position.set(oxyPos.x, 2.4, oxyPos.z); scene.add(oxyKey, oxyKey.target);
 const oxyRim = new THREE.PointLight(0xf40709, 90, 14, 1.4); oxyRim.position.set(oxyPos.x + 3, 4.5, oxyPos.z + 2.5); scene.add(oxyRim);
 const flash = new THREE.PointLight(0xff3a1a, 0, 12, 1.5); scene.add(flash);
 const flashSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); flashSpr.scale.setScalar(0); scene.add(flashSpr);
 let snapT = -1;   // время начала щелчка (−1 — ещё не щёлкнул)
-const STAR_HOME = () => V(oxyPos.x + 0.6, (MOBILE ? 6.4 : 5.6), oxyPos.z + (MOBILE ? 0 : 2.6));
+const STAR_HOME = () => V(oxyPos.x + 7, (MOBILE ? 6.2 : 5.0), oxyPos.z + (MOBILE ? 0.3 : 1.8));   // искра — за Окси, в глубине
 const tipW = new THREE.Vector3();
 const oxyAnim = t => {
   if (!OXY.R) return;
