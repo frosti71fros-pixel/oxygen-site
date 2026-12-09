@@ -124,7 +124,13 @@ a.crow:hover b{color:var(--red)}
   #main{flex:1;min-height:0}#s-office{min-height:0!important;height:100%;padding-top:96px!important;padding-bottom:3.5vh!important;justify-content:flex-end}
   footer{flex:none;padding-top:20px!important;padding-bottom:22px!important}footer .priv{bottom:22px}
   #s-office{margin:0!important}#main{max-width:none!important;margin:0!important;width:100%}   /* блок — слева, как на «О нас», а не по центру */
-  #s-office h2{font-size:clamp(54px,6vw,130px)!important;margin-bottom:0}.stop p.near{margin-top:38px!important}}
+  #s-office h2{font-size:min(6vw,9vh)!important;margin-bottom:0}.stop p.near{margin-top:min(38px,3.5vh)!important;margin-bottom:min(28px,2.6vh)!important}
+  /* ноутбуки: всё по высоте экрана — заголовок, текст, плашки и кнопки помещаются */
+  #s-office{padding-top:max(84px,10vh)!important;padding-bottom:max(30px,5vh)!important;justify-content:flex-end!important;overflow:visible;flex:1 1 auto;height:auto!important}
+  #main{display:flex;flex-direction:column;padding:0!important}
+  footer{padding-top:14px!important;padding-bottom:16px!important}footer b{font-size:clamp(22px,2vw,34px)!important;margin-bottom:6px!important}footer .priv{bottom:16px}
+  #s-office .acts{margin-top:min(22px,2.2vh)!important;margin-bottom:max(24px,4vh)!important}   /* кнопки — выше над футером */.stop p.cmeta{margin:8px 0 0!important}
+  .cbox{gap:min(22px,2vh) 40px}.cgrid .adr,.cbox{padding-top:min(26px,2.4vh);padding-bottom:min(26px,2.4vh)}}
 .stop p.cmeta{font:11px/1.4 "AP",monospace!important;color:#6f6862!important;max-width:70ch!important;margin:12px 0 22px}   /* адрес и контакты — в один ряд */
 @media(max-width:760px){.cgrid{flex-direction:column}.cbox{flex-direction:column;align-items:flex-start;border-radius:22px}}</style>
 </head>
