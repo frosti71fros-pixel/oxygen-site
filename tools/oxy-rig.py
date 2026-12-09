@@ -87,7 +87,7 @@ wi = {G[n].index for n in ('wristR', 'elbowR')}
 def armw(v): return sum(g.weight for g in v.groups if g.group in wi)
 aw = [armw(v) for v in mesh.data.vertices]
 bm = bmesh.new(); bm.from_mesh(mesh.data); bm.faces.ensure_lookup_table()
-bad = [f for f in bm.faces if max(aw[v.index] for v in f.verts) > 0.5 and min(aw[v.index] for v in f.verts) < 0.08 and f.calc_center_median().z < J['elR'].z]
+bad = [] if os.environ.get('KEEP_BRIDGES') else [f for f in bm.faces if max(aw[v.index] for v in f.verts) > 0.5 and min(aw[v.index] for v in f.verts) < 0.08 and f.calc_center_median().z < J['elR'].z]
 bmesh.ops.delete(bm, geom=bad, context='FACES_ONLY'); bm.to_mesh(mesh.data); bm.free(); mesh.data.update()
 print('RIG bridges removed', len(bad))
 vg = [g.name for g in mesh.vertex_groups]; print('RIG groups', vg)
