@@ -89,10 +89,6 @@ const STATUE = (() => {
 const VASE = (() => { const g = new THREE.LatheGeometry([[0, 0], [0.32, 0], [0.32, 0.12], [0.18, 0.2], [0.42, 0.55], [0.4, 0.85], [0.22, 1.0], [0.3, 1.08], [0, 1.1]].map(([r, y]) => new THREE.Vector2(r, y)), 20);
   return () => new THREE.Mesh(g, black); })();
 
-// галерея: чёрные статуи вдоль коридора — справа у края и слева у стены, лицом к проходу
-for (let x = -22, k = 0; x <= 112; x += 12, k++) {
-  for (const [z, ry] of [[17.5, Math.PI], [-4.6, 0]]) { if (z > 0 && x + 6 > -2 && x + 6 < 22) continue;   // у фигур команды — без статуй, не толпиться
-    const s = STATUE((k + (z > 0 ? 1 : 0)) % 3); s.position.set(x + 6, 0, z); s.rotation.y = ry + (z > 0 ? 0.35 : -0.35); s.scale.setScalar(1.15); scene.add(s); } }
 const galLight = new THREE.HemisphereLight(0xffe2d0, 0x200404, 0.25); scene.add(galLight);
 
 // ---------- финал: коридор выводит на Дворцовую площадь ----------
@@ -144,15 +140,16 @@ const sparksReady = new Promise(res => new SVGLoader().load('assets/iskra.svg', 
   const f = face(new THREE.Mesh(g, sparkMat)); f.scale.setScalar(0.032); starF.add(f);
   res(); }));
 
-// команда: 46 чёрных фигур клином на полу коридора, лицом к камере; за ними — красный контровой свет
+// команда: 46 тонких кремовых неоновых колонн клином (как рамы-арки), у основания каждой — красная точка; колонны «дышат» по очереди
+const teamBars = [];
 { const rnd = (k => () => (k = (k * 16807) % 2147483647) / 2147483647)(7), CZ = MOBILE ? 8.5 : 13;
   const rows = [3, 5, 7, 9, 11, 11];   // = 46
+  const barG = new THREE.BoxGeometry(0.06, 1, 0.06), dotG = new THREE.SphereGeometry(0.07, 10, 8);
   let n = 0; rows.forEach((cnt, r) => { for (let j = 0; j < cnt; j++) {
-    const f = STATUE(n % 3); f.scale.setScalar(0.62 + rnd() * 0.06);
-    f.position.set(TC.x + r * 1.7, 0, CZ + (j - (cnt - 1) / 2) * (MOBILE ? 0.85 : 1.0) + (r % 2) * 0.3);
-    f.rotation.y = -Math.PI / 2 + (rnd() - 0.5) * 0.5; scene.add(f); team.push(f); n++; } });
-  const back = new THREE.PointLight(0xf40709, 220, 30, 1.3); back.position.set(TC.x + 14, 4, CZ); scene.add(back);
-  const key = new THREE.SpotLight(0xffe2d0, 400, 40, 0.5, 0.7, 1.4); key.position.set(TC.x - 10, 12, CZ - 4); key.target.position.set(TC.x + 4, 1, CZ); scene.add(key, key.target); }
+    const h = 2.2 + rnd() * 2.2, x = TC.x + r * 1.5, z = CZ + (j - (cnt - 1) / 2) * (MOBILE ? 0.7 : 0.85);
+    const m = new THREE.Mesh(barG, creamMat.clone()); m.scale.y = h; m.position.set(x, h / 2, z); scene.add(m);
+    const d = new THREE.Mesh(dotG, neonMat); d.position.set(x, 0.07, z); scene.add(d);
+    teamBars.push({ m, ph: n * 0.37 }); n++; } }); }
 
 // ---------- камера по скроллу: только вперёд по коридору ----------
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -213,24 +210,31 @@ const oxyAnim = t => {
   flash.position.copy(tipW); flash.intensity = 120 * f; flashSpr.position.copy(tipW); flashSpr.scale.setScalar(2.6 * f);
   starLight.position.copy(star.position).add(V(1.5, 0.5, 2.5)); starLight.intensity = (12 + Math.sin(t * 2) * 3) * b; };   // свет искры — сзади-сбоку, фигуру не заливает
 
-// красный огонёк: катится по полу впереди камеры и ведёт по коридору до площади; за ним — гаснущий шлейф, под ним — пятно света на полу
-const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 14), neonMat); scene.add(orb);
-const pool = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-pool.rotation.x = -Math.PI / 2; scene.add(pool);
-const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); halo.scale.setScalar(1.6); scene.add(halo);
-const trailMat = new THREE.MeshBasicMaterial({ color: RED.clone().multiplyScalar(3), toneMapped: false, fog: false });
-const TRAIL = 120, trail = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), trailMat, TRAIL); trail.frustumCulled = false; scene.add(trail);
-const pts = []; const OP = V(0, 0, 0), M5 = new THREE.Matrix4();
+// огонёк — тот же, что на лендингах ATL/BTL (main.js: buildOgonek + лента neonMat): раскалённое белое ядро с красным ореолом,
+// за ним по полу тянется неоновая лента со скруглёнными концами и яркой «головой»; появляется после щелчка Окси и ведёт по коридору до площади
+const OG_TEX = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.1, 'rgba(255,246,236,1)'); g.addColorStop(0.22, 'rgba(255,150,110,0.9)'); g.addColorStop(0.45, 'rgba(244,30,16,0.38)'); g.addColorStop(0.72, 'rgba(244,7,9,0.1)'); g.addColorStop(1, 'rgba(244,7,9,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const ogSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: OG_TEX, color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
+ogSpr.renderOrder = 5; scene.add(ogSpr);
+const RIB_W = 0.05, RIB_X0 = STOP_X[0] + 6, RIB_X1 = COL.x - 3, ribZ = () => (isM() ? 3 : LZ + 2.2);
+const ribbon = (() => {   // прямая лента по полу вдоль коридора; aS — длина от начала, aU — поперёк (для скруглённых концов)
+  const z = ribZ(), w = RIB_W, L = RIB_X1 - RIB_X0;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([RIB_X0 - w, 0.03, z + w, RIB_X0 - w, 0.03, z - w, RIB_X1 + w, 0.03, z + w, RIB_X1 + w, 0.03, z - w], 3));
+  g.setAttribute('aS', new THREE.Float32BufferAttribute([-w, -w, L + w, L + w], 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute([1, -1, 1, -1], 1)); g.setIndex([0, 1, 2, 1, 3, 2]);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMapped: false, uniforms: { uDraw: { value: -1 }, uHead: { value: -1 }, uT: { value: 0 }, uW: { value: w } },
+    vertexShader: 'attribute float aS; attribute float aU; varying float vS; varying float vU; void main(){ vS = aS; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform float uDraw, uHead, uT, uW; varying float vS; varying float vU; void main(){ float r = uW * sqrt(max(0.0, 1.0 - vU * vU)); if (vS > uDraw - uW + r || vS < -r) discard; float head = exp(-max(uHead - vS, 0.0) / 1.2); float pulse = 0.85 + 0.15 * sin(vS * 0.6 - uT * 3.0); vec3 c = vec3(1.0, 0.03, 0.035) * (4.2 * pulse + 9.0 * head); gl_FragColor = vec4(c, 1.0); }' }));
+  m.frustumCulled = false; scene.add(m); return m; })();
+let ribS = 0;
 const ember = (dt, t) => {
-  const lead = isM() ? 12 : 15;   // насколько огонёк впереди камеры
-  OP.set(Math.min(camP.x + lead, COL.x - 3), 0.2, (isM() ? 3 : LZ + 2.2) + Math.sin(camP.x * 0.35) * 0.5);
-  orb.position.copy(OP); orb.position.y = 0.2 + Math.abs(Math.sin(t * 3)) * 0.05;
-  pool.position.set(OP.x, 0.02, OP.z); halo.position.copy(orb.position);
-  const s = 1 + Math.sin(t * 6) * 0.08; halo.scale.setScalar(1.5 * s); pool.scale.setScalar(s);
-  if (!pts.length || pts[0].distanceTo(OP) > 0.1) { pts.unshift(OP.clone()); if (pts.length > TRAIL) pts.pop(); }
-  for (let i = 0; i < TRAIL; i++) { const p = pts[i]; const k = p ? 1 - i / TRAIL : 0;
-    trail.setMatrixAt(i, p ? M5.compose(V(p.x, 0.05, p.z), Q.identity(), S.set(k * 1.2 + 0.001, k * 0.5 + 0.001, k * 1.2 + 0.001)) : M5.makeScale(0, 0, 0)); }
-  trail.instanceMatrix.needsUpdate = true; };
+  const on = snapT < 0 ? 0 : Math.min(1, Math.max(0, (t - snapT - 1.1) / 0.6));   // после щелчка, когда искра уже взлетела
+  const lead = isM() ? 12 : 15, target = Math.min(camP.x + lead, RIB_X1) - RIB_X0;
+  ribS += (target - ribS) * (1 - Math.exp(-dt * 4.5));   // голова ленты догоняет камеру плавно, как на лендинге
+  const U = ribbon.material.uniforms; U.uDraw.value = on > 0 ? Math.max(0.001, ribS) * on : -1; U.uHead.value = U.uDraw.value; U.uT.value = t;
+  ogSpr.position.set(RIB_X0 + U.uDraw.value, 0.32, ribZ()); ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;
+  ogSpr.scale.setScalar(1.25 * (0.975 + 0.025 * Math.sin(t * 2.1))); };
 
 const clock = new THREE.Clock(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V(1, 1, 1), P = V(0, 0, 0);
 let first = true;
@@ -243,6 +247,7 @@ function frame() {
   // искры вращаются вокруг своей вертикальной оси (как волчок), а не колесом
   star.rotation.y = RM ? 0 : t * 0.9; if (!RM) starF.rotation.y = t * 0.5;
   oxyAnim(t); ember(dt, t);
+  for (const b of teamBars) b.m.material.color.setRGB(1, 0.91, 0.85).multiplyScalar(1.2 + 1.2 * (0.5 + 0.5 * Math.sin(t * 1.6 - b.ph)));
   finLight.intensity = 50 + Math.sin(t * 1.6) * 12;
   composer.render(); requestAnimationFrame(frame);
 }
