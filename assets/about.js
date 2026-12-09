@@ -235,7 +235,7 @@ const oxyRim = new THREE.PointLight(0xf40709, 90, 14, 1.4); oxyRim.position.set(
 const flash = new THREE.PointLight(0xff3a1a, 0, 12, 1.5); scene.add(flash);
 const flashSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); flashSpr.scale.setScalar(0); scene.add(flashSpr);
 let snapT = -1;   // время начала щелчка (−1 — ещё не щёлкнул)
-const STAR_HOME = () => V(oxyPos.x + 7, (MOBILE ? 6.2 : 5.0), oxyPos.z + (MOBILE ? 0.3 : 1.8));   // искра — за Окси, в глубине
+const STAR_HOME = () => at(2, MOBILE ? 2.4 : 7.5, 4.6);   // после щелчка искра улетает вглубь коридора и крутится на экране «2007» — справа от цифры
 const tipW = new THREE.Vector3();
 const oxyAnim = t => {
   if (!OXY.R) return;
