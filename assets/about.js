@@ -255,7 +255,7 @@ const oxyAnim = t => {
   else { star.scale.setScalar(Math.max(0.0001, b)); star.position.lerpVectors(tipW, STAR_HOME(), b); star.position.y += b >= 1 ? Math.sin(t * 0.8) * 0.15 : 0; }
   const f = u > 0.6 ? Math.max(0, 1 - (u - 0.6) / 0.5) : 0;   // вспышка щелчка
   flash.position.copy(tipW); flash.intensity = 120 * f; flashSpr.position.copy(tipW); flashSpr.scale.setScalar(2.6 * f);
-  starLight.position.copy(star.position).add(V(1.5, 0.5, 2.5)); starLight.intensity = 12 * b;   // ровный свет, без пульсации };   // свет искры — сзади-сбоку, фигуру не заливает
+  starLight.position.copy(star.position).add(V(1.5, 0.5, 2.5)); starLight.intensity = 12 * b; };   // ровный свет, без пульсации;   // свет искры — сзади-сбоку, фигуру не заливает
 
 // огонёк — тот же, что на лендингах ATL/BTL (main.js: buildOgonek + лента neonMat): раскалённое белое ядро с красным ореолом,
 // за ним по полу тянется неоновая лента со скруглёнными концами и яркой «головой»; появляется после щелчка Окси и ведёт по коридору до площади
@@ -293,7 +293,7 @@ const ember = (dt, t) => {
   ribS += (target - ribS) * (1 - Math.exp(-dt * 4.5));   // голова ленты догоняет камеру плавно, как на лендинге
   const U = ribbon.material.uniforms; U.uDraw.value = on > 0 ? Math.max(0.001, ribS) * on : -1; U.uHead.value = U.uDraw.value; U.uT.value = t;
   ribAt(Math.max(0, U.uDraw.value), ogP); ogSpr.position.set(ogP.x, 0.3, ogP.z);
-  ogLight.position.set(ogP.x, 0.9, ogP.z); ogLight.intensity = 60 * on * (0.95 + 0.05 * Math.sin(t * 2.3));   // огонёк подсвечивает пол вокруг себя ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;
+  ogLight.position.set(ogP.x, 0.9, ogP.z); ogLight.intensity = 60 * on; ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;   // огонёк подсвечивает пол вокруг себя
   ogSpr.scale.setScalar(1.1 * (0.975 + 0.025 * Math.sin(t * 2.1))); };
 
 const clock = new THREE.Clock(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V(1, 1, 1), P = V(0, 0, 0);
