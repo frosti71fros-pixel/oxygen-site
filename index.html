@@ -178,7 +178,7 @@ header nav{display:flex;gap:12px;align-items:flex-start;position:absolute;left:5
 #reel video{width:min(1280px,92vw);max-height:84vh;aspect-ratio:16/9;background:#000;display:block}
 #reel .x{position:fixed;top:22px;right:28px;color:var(--cream);background:none;border:1px solid var(--mute);border-radius:40px;padding:8px 16px;font:14px "TT",sans-serif;cursor:pointer}#reel .x:hover{border-color:var(--cream)}
 /* подсказка «листайте»: мышь с бегущим колёсиком и стрелки вниз */
-.ov.hint{left:50%;bottom:clamp(56px,11vh,110px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--cream);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.ov.hint{left:50%;bottom:clamp(18px,3.2vh,36px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--cream);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .sh .ms{width:28px;height:44px;border:2px solid var(--cream);border-radius:16px;position:relative}.sh .ms::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:var(--red);animation:wheel 1.6s ease-in-out infinite}
 .sh .ch{display:flex;flex-direction:column;align-items:center;margin-top:-4px}.sh .ch i{width:10px;height:10px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg);margin-top:-3px;animation:chev 1.6s ease-in-out infinite}.sh .ch i+i{animation-delay:.2s}
 @keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:0}}
@@ -187,9 +187,7 @@ header nav{display:flex;gap:12px;align-items:flex-start;position:absolute;left:5
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#loader .pl img,.sh .ms::after,.sh .ch i{animation:none}.ov,#case,#note,#route,#arrows,#list,#form,#fade{transition-duration:.01s!important}}
 /* в кейсах — та же иконка «листайте вниз», что на главной (клик — следующий кейс) */
-#arrows{position:fixed;left:50%;bottom:clamp(56px,11vh,110px);z-index:6;transform:translate(-50%,8px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}#arrows.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-/* на десктопе и ноутах карточка кейса занимает правую (или левую) половину и снизу может наехать на иконку — иконка уходит в центр свободной половины */
-@media(min-width:761px){#arrows{transition:opacity .4s,transform .4s,left .5s}body:has(#case.on:not(.left)) #arrows{left:25%}body:has(#case.on.left) #arrows{left:75%}}
+#arrows{position:fixed;left:50%;bottom:clamp(18px,3.2vh,36px);z-index:6;transform:translate(-50%,8px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}#arrows.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #arrows button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--cream);font:13px "TT",sans-serif;letter-spacing:.12em;text-transform:uppercase;transition:opacity .25s}#arrows button:disabled{opacity:.25;cursor:default}#arrows button:focus-visible{outline:2px solid var(--red);outline-offset:6px;border-radius:8px}
 /* крестик в кружке — во всех окнах */
 #form .x,#list .x,#page .x,#reel .x,#jobs .x{position:fixed;top:18px;right:24px;width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(225,217,207,.4);background:rgba(1,1,1,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--cream);cursor:pointer;transition:background .25s,border-color .25s}
