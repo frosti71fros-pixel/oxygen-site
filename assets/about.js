@@ -296,6 +296,12 @@ const ember = (dt, t) => {
   ogLight.position.set(ogP.x, 0.9, ogP.z); ogLight.intensity = 60 * on; ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;   // огонёк подсвечивает пол вокруг себя
   ogSpr.scale.setScalar(1.1 * (0.975 + 0.025 * Math.sin(t * 2.1))); };
 
+// арки разгораются красным: с экрана «скучное берём на себя» по одной, по мере движения вперёд; к офису — все красные
+const ARCHES = scene.children.filter(o => o.geometry === archGeo); ARCHES.forEach(a => { a.material = creamMat.clone(); });
+const A_CREAM = new THREE.Color(0xffe9da).multiplyScalar(2.2), A_RED = new THREE.Color(0xf40709).multiplyScalar(4);
+const archGlow = () => { const gate = Math.min(1, Math.max(0, (camP.x - (STOP_X[3] - 8)) / 8));
+  for (const a of ARCHES) { const k = gate * Math.min(1, Math.max(0, (camP.x + 18 - a.position.x) / 12)); a.material.color.copy(A_CREAM).lerp(A_RED, k * k * (3 - 2 * k)); } };
+
 const clock = new THREE.Clock(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V(1, 1, 1), P = V(0, 0, 0);
 let first = true;
 function frame() {
@@ -306,7 +312,7 @@ function frame() {
   camera.position.copy(camP).add(V(0, -mouse.y * 0.4, mouse.x * 0.8)); camera.lookAt(camL);
   // искры вращаются вокруг своей вертикальной оси (как волчок), а не колесом
   star.rotation.y = RM ? 0 : t * 0.9; if (!RM) starF.rotation.y = t * 0.5;
-  oxyAnim(t); ember(dt, t);
+  oxyAnim(t); ember(dt, t); archGlow();
   finLight.intensity = 50;
   composer.render(); requestAnimationFrame(frame);
 }
