@@ -202,16 +202,19 @@ const glowTex = (() => { const c = document.createElement('canvas'); c.width = c
 // при первом скролле он поднимает руку и щёлкает пальцами — из пальцев вспыхивает искра, взлетает и дальше вращается вокруг своей оси
 // модель собрана в Blender (tools/oxy-man.py → assets/models/oxy.glb); узлы правой руки: armR → elbowR → wristR → fingerR / thumbR, шлем — helmet
 const OXY = { man: new THREE.Group(), R: null, helmet: null, eye: null };
-const oxyReady = new Promise(res => new GLTFLoader().load('assets/models/oxy.glb', g => {
-  g.scene.traverse(o => { if (o.isMesh && o.material) { o.material.envMapIntensity = 1.2; } });
-  OXY.man.add(g.scene); const n = k => g.scene.getObjectByName(k);
-  OXY.R = { sh: n('armR'), el: n('elbowR'), wr: n('wristR'), fi: n('fingerR'), th: n('thumbR') }; OXY.R.th0 = OXY.R.th.position.y;
-  OXY.helmet = n('helmet');
-  OXY.eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xff2a1a }));
-  OXY.eye.scale.setScalar(0.2); OXY.eye.position.set(0, 0.0, 0.2); OXY.helmet.add(OXY.eye);   // красный свет за визором
-  n('armL').rotation.z = 0.05; OXY.R.sh.rotation.z = -0.05; res(); }));
+const oxyReady = new Promise(res => { const ld = new GLTFLoader(); const dr = new DRACOLoader(); dr.setDecoderPath('vendor/three/jsm/libs/draco/gltf/'); ld.setDRACOLoader(dr);
+  // модель — Tripo по фото (identity_26/2026_12_09_Окси_мен_Tripo…glb), риг и веса — tools/oxy-rig.py: кости body → spine → helmet / armR → elbowR → wristR
+  ld.load('assets/models/oxy.glb', g => {
+    g.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 0.9; } });
+    g.scene.position.y = 0.5; OXY.man.add(g.scene);   // в модели рост 1, центр в нуле — ставим на пол
+    const n = k => g.scene.getObjectByName(k);
+    OXY.R = { sh: n('armR'), el: n('elbowR'), wr: n('wristR'), fi: n('wristR') }; OXY.R0 = { sh: OXY.R.sh.rotation.clone(), el: OXY.R.el.rotation.clone(), wr: OXY.R.wr.rotation.clone() };
+    OXY.helmet = n('helmet'); OXY.H0 = OXY.helmet.rotation.clone();
+    OXY.eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xff2a1a }));
+    OXY.eye.scale.setScalar(0.09); OXY.eye.position.set(0.075, 0.945, 0); OXY.man.add(OXY.eye);   // красный свет за визором
+    res(); }, undefined, () => res()); });
 const oxyPos = MOBILE ? new THREE.Vector3(STOP_X[0] + 11, 0, LZ + 2.6) : new THREE.Vector3(STOP_X[0] + 13, 0, LZ + 6.2);
-OXY.man.scale.setScalar(2.35); OXY.man.position.copy(oxyPos); OXY.man.rotation.y = -Math.PI / 2 - 0.35; scene.add(OXY.man);   // лицом к камере, чуть вполоборота
+OXY.man.scale.setScalar(4.4); OXY.man.position.copy(oxyPos); OXY.man.rotation.y = Math.PI - 0.35; scene.add(OXY.man);   // модель смотрит на +X — разворачиваем к камере, чуть вполоборота   // лицом к камере, чуть вполоборота
 const oxyKey = new THREE.SpotLight(0xffe6d6, 110, 30, 0.45, 0.6, 1.3); oxyKey.position.set(oxyPos.x - 9, 9, oxyPos.z - 5); oxyKey.target.position.set(oxyPos.x, 2.4, oxyPos.z); scene.add(oxyKey, oxyKey.target);
 const oxyRim = new THREE.PointLight(0xf40709, 90, 14, 1.4); oxyRim.position.set(oxyPos.x + 3, 4.5, oxyPos.z + 2.5); scene.add(oxyRim);
 const flash = new THREE.PointLight(0xff3a1a, 0, 12, 1.5); scene.add(flash);
@@ -225,9 +228,10 @@ const oxyAnim = t => {
   const u = snapT < 0 ? 0 : t - snapT, R = OXY.R, ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
   // 0–0.55 c: поднять руку; 0.62 c — щелчок (палец резко вниз); после 1.6 c рука плавно опускается наполовину
   const up = ease(u / 0.55) * (1 - 0.45 * ease((u - 1.6) / 0.8));
-  R.sh.rotation.x = -1.05 * up; R.sh.rotation.z = -0.06 - 0.25 * up; R.el.rotation.x = -1.25 * up; R.wr.rotation.z = 0.25 * up;
-  const sn = u > 0.6 && u < 0.72 ? 1 : 0; R.fi.rotation.x = sn ? 1.1 : 0.2 * up; R.th.position.y = R.th0 - (sn ? 0.02 : 0);
-  OXY.helmet.rotation.y = Math.sin(t * 0.5) * 0.12 + (up * 0.25); OXY.helmet.rotation.x = Math.sin(t * 0.7) * 0.03 - up * 0.12;
+  // поза щелчка (проверена в Blender: плечо −12°, локоть −55° вокруг оси Z кости — кисть поднимается перед грудью)
+  const R0 = OXY.R0, sn = u > 0.6 && u < 0.72 ? 1 : 0;
+  R.sh.rotation.z = R0.sh.z - 0.21 * up; R.el.rotation.z = R0.el.z - 0.96 * up; R.wr.rotation.z = R0.wr.z - 0.25 * up + (sn ? 0.35 : 0);   // щелчок — резкий кивок кисти
+  OXY.helmet.rotation.y = OXY.H0.y + Math.sin(t * 0.5) * 0.1 + up * 0.18; OXY.helmet.rotation.x = OXY.H0.x + Math.sin(t * 0.7) * 0.03;
   OXY.eye.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.2 + (u > 0.6 && u < 1 ? 0.4 : 0);
   // искра: рождается у кончиков пальцев в момент щелчка, растёт и взлетает к своему месту
   R.fi.getWorldPosition(tipW);
