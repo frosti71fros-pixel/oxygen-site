@@ -313,8 +313,8 @@ const ember = (dt, t) => {
 // арки разгораются красным: с экрана «скучное берём на себя» по одной, по мере движения вперёд; к офису — все красные
 const ARCHES = scene.children.filter(o => o.geometry === archGeo); ARCHES.forEach(a => { a.material = creamMat.clone(); });
 const A_CREAM = new THREE.Color(0xffe9da).multiplyScalar(2.2), A_RED = new THREE.Color(0xf40709).multiplyScalar(4);
-const archGlow = () => { const gate = Math.min(1, Math.max(0, (camP.x - (STOP_X[3] - 8)) / 8));
-  for (const a of ARCHES) { const k = gate * Math.min(1, Math.max(0, (camP.x + 18 - a.position.x) / 12)); a.material.color.copy(A_CREAM).lerp(A_RED, k * k * (3 - 2 * k)); } };
+const archGlow = () => { const gate = Math.min(1, Math.max(0, (camP.x - (STOP_X[3] - 16)) / 8));
+  for (const a of ARCHES) { const k = gate * Math.min(1, Math.max(0, (camP.x + 48 - a.position.x) / 14)); a.material.color.copy(A_CREAM).lerp(A_RED, k * k * (3 - 2 * k)); } };
 
 const clock = new THREE.Clock(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V(1, 1, 1), P = V(0, 0, 0);
 let first = true;
