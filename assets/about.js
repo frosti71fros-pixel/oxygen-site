@@ -296,6 +296,7 @@ const ember = (dt, t) => {
   ogSpr.scale.setScalar(1.1 * (0.975 + 0.025 * Math.sin(t * 2.1))); };
 
 // по бокам подворотни — проекции превью кейсов, как проекторы на главной: свет картинки на стене, мягкие края, без мерцания. Набор случайный при каждой загрузке
+const PROJ = [];
 { const IMGS = ['cases/baltika-plant-1', 'cases/megafon-1', 'cases/megafon-travel-1', 'cases/robozone-1', 'cases/mice-1', 'cases/avangard-1', 'cases/derbent-1', 'cases/tevredens-1',
     'cases/izhora-48-1', 'cases/ozon-fandom-kv-1', 'cases/treschnutye-1', 'cases/tbank-zone-1', 'cases/ozon-select-1', 'cases/zaklinateli-kv-1', 'cases/dino-1', 'cases/gdrive-capsule-1',
     'cases/ai-alfa', 'cases/ai-fonbet', 'cases/ai-mango', 'cases/ai-lavka', 'cases/baltika7-1', 'cases/gdrive-silk-1', 'cases/oxygen-set-1', 'cases/gdrive-ironstar-1']
@@ -307,11 +308,11 @@ const ember = (dt, t) => {
     fragmentShader: 'uniform sampler2D map; uniform float uK; varying vec2 vUv; void main(){ vec3 c = texture2D(map, vUv).rgb; vec2 e = smoothstep(vec2(0.0), vec2(0.06, 0.1), vUv) * smoothstep(vec2(0.0), vec2(0.06, 0.1), 1.0 - vUv); gl_FragColor = vec4(pow(c, vec3(1.15)) * uK * e.x * e.y, 1.0); }' });
   for (let x = -8; x <= 100; x += 12) for (const side of [-1, 1]) {   // −1 — левая стена, 1 — правая
     const m = new THREE.Mesh(geo, projMat(IMGS[n++ % IMGS.length])); m.scale.set(5.6, 3.15, 1); m.frustumCulled = false;
-    if (side < 0) m.position.set(x, 3.0, -6.93); else { m.position.set(x, 3.0, ARCH.z1 + 0.08); m.rotation.y = Math.PI; }
-    scene.add(m); } }
+    if (side < 0) m.position.set(x, 2.6, -6.93); else { m.position.set(x, 2.6, ARCH.z1 - 0.15); m.rotation.y = Math.PI; }   // перед наклонной правой стенкой свода (раньше пряталась за ней — торчала полоска)
+    m.userData.px = x; PROJ.push(m); scene.add(m); } }
 // арки разгораются красным: с экрана «скучное берём на себя» по одной, по мере движения вперёд; к офису — все красные
 const ARCHES = scene.children.filter(o => o.geometry === archGeo); ARCHES.forEach(a => { a.material = creamMat.clone(); });
-const A_CREAM = new THREE.Color(0xffe9da).multiplyScalar(2.2), A_RED = new THREE.Color(0xf40709).multiplyScalar(4);
+const A_CREAM = new THREE.Color(0xffe9da).multiplyScalar(2.2), A_RED = new THREE.Color(0xf40709).multiplyScalar(9);   // красный — ярче кремового
 const archGlow = () => { const gate = Math.min(1, Math.max(0, (camP.x - (STOP_X[3] - 16)) / 8));
   for (const a of ARCHES) { const k = gate * Math.min(1, Math.max(0, (camP.x + 48 - a.position.x) / 14)); a.material.color.copy(A_CREAM).lerp(A_RED, k * k * (3 - 2 * k)); } };
 
@@ -326,6 +327,7 @@ function frame() {
   // искры вращаются вокруг своей вертикальной оси (как волчок), а не колесом
   star.rotation.y = RM ? 0 : t * 0.9; if (!RM) starF.rotation.y = t * 0.5;
   oxyAnim(t); ember(dt, t); archGlow();
+  for (const m of PROJ) { const d = m.userData.px - camP.x, k = Math.min(1, Math.max(0, (34 - d) / 16)); m.material.uniforms.uK.value = 1.35 * k * k * (3 - 2 * k); m.visible = k > 0.001; }   // экраны проявляются по мере приближения
   finLight.intensity = 50;
   composer.render(); requestAnimationFrame(frame);
 }
