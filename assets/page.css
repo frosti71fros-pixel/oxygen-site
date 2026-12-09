@@ -112,9 +112,10 @@ h1,h2,h3,.flow p,.ab p,.big,.ps dd,.nc b,.want p{overflow-wrap:break-word;hyphen
 @media(hover:none){.nc.vis{border-color:rgba(244,7,9,.7);box-shadow:0 0 0 1px rgba(244,7,9,.35),0 18px 50px rgba(244,7,9,.22)}.nc.vis .im img{transform:scale(1.06);filter:saturate(1.1)}.nc.vis .im::after{opacity:.55;animation-play-state:running}.nc.vis .t{color:var(--red)}
   .pill:active::before,.btn:active::before{clip-path:circle(75% at 50% 50%);animation-play-state:running}}
 @media(max-width:760px){.nb{grid-template-columns:1fr}.nc,.nc.next{grid-template-columns:38% 1fr;text-align:left}.nc.next .im{order:0}.want{border-radius:24px}}
-footer{border-top:1px solid var(--line);padding:32px 28px 40px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+footer{position:relative;border-top:1px solid var(--line);padding:32px 28px 40px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
 footer div{display:flex;flex-direction:column;gap:6px}footer b{font-weight:520;font-size:clamp(28px,3vw,44px);line-height:1;margin-bottom:10px}footer a{text-decoration:none}footer a:hover{color:var(--red)}footer .t{color:var(--mute);font-size:13px}
+footer .priv{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);color:var(--mute);font-size:13px;white-space:nowrap}   /* политика — по центру футера */
 .err{min-height:70vh;display:flex;flex-direction:column;justify-content:center}.err .t{color:var(--red)}.err p{font-size:20px;max-width:40ch;margin-bottom:28px}
 .doc p{max-width:68ch;margin-top:14px}
-@media(max-width:760px){header{padding:16px}main{padding:24px 16px 80px}.ti,.steps,.gal{grid-template-columns:1fr}footer{padding:28px 16px}}
+@media(max-width:760px){header{padding:16px}main{padding:24px 16px 80px}.ti,.steps,.gal{grid-template-columns:1fr}footer{padding:28px 16px}footer .priv{position:static;transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
