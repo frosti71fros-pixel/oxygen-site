@@ -67,18 +67,33 @@ def prim(kind, name, m, loc, scale=(1, 1, 1), rot=(0, 0, 0), parent=None, sub=1,
 
 root = empty('oxy', (0, 0, 0))
 
-# ---------- ноги и обувь ----------
-for s, nm in ((-1, 'R'), (1, 'L')):
-    x = s * 0.115
-    loft('leg' + nm, [(0.13, 0.112, 0.108, x), (0.16, 0.113, 0.109, x), (0.4, 0.118, 0.113, x), (0.7, 0.122, 0.117, x), (0.95, 0.126, 0.12, x), (0.99, 0.126, 0.12, x)], SUIT, parent=root, cap0=False, cap1=False, sub=1)
-    loft('sock' + nm, [(0.08, 0.05, 0.05, x), (0.14, 0.052, 0.052, x)], KNIT, parent=root, sub=1)
-    # кеды: верх и подошва
-    prim('cube', 'shoe' + nm, GLOSS if False else SOLE, (x, -0.045, 0.055), (0.058, 0.14, 0.045), parent=root, sub=2)
-    prim('cube', 'sole' + nm, SOLE, (x, -0.045, 0.015), (0.062, 0.148, 0.016), parent=root, sub=1)
+# цельная гладкая форма: скелет из вершин (позиция, радиус по x, радиус по y) + рёбра → скин-модификатор → сабдив
+def skin(name, pts, edges, m, parent=None, sub=2, loc=(0, 0, 0)):
+    me = bpy.data.meshes.new(name); me.from_pydata([p for p, rx, ry in pts], edges, [])
+    o = link(bpy.data.objects.new(name, me), parent); o.location = loc
+    md = o.modifiers.new('skin', 'SKIN'); md.use_smooth_shade = True
+    for i, (p, rx, ry) in enumerate(pts): me.skin_vertices[0].data[i].radius = (rx, ry)   # радиусы задаются после модификатора (в 5.x слой bmesh не подхватывается)
+    me.update()
+    s = o.modifiers.new('sub', 'SUBSURF'); s.levels = sub; s.render_levels = sub
+    o.data.materials.append(m); return o
+def chain(n): return [(i, i + 1) for i in range(n - 1)]
 
-# ---------- пиджак ----------
-loft('jacket', [(0.86, 0.285, 0.175), (0.98, 0.275, 0.17), (1.12, 0.255, 0.16), (1.28, 0.27, 0.165), (1.40, 0.29, 0.17),
-                (1.49, 0.305, 0.165), (1.545, 0.27, 0.14), (1.575, 0.13, 0.09)], SUIT, parent=root, cap0=True, cap1=True)
+# ---------- брюки: широкие, прямые, укороченные; кеды ----------
+skin('trousers', [((0, 0, 1.0), 0.2, 0.135), ((0, 0, 0.9), 0.215, 0.14),
+                  ((-0.115, 0, 0.84), 0.125, 0.125), ((-0.12, -0.005, 0.5), 0.12, 0.118), ((-0.12, 0, 0.16), 0.118, 0.114),
+                  ((0.115, 0, 0.84), 0.125, 0.125), ((0.12, -0.005, 0.5), 0.12, 0.118), ((0.12, 0, 0.16), 0.118, 0.114)],
+     [(0, 1), (1, 2), (2, 3), (3, 4), (1, 5), (5, 6), (6, 7)], SUIT, root)
+for s, nm in ((-1, 'R'), (1, 'L')):
+    x = s * 0.12
+    loft('sock' + nm, [(0.07, 0.048, 0.048, x), (0.17, 0.05, 0.05, x)], KNIT, parent=root, sub=1)
+    skin('shoe' + nm, [((x, 0.04, 0.065), 0.05, 0.05), ((x, -0.04, 0.06), 0.055, 0.055), ((x, -0.13, 0.045), 0.05, 0.04), ((x, -0.17, 0.038), 0.04, 0.032)], chain(4), SOLE, root)
+    prim('cube', 'sole' + nm, SOLE, (x, -0.06, 0.012), (0.062, 0.135, 0.012), parent=root, sub=2)
+
+# ---------- пиджак: свободный, плечи с плечевыми накладками, полы чуть расходятся ----------
+skin('jacket', [((0, 0, 0.84), 0.27, 0.17), ((0, 0, 0.98), 0.26, 0.165), ((0, 0, 1.16), 0.255, 0.158), ((0, 0, 1.36), 0.275, 0.165),
+                ((0, 0, 1.5), 0.24, 0.14), ((0, 0, 1.57), 0.11, 0.095),
+                ((-0.27, 0, 1.49), 0.095, 0.09), ((0.27, 0, 1.49), 0.095, 0.09)],
+     [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (4, 6), (4, 7)], SUIT, root)
 # вырез: водолазка клином и лацканы (тонкие пластины перед грудью)
 def plate(name, pts, y, m, th=0.008, parent=root):
     bm = bmesh.new(); vs = [bm.verts.new((x, y, z)) for x, z in pts]; f = bm.faces.new(vs)
@@ -121,20 +136,20 @@ prim('uv_sphere', 'pad', GLOSS, (-0.3, 0.0, 1.5), (0.135, 0.14, 0.085), (0, math
 # ---------- руки ----------
 def arm(s, nm):
     sh = empty('arm' + nm, (s * 0.31, 0, 1.48), root)
-    prim('uv_sphere', 'deltoid' + nm, SUIT, (0, 0, -0.01), (0.085, 0.082, 0.07), parent=sh, sub=0, segments=24, ring_count=12)
-    loft('sleeveU' + nm, [(0.03, 0.078, 0.076), (0.0, 0.08, 0.078), (-0.1, 0.077, 0.075), (-0.22, 0.073, 0.071), (-0.33, 0.07, 0.068), (-0.36, 0.07, 0.068)], SUIT, parent=sh, cap0=False, cap1=True, sub=1)
+    # рукав: от плеча до локтя и от локтя до манжеты — гладкие трубы, чуть шире у плеча
+    skin('sleeveU' + nm, [((0, 0, 0.03), 0.088, 0.088), ((0, 0, -0.16), 0.08, 0.08), ((0, 0, -0.37), 0.074, 0.074)], chain(3), SUIT, sh, sub=1)
     el = empty('elbow' + nm, (0, 0, -0.32), sh)
-    loft('sleeveF' + nm, [(0.03, 0.068, 0.066), (0.0, 0.068, 0.066), (-0.12, 0.065, 0.063), (-0.24, 0.064, 0.062), (-0.28, 0.064, 0.062)], SUIT, parent=el, cap0=False, cap1=False, sub=1)
-    wr = empty('wrist' + nm, (0, 0, -0.29), el); wr.scale = (1.55, 1.55, 1.55)
-    prim('cylinder', 'cuff' + nm, GLOSS, (0, 0, 0.02), (0.04, 0.034, 0.03), parent=wr, sub=1, vertices=24)
-    prim('uv_sphere', 'palm' + nm, GLOSS, (0, -0.004, -0.058), (0.026, 0.048, 0.056), parent=wr, sub=0, segments=24, ring_count=14)
-    # пальцы: два сегмента; средний и большой — отдельными узлами (для щелчка)
-    for k, dy in enumerate((-0.03, -0.01, 0.01, 0.03)):
-        fp = empty(('finger' if k == 1 else 'f%d' % k) + nm, (0, dy * 1.05, -0.098 - abs(dy) * 0.25), wr)
-        prim('uv_sphere', 'fs1', GLOSS, (0, 0, -0.022), (0.0115, 0.0115, 0.03), parent=fp, sub=0, segments=12, ring_count=8)
-        prim('uv_sphere', 'fs2', GLOSS, (0, 0, -0.06), (0.0105, 0.0105, 0.026), parent=fp, sub=0, segments=12, ring_count=8)
-    th = empty('thumb' + nm, (s * -0.004, -0.045, -0.045), wr); th.rotation_euler = (math.radians(-35), 0, 0)
-    prim('uv_sphere', 'ts', GLOSS, (0, 0, -0.03), (0.012, 0.012, 0.036), parent=th, sub=0, segments=12, ring_count=8)
+    skin('sleeveF' + nm, [((0, 0, 0.06), 0.074, 0.074), ((0, 0, -0.14), 0.07, 0.07), ((0, 0, -0.3), 0.068, 0.068)], chain(3), SUIT, el, sub=1)
+    wr = empty('wrist' + nm, (0, 0, -0.29), el); wr.scale = (1.45, 1.45, 1.45)
+    # кисть манекена: чёрный глянец, ладонь смотрит к бедру, пальцы — фаланги одним скином
+    skin('wristJ' + nm, [((0, 0, 0.03), 0.034, 0.034), ((0, 0, -0.02), 0.036, 0.04)], chain(2), GLOSS, wr)
+    skin('palm' + nm, [((0, -0.005, 0.0), 0.032, 0.048), ((0, -0.005, -0.06), 0.03, 0.056), ((0, -0.005, -0.115), 0.026, 0.054)], chain(3), GLOSS, wr)
+    for k, dy in enumerate((-0.036, -0.012, 0.012, 0.035)):
+        L = (0.045, 0.05, 0.047, 0.038)[k]
+        fp = empty(('finger' if k == 1 else 'f%d' % k) + nm, (0, dy, -0.1), wr)
+        skin('fing', [((0, 0, 0), 0.012, 0.012), ((s * 0.004, 0, -L), 0.0115, 0.0115), ((s * 0.01, 0, -L * 1.8), 0.01, 0.01)], chain(3), GLOSS, fp)
+    th = empty('thumb' + nm, (s * -0.02, -0.045, -0.04), wr); th.rotation_euler = (math.radians(-30), 0, 0)
+    skin('thumbS', [((0, 0, 0), 0.014, 0.014), ((0, -0.01, -0.04), 0.013, 0.013), ((0, -0.015, -0.075), 0.011, 0.011)], chain(3), GLOSS, th)
     prim('cylinder', 'ring', SILVER, (0, 0, -0.03), (0.013, 0.013, 0.004), parent=fp, sub=0, vertices=16) if nm == 'R' else None
 arm(-1, 'R'); arm(1, 'L')
 
