@@ -188,6 +188,8 @@ header nav{display:flex;gap:12px;align-items:flex-start;position:absolute;left:5
 @media(prefers-reduced-motion:reduce){#loader .pl img,.sh .ms::after,.sh .ch i{animation:none}.ov,#case,#note,#route,#arrows,#list,#form,#fade{transition-duration:.01s!important}}
 /* в кейсах — та же иконка «листайте вниз», что на главной (клик — следующий кейс) */
 #arrows{position:fixed;left:50%;bottom:clamp(56px,11vh,110px);z-index:6;transform:translate(-50%,8px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}#arrows.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+/* на десктопе и ноутах карточка кейса занимает правую (или левую) половину и снизу может наехать на иконку — иконка уходит в центр свободной половины */
+@media(min-width:761px){#arrows{transition:opacity .4s,transform .4s,left .5s}body:has(#case.on:not(.left)) #arrows{left:25%}body:has(#case.on.left) #arrows{left:75%}}
 #arrows button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--cream);font:13px "TT",sans-serif;letter-spacing:.12em;text-transform:uppercase;transition:opacity .25s}#arrows button:disabled{opacity:.25;cursor:default}#arrows button:focus-visible{outline:2px solid var(--red);outline-offset:6px;border-radius:8px}
 /* крестик в кружке — во всех окнах */
 #form .x,#list .x,#page .x,#reel .x,#jobs .x{position:fixed;top:18px;right:24px;width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(225,217,207,.4);background:rgba(1,1,1,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--cream);cursor:pointer;transition:background .25s,border-color .25s}
