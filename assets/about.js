@@ -226,12 +226,12 @@ const oxyReady = new Promise(res => { const ld = new GLTFLoader(); const dr = ne
     OXY.R = { sh: n('armR'), el: n('elbowR'), wr: n('wristR'), fi: n('wristR') }; OXY.R0 = { sh: OXY.R.sh.rotation.clone(), el: OXY.R.el.rotation.clone(), wr: OXY.R.wr.rotation.clone() };
     OXY.helmet = n('helmet'); OXY.H0 = OXY.helmet.rotation.clone();
     OXY.eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xff2a1a }));
-    OXY.eye.visible = false;   // свой красный визор есть в текстуре модели — лишнее свечение не нужно (мерцало)
+    OXY.eye.visible = false; g.scene.traverse(o => { if (o.isMesh && o.material) { o.material.emissiveIntensity = 0; } });   // свой красный визор есть в текстуре модели — лишнее свечение не нужно (мерцало)
     res(); }, undefined, () => res()); });
 const oxyPos = MOBILE ? new THREE.Vector3(STOP_X[0] + 6.5, 0, LZ + 2.2) : new THREE.Vector3(STOP_X[0] + 5.2, 0, LZ + 2.2);   // крупно, на переднем плане справа
 OXY.man.scale.setScalar(4.4); OXY.man.position.copy(oxyPos); OXY.man.rotation.y = Math.PI - 0.35; scene.add(OXY.man);   // модель смотрит на +X — разворачиваем к камере, чуть вполоборота   // лицом к камере, чуть вполоборота
 const oxyKey = new THREE.SpotLight(0xffe6d6, 110, 30, 0.45, 0.6, 1.3); oxyKey.position.set(oxyPos.x - 9, 9, oxyPos.z - 5); oxyKey.target.position.set(oxyPos.x, 2.4, oxyPos.z); scene.add(oxyKey, oxyKey.target);
-const oxyRim = new THREE.PointLight(0xf40709, 90, 14, 1.4); oxyRim.position.set(oxyPos.x + 3, 4.5, oxyPos.z + 2.5); scene.add(oxyRim);
+// красный контровой у Окси убран: давал красный блик-строб на глянцевом шлеме
 const flash = new THREE.PointLight(0xff3a1a, 0, 12, 1.5); scene.add(flash);
 const flashSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); flashSpr.scale.setScalar(0); scene.add(flashSpr);
 let snapT = -1;   // время начала щелчка (−1 — ещё не щёлкнул)
@@ -296,6 +296,20 @@ const ember = (dt, t) => {
   ogLight.position.set(ogP.x, 0.9, ogP.z); ogLight.intensity = 60 * on; ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;   // огонёк подсвечивает пол вокруг себя
   ogSpr.scale.setScalar(1.1 * (0.975 + 0.025 * Math.sin(t * 2.1))); };
 
+// по бокам подворотни — проекции превью кейсов, как проекторы на главной: свет картинки на стене, мягкие края, без мерцания. Набор случайный при каждой загрузке
+{ const IMGS = ['cases/baltika-plant-1', 'cases/megafon-1', 'cases/megafon-travel-1', 'cases/robozone-1', 'cases/mice-1', 'cases/avangard-1', 'cases/derbent-1', 'cases/tevredens-1',
+    'cases/izhora-48-1', 'cases/ozon-fandom-kv-1', 'cases/treschnutye-1', 'cases/tbank-zone-1', 'cases/ozon-select-1', 'cases/zaklinateli-kv-1', 'cases/dino-1', 'cases/gdrive-capsule-1',
+    'cases/ai-alfa', 'cases/ai-fonbet', 'cases/ai-mango', 'cases/ai-lavka', 'cases/baltika7-1', 'cases/gdrive-silk-1', 'cases/oxygen-set-1', 'cases/gdrive-ironstar-1']
+    .map(s => [s, Math.random()]).sort((a, b) => a[1] - b[1]).map(([s]) => s);
+  const geo = new THREE.PlaneGeometry(1, 1); let n = 0;
+  const projMat = src => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    uniforms: { map: { value: tl.load(`assets/${src}.jpg`, t => { t.colorSpace = THREE.SRGBColorSpace; }) }, uK: { value: 1.35 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; uniform float uK; varying vec2 vUv; void main(){ vec3 c = texture2D(map, vUv).rgb; vec2 e = smoothstep(vec2(0.0), vec2(0.06, 0.1), vUv) * smoothstep(vec2(0.0), vec2(0.06, 0.1), 1.0 - vUv); gl_FragColor = vec4(pow(c, vec3(1.15)) * uK * e.x * e.y, 1.0); }' });
+  for (let x = -8; x <= 100; x += 12) for (const side of [-1, 1]) {   // −1 — левая стена, 1 — правая
+    const m = new THREE.Mesh(geo, projMat(IMGS[n++ % IMGS.length])); m.scale.set(5.6, 3.15, 1); m.frustumCulled = false;
+    if (side < 0) m.position.set(x, 3.0, -6.93); else { m.position.set(x, 3.0, ARCH.z1 + 0.08); m.rotation.y = Math.PI; }
+    scene.add(m); } }
 // арки разгораются красным: с экрана «скучное берём на себя» по одной, по мере движения вперёд; к офису — все красные
 const ARCHES = scene.children.filter(o => o.geometry === archGeo); ARCHES.forEach(a => { a.material = creamMat.clone(); });
 const A_CREAM = new THREE.Color(0xffe9da).multiplyScalar(2.2), A_RED = new THREE.Color(0xf40709).multiplyScalar(4);

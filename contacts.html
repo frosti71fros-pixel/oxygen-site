@@ -116,7 +116,14 @@ a.crow:hover b{color:var(--red)}
 #csoc a,#csoc span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--cream);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 60%),rgba(12,9,9,.75);border:1px solid rgba(225,217,207,.16);transition:background .25s,border-color .25s}
 #csoc a:hover{background:#f40709;border-color:#f40709}#csoc svg{width:17px;height:17px}
 .cmeta{margin-top:10px;font:11px/1.4 "AP",monospace;color:#6f6862;max-width:60ch}
-@media(min-width:761px){#s-office{max-width:min(1240px,94vw)}.cgrid{flex-wrap:nowrap}.cbox{flex-wrap:nowrap}.cgrid>*{flex:none}.crow b{white-space:nowrap}}
+@media(min-width:761px){#s-office{max-width:min(1240px,94vw)}.cgrid{flex-wrap:nowrap}.cgrid>*{flex:none}.crow b{white-space:nowrap}
+  /* правая плашка выше: почта и телефон — первым рядом, соцсети — вторым */
+  .cbox{display:grid;grid-template-columns:auto auto;gap:22px 40px;align-content:center}.cbox .crow:last-child{grid-column:1 / -1}
+  /* вся страница — в один экран, без прокрутки: сцена сверху, футер внизу */
+  html,body{height:100%;overflow:hidden!important}body{display:flex;flex-direction:column}
+  #main{flex:1;min-height:0}#s-office{min-height:0!important;height:100%;padding-top:96px!important;padding-bottom:3.5vh!important;justify-content:flex-end}
+  footer{flex:none;padding-top:20px!important;padding-bottom:22px!important}footer .priv{bottom:22px}
+  #s-office h2{font-size:clamp(54px,7vw,150px)!important;margin-bottom:14px}.stop p.near{margin-top:0!important}}
 .stop p.cmeta{font:11px/1.4 "AP",monospace!important;color:#6f6862!important;max-width:70ch!important;margin:12px 0 22px}   /* адрес и контакты — в один ряд */
 @media(max-width:760px){.cgrid{flex-direction:column}.cbox{flex-direction:column;align-items:flex-start;border-radius:22px}}</style>
 </head>
