@@ -235,7 +235,7 @@ const oxyKey = new THREE.SpotLight(0xffe6d6, 110, 30, 0.45, 0.6, 1.3); oxyKey.po
 const flash = new THREE.PointLight(0xff3a1a, 0, 12, 1.5); scene.add(flash);
 const flashSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); flashSpr.scale.setScalar(0); scene.add(flashSpr);
 let snapT = -1;   // время начала щелчка (−1 — ещё не щёлкнул)
-const STAR_HOME = () => at(2, MOBILE ? 2.4 : 7.5, 4.6);   // после щелчка искра улетает вглубь коридора и крутится на экране «2007» — справа от цифры
+const STAR_HOME = () => at(2, MOBILE ? 2.4 : 10.5, 4.6);   // после щелчка искра улетает вглубь коридора и крутится на экране «2007» — справа от цифры
 const tipW = new THREE.Vector3();
 const oxyAnim = t => {
   if (!OXY.R) return;
@@ -251,11 +251,10 @@ const oxyAnim = t => {
   // искра: рождается у кончиков пальцев в момент щелчка, растёт и взлетает к своему месту
   R.fi.getWorldPosition(tipW);
   const b = ease((u - 0.62) / 0.9);
-  if (u < 0.62) { star.scale.setScalar(0.0001); star.position.copy(tipW); }
-  else { star.scale.setScalar(Math.max(0.0001, b)); star.position.lerpVectors(tipW, STAR_HOME(), b); star.position.y += b >= 1 ? Math.sin(t * 0.8) * 0.15 : 0; }
-  const f = u > 0.6 ? Math.max(0, 1 - (u - 0.6) / 0.5) : 0;   // вспышка щелчка
+  star.scale.setScalar(1); star.position.copy(STAR_HOME()); star.position.y += Math.sin(t * 0.8) * 0.15;   // искра сразу висит на экране «2007», без вылета с первого экрана
+  const f = 0;   // вспышки на первом экране нет
   flash.position.copy(tipW); flash.intensity = 120 * f; flashSpr.position.copy(tipW); flashSpr.scale.setScalar(2.6 * f);
-  starLight.position.copy(star.position).add(V(1.5, 0.5, 2.5)); starLight.intensity = 12 * b; };   // ровный свет, без пульсации;   // свет искры — сзади-сбоку, фигуру не заливает
+  starLight.position.copy(star.position).add(V(1.5, 0.5, 2.5)); starLight.intensity = 12; };   // ровный свет, без пульсации;   // свет искры — сзади-сбоку, фигуру не заливает
 
 // огонёк — тот же, что на лендингах ATL/BTL (main.js: buildOgonek + лента neonMat): раскалённое белое ядро с красным ореолом,
 // за ним по полу тянется неоновая лента со скруглёнными концами и яркой «головой»; появляется после щелчка Окси и ведёт по коридору до площади
