@@ -63,21 +63,21 @@ const COBBLE = (() => { const S = 2048, N = 16, cs = S / N, mk = () => { const c
   return { map: tex(cc, true), bump: tex(bc), rough: tex(rc) }; })();
 const cobbleMat = (w, h, cell = 9) => { const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.42, 0.4, 0.39), map: COBBLE.map.clone(), bumpMap: COBBLE.bump.clone(), bumpScale: 2.2, roughnessMap: COBBLE.rough.clone(), roughness: 1, metalness: 0, envMapIntensity: 0.05 });
   for (const k of ['map', 'bumpMap', 'roughnessMap']) { m[k].repeat.set(w / cell, h / cell); m[k].needsUpdate = true; } return m; };
-// пол коридора — своя плоскость с брусчаткой (пол из hall.glb скрыт)
-{ const fl = new THREE.Mesh(new THREE.PlaneGeometry(190, 40), cobbleMat(190, 40)); fl.rotation.x = -Math.PI / 2; fl.position.set(48, 0.002, 10); scene.add(fl); }
-
-const hallReady = new Promise(res => new GLTFLoader().load('assets/awards/hall.glb', g => {
-  const lm = n => { const t = tl.load(`assets/awards/${n}.jpg`); t.flipY = false; t.channel = 1; t.colorSpace = THREE.NoColorSpace; return t; };
-  const tile = conc.clone(); tile.flipY = false;
-  const base = (c, n) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(...c), map: tile, lightMap: lm(n), lightMapIntensity: 2 * Math.PI });
-  // без запечённых лайтмапов зала наград (на полу оставались тени постаментов и пятна прожекторов) — живой бетон, который освещают огни сцены
-  const live = (c, rough) => new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...c), map: tile, roughness: rough, metalness: 0, envMapIntensity: 0.08 });   // окружение почти не засвечивает бетон — свет дают арки и огни
-  const MAT = { floor: live([0.1, 0.095, 0.09], 0.62), wall: live([0.14, 0.13, 0.13], 0.9), props: live([0.5, 0.5, 0.5], 0.8) };
-  g.scene.traverse(o => { if (!o.isMesh) return; const n = o.name;
-    if (/^(panel|emi_red_|emi_cream|props|floor)/.test(n)) { o.visible = false; return; }   // без вертикальных неоновых прорезей на стене   // постаменты наград здесь не нужны
-    o.material = MAT[n] || (n.startsWith('emi_cream') ? creamMat : new THREE.MeshBasicMaterial({ color: 0x111111 })); });
-  scene.add(g.scene); res(); }));
-scene.add(new THREE.HemisphereLight(0x8a8580, 0x080606, 0.06));   // общий рассеянный — едва-едва: у нас всё тёмное
+// статичная часть сцены — запечена в Blender (tools/bake-about.py → assets/about/scene.glb + лайтмапы lm-*.jpg):
+// пол-брусчатка, стена, свод подворотни, мостовая площади, колонна и фасад дворца. Свет арок, подсветка фасада и колонны — в лайтмапах;
+// живые остаются только огонёк, искры и свет у Окси
+const LM = n => { const t = tl.load(`assets/about/lm-${n}.jpg`); t.flipY = false; t.channel = 1; t.colorSpace = THREE.NoColorSpace; return t; };
+const hallReady = new Promise(res => { const ld = new GLTFLoader(); const dr = new DRACOLoader(); dr.setDecoderPath('vendor/three/jsm/libs/draco/gltf/'); ld.setDRACOLoader(dr);
+  ld.load('assets/about/scene.glb', g => {
+    const tile = conc.clone(); tile.flipY = false;
+    const live = (c, rough, side) => new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...c), map: tile, roughness: rough, metalness: 0, envMapIntensity: 0.05, side: side || THREE.FrontSide });
+    const MAT = { floor: () => cobbleMat(190, 40), pave: () => cobbleMat(160, 120), wall: () => live([0.14, 0.13, 0.13], 0.9), vault: () => live([0.11, 0.1, 0.1], 0.92, THREE.DoubleSide) };
+    g.scene.traverse(o => { if (!o.isMesh) return; const base = o.name.replace(/_\d+$/, '').replace(/\d+$/, '');
+      const key = ['floor', 'pave', 'wall', 'vault', 'column', 'palace'].find(k => o.name.startsWith(k)); if (!key) return;
+      const m = MAT[key] ? MAT[key]() : o.material.clone();   // у колонны и дворца — свои материалы из Blender, каждому мешу — своя копия
+      if (!MAT[key]) m.envMapIntensity = 1.1;
+      m.lightMap = LM(key); m.lightMapIntensity = 2 * Math.PI * (MAT[key] ? 5 : 7); o.material = m; });   // запечённый свет ярче — бетон и брусчатка тёмного альбедо
+    scene.add(g.scene); res(); }, undefined, () => res()); });
 
 // путь камеры: вдоль зала по +x, на z = LZ (перед постаментами, у стены — слева); остановки — по разделам
 const LZ = 5, CAM_Y = 3.4;
@@ -95,20 +95,7 @@ const archGeo = (() => {
   for (let i = 1; i <= 48; i++) { const a = Math.PI - Math.PI * i / 48, p = P(zc + r * Math.cos(a), ARCH.h + rise * Math.sin(a)); path.add(new THREE.LineCurve3(prev, p)); prev = p; }   // свод — полуэллипс
   path.add(new THREE.LineCurve3(prev, P(ARCH.z1, 0)));
   return new THREE.TubeGeometry(path, 160, ARCH.t, 8, false); })();
-// свод подворотни: тёмный бетонный потолок по профилю арок — между неоновыми рамами, от первой до последней; справа — стена до пяты свода
-{ const r = (ARCH.z1 - ARCH.z0) / 2, zc = (ARCH.z0 + ARCH.z1) / 2, rise = r * 0.62, X0 = -26, X1 = 106, segA = 48, pos = [], idx = [];
-  const prof = []; for (let i = 0; i <= segA; i++) { const a = Math.PI - Math.PI * i / segA; prof.push([zc + r * Math.cos(a), ARCH.h + rise * Math.sin(a) + 0.12]); }
-  prof.push([ARCH.z1 + 0.12, 0]);   // правая стена вниз до пола
-  prof.forEach(([z, y]) => pos.push(X0, y, z, X1, y, z));
-  for (let i = 0; i < prof.length - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const vault = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x0b0a0a, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.05 })); scene.add(vault); }
-for (let x = -14, k = 0; x <= 106; x += 12, k++) {   // последняя арка — выход из коридора на площадь
-  const a = new THREE.Mesh(archGeo, creamMat); a.position.x = x; scene.add(a);
-  // свет коридора: из замка каждой арки — тёплый конус на пол; через арку — красный отсвет на стене
-  const zc = (ARCH.z0 + ARCH.z1) / 2, sp = new THREE.SpotLight(0xffe3cf, 70, 22, 0.5, 0.9, 1.8);
-  sp.position.set(x, ARCH.h + 6.5, zc - 3); sp.target.position.set(x + 2, 0, zc - 2); scene.add(sp, sp.target);
-  if (k % 2) { const r = new THREE.PointLight(0xf40709, 90, 16, 1.6); r.position.set(x + 6, 3.2, ARCH.z0 + 0.8); scene.add(r); } }
+for (let x = -14; x <= 106; x += 12) { const a = new THREE.Mesh(archGeo, creamMat); a.position.x = x; scene.add(a); }   // неоновые арки (их свет — в лайтмапах)
 
 // отражения для чёрного глянца статуй и дворца
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -137,26 +124,10 @@ const VASE = (() => { const g = new THREE.LatheGeometry([[0, 0], [0.32, 0], [0.3
 
 // ---------- финал: коридор выводит на Дворцовую площадь ----------
 // Александровская колонна (вместо ангела наверху — наша искра) и фасад Зимнего дворца: два яруса колонн, тёплые окна, статуи и вазы по кромке крыши
-const COL = new THREE.Vector3(140, 0, MOBILE ? 7.5 : 26);   // на десктопе — справа от текста
+const COL = new THREE.Vector3(140, 0, 26);   // как в запечённой сцене
 const square = new THREE.Group(); scene.add(square);
-const COL_S = 0.9;   // масштаб колонны из Blender (вершина ~26)
-// модели собраны в Blender: tools/palace.py → assets/models/palace.glb (узлы column, columnTop, palace), меши сжаты Draco
-const squareReady = new Promise(res => { const ld = new GLTFLoader(); const dr = new DRACOLoader(); dr.setDecoderPath('vendor/three/jsm/libs/draco/gltf/'); ld.setDRACOLoader(dr);
-  ld.load('assets/models/palace.glb', g => {
-    g.scene.traverse(o => { if (o.isMesh && o.material) o.material.envMapIntensity = 1.3; });
-    const col = g.scene.getObjectByName('column'), pal = g.scene.getObjectByName('palace');
-    col.position.copy(COL); col.scale.setScalar(COL_S); square.add(col);
-    pal.position.set(172, 0, 8); pal.rotation.y = -Math.PI / 2; square.add(pal);   // фасад вдоль Z, смотрит на −X — навстречу камере
-    // искра — не на вершине, а перед колонной, правее и ниже: крутится в пустом поле справа (по скрину Антона)
-    starF.position.set(COL.x - 6, MOBILE ? 13 : 10.5, MOBILE ? COL.z + 1 : COL.z + 2.2); starF.scale.setScalar(0.75);
-    finLight.position.copy(starF.position).add(new THREE.Vector3(-5, -1, -2));
-    res(); }, undefined, () => res()); });
-{ const pave = new THREE.Mesh(new THREE.PlaneGeometry(160, 120), cobbleMat(160, 120));
-  pave.rotation.x = -Math.PI / 2; pave.position.set(215, -0.01, 10); square.add(pave);   // мостовая за пределами зала
-  // свет площади: тёплая заливка фасада, контровой красный у колонны, холодная подсветка ствола слева
-  const wash = new THREE.SpotLight(0xffd8c0, 14000, 160, 0.8, 0.6, 1.2); wash.position.set(128, 34, 2); wash.target.position.set(172, 10, 8); square.add(wash, wash.target);
-  const colRim = new THREE.PointLight(0xf40709, 260, 45, 1.4); colRim.position.set(COL.x + 7, 16, COL.z - 7); square.add(colRim);
-  const colKey = new THREE.SpotLight(0xffe6d6, 2500, 70, 0.35, 0.7, 1.3); colKey.position.set(COL.x - 26, 22, COL.z - 14); colKey.target.position.set(COL.x, 14, COL.z); square.add(colKey, colKey.target); }
+const squareReady = Promise.resolve();   // колонна, фасад и мостовая — в assets/about/scene.glb
+{ const wash = new THREE.SpotLight(0xffd8c0, 14000, 160, 0.8, 0.6, 1.2); wash.position.set(128, 34, 2); wash.target.position.set(172, 10, 8); square.add(wash, wash.target); }   // живая заливка фасада поверх лайтмапа — иначе дворец в темноте
 
 // искры
 const sparkMat = new THREE.MeshStandardMaterial({ color: 0xf40709, emissive: 0x7a0002, emissiveIntensity: 0.9, metalness: 0.4, roughness: 0.3 });
@@ -164,7 +135,7 @@ const at = (i, dz, y) => new THREE.Vector3(STOP_X[i] + AHEAD, y + (MOBILE ? 2.4 
 // предметы — правее линии взгляда (z больше), чтобы не заходить под текст слева
 const DZ = MOBILE ? 2.4 : 7.5;
 const star = new THREE.Group(); star.position.copy(at(0, DZ, 4)); scene.add(star);
-const starF = new THREE.Group(); starF.position.set(COL.x, 26.6, COL.z); scene.add(starF);   // искра на вершине колонны — вместо ангела
+const starF = new THREE.Group(); starF.position.set(COL.x - 8, MOBILE ? 13 : 10.5, COL.z - 3.5); starF.scale.setScalar(MOBILE ? 0.75 : 0.55); scene.add(starF);   // искра — перед колонной, правее   // искра на вершине колонны — вместо ангела
 const starLight = new THREE.PointLight(0xf40709, 30, 16, 1.6); starLight.position.copy(at(0, DZ, 2.4)).add(new THREE.Vector3(-3, 0, 0)); scene.add(starLight);
 const finLight = new THREE.PointLight(0xf40709, 50, 24, 1.4); finLight.position.copy(starF.position).add(new THREE.Vector3(-5, -1, -2)); scene.add(finLight);
 const TC = at(1, MOBILE ? 2.4 : 6.8, 4.6);   // центр роя команды
@@ -198,7 +169,7 @@ const sparksReady = new Promise(res => new SVGLoader().load('assets/iskra.svg', 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // десктоп: взгляд чуть вправо — текст слева, предметы справа; мобилка: взгляд прямо и чуть вверх — предметы над текстом
 const stopCam = i => { if (PAGE === 'contacts') i = LAST; const x = STOP_X[i], m = isM();
-  if (i === LAST) return m ? [V(x - 4, 3, COL.z), V(x + 20, 14.5, COL.z)] : [V(x, 4.5, LZ), V(x + 20, 10.5, LZ + 7)];   // площадь: взгляд вверх на колонну с искрой
+  if (i === LAST) return m ? [V(x + 8, 3.4, LZ + 2), V(COL.x, 12, COL.z - 2)] : [V(x + 6, 4.5, LZ), V(x + 26, 10.5, LZ + 7)];   // камера выходит из подворотни через открытый торец (свод кончается на x=106), не сквозь стену   // площадь: взгляд вверх на колонну с искрой
   return m ? [V(x, CAM_Y - 0.4, LZ + 2), V(x + 20, CAM_Y + 2.6, LZ + 2.4)] : [V(x, CAM_Y, LZ), V(x + 20, CAM_Y + 0.4, LZ + 5.2)]; };
 let cams = [];
 const layout = () => { cams = secs.map((s, k) => ({ y: s.offsetTop + s.offsetHeight / 2 - innerHeight / 2, c: stopCam(k) })); };
@@ -265,8 +236,8 @@ const ogSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: OG_TEX, color: ne
 ogSpr.renderOrder = 5; scene.add(ogSpr);
 // лента идёт по полу небольшим зигзагом (как на лендинге — прямые отрезки с изломами); aS — длина вдоль ломаной, aU — поперёк
 const RIB_W = 0.022, RIB_X0 = STOP_X[0] + 6, RIB_X1 = COL.x - 3;
-const RIB = (() => { const z0 = MOBILE ? 3 : LZ + 2.2, pts = [];
-  for (let x = RIB_X0; x < RIB_X1; x += 0.4) pts.push(new THREE.Vector3(x, 0.03, z0 + Math.sin((x - RIB_X0) * 0.24) * 1.2));   // плавная волна
+const RIB = (() => { const z0 = MOBILE ? LZ + 2.3 : LZ + 2.2, pts = [];
+  for (let x = RIB_X0; x < RIB_X1; x += 0.4) pts.push(new THREE.Vector3(x, 0.03, z0 + Math.sin((x - RIB_X0) * 0.24) * (MOBILE ? 0.6 : 1.2)));   // плавная волна
   pts.push(new THREE.Vector3(RIB_X1, 0.03, z0));
   const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
   return { pts, len }; })();
@@ -328,7 +299,7 @@ function frame() {
   star.rotation.y = RM ? 0 : t * 0.9; if (!RM) starF.rotation.y = t * 0.5;
   oxyAnim(t); ember(dt, t); archGlow();
   for (const m of PROJ) { const d = m.userData.px - camP.x, k = Math.min(1, Math.max(0, (34 - d) / 16)); m.material.uniforms.uK.value = 1.35 * k * k * (3 - 2 * k); m.visible = k > 0.001; }   // экраны проявляются по мере приближения
-  finLight.intensity = 50;
+  finLight.intensity = 0;   // свет искры на колонну — в лайтмапе
   composer.render(); requestAnimationFrame(frame);
 }
 await Promise.all([hallReady, sparksReady, oxyReady, squareReady]);
