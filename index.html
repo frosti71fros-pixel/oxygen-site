@@ -68,6 +68,7 @@ header nav{display:flex;gap:12px;align-items:flex-start;position:absolute;left:5
 #route button.sel b{color:var(--cream)}#route button.sel em{color:var(--cream)}
 #route .go{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);font:clamp(16px,1.35vw,22px)/1.35 "AP",monospace;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--red);text-shadow:0 0 18px rgba(244,7,9,.55);pointer-events:none;white-space:nowrap}   /* «выберите направление» — по центру, в две строки, красным */
 /* полоса с огоньком на развилке — поверх заголовков: тот же путь, что в 3D, повторён тонкой светящейся линией в слое над текстом */
+#forkline{display:none!important}   /* старая плоская копия ленты поверх заголовков: с новой волнистой лентой и огоньком-сферой давала лишний прямой луч */
 #forkline{position:fixed;inset:0;z-index:7;width:100vw;height:100vh;pointer-events:none;opacity:0;transition:opacity .4s;overflow:visible}#forkline.on{opacity:1}
 #forkline path{fill:none;stroke:#ff3b2a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,40,30,.9)) drop-shadow(0 0 14px rgba(244,7,9,.6))}
 #nshade{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .7s;background:linear-gradient(to right,rgba(1,1,1,.82),rgba(1,1,1,.55) 30%,rgba(1,1,1,0) 55%)}#nshade.on{opacity:1}
