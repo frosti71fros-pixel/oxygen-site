@@ -15,7 +15,7 @@ const SHOTS = [['baltikaPlant', 'cases/baltika-plant-1'], ['megafon', 'cases/meg
   ['mice', 'cases/mice-1'], ['avangard', 'cases/avangard-1'], ['derbent', 'cases/derbent-1'], ['tevredens', 'cases/tevredens-1'], ['izhora', 'cases/izhora-48-1'],
   ['fandom', 'cases/ozon-fandom-kv-1'], ['treschnutye', 'cases/treschnutye-1'], ['tbank', 'cases/tbank-zone-1'], ['selekt', 'cases/ozon-select-1'],
   ['zaklinateli', 'cases/zaklinateli-kv-1'], ['dino', 'cases/dino-1'], ['gdriveMerch', 'cases/gdrive-capsule-1'], ['lionMerch', 'dp/lion-cover'],
-  ['aiFonbet', 'cases/ai-fonbet'], ['aiMango', 'cases/ai-mango'], ['aiLavka', 'cases/ai-lavka'], ['dracondaz', 'cases/ai-dracondaz'], ['beep', 'cases/ai-beep'],
+  ['aiFonbet', 'cases/ai-fonbet'],['dracondaz', 'cases/ai-dracondaz'], ['beep', 'cases/ai-beep'],
   ['aiAlfa', 'cases/ai-alfa'], ['lion', 'dp/lion-1'], ['ironstar', 'cases/gdrive-ironstar-1'], ['oxygenSet', 'cases/oxygen-set-1'], ['gdrive', 'cases/gdrive-silk-1'], ['baltika7', 'cases/baltika7-1']];
 const R = new URLSearchParams(location.search).get('r') === 'btl' ? 'btl' : 'atl', OTHER = R === 'atl' ? 'btl' : 'atl';
 const LIST = arrange(SHOTS.filter(([id]) => CASES[id] && CASES[id].dir === R).map(([id, img]) => ({ id, img: `assets/${img}.jpg`, c: CASES[id] })), x => x.id);   // по свежести, сверху новые

@@ -23,6 +23,11 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const clip = (s, n) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
 const real = v => v && v !== '—';
 const DIRNAME = { atl: 'ATL и AI', btl: 'BTL' };
+// ролик, который дальше секунды T показывать нельзя (cases.js: blurFrom): с T поверх кадра — сильное размытие, панель управления остаётся видна
+// без полноэкранного режима и «картинки в картинке» — там слой размытия не работает
+const blurVideo = (vid, cov, title, T) => `<div class="vb" style="position:relative"><video src="../assets/${vid}.mp4" controls controlslist="nofullscreen nodownload noremoteplayback" disablepictureinpicture muted playsinline preload="none"${cov ? ` poster="../${cov}"` : ''} aria-label="${esc(title)}: ролик" style="display:block;width:100%"></video><div class="vb-f" aria-hidden="true" style="position:absolute;left:0;right:0;top:0;bottom:56px;pointer-events:none;opacity:0;backdrop-filter:blur(60px) saturate(.8);-webkit-backdrop-filter:blur(60px) saturate(.8);background:rgba(1,1,1,.4);border-radius:inherit"></div></div>
+<script>(()=>{const w=document.currentScript.previousElementSibling,v=w.querySelector('video'),f=w.querySelector('.vb-f'),u=()=>{f.style.opacity=v.currentTime>=${T}-0.05?1:0};
+['timeupdate','seeking','seeked','play','pause','loadeddata'].forEach(e=>v.addEventListener(e,u));(function k(){u();requestAnimationFrame(k)})()})()</script>`;
 
 const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': `${SITE}/#org`, name: 'Oxygen', url: `${SITE}/`, logo: `${SITE}/assets/logo.svg`,
   description: 'AI-first рекламное агентство из Петербурга: федеральные кампании, бренд-зоны и ивенты, продакшн полного цикла',
@@ -96,7 +101,7 @@ ${top}
 <dl class="ps">${Object.entries(ps).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}${(c.awards || []).length ? `<div><dt>награды</dt><dd>${c.awards.map(esc).join('<br>')}</dd></div>` : ''}</dl>
 ${c.task || c.idea ? `<section class="ti">${c.task ? `<div><h2>задача</h2><p class="big">${esc(c.task)}</p></div>` : ''}${c.idea ? `<div><h2>идея</h2><p class="big">${esc(c.idea)}</p></div>` : ''}</section>` : ''}
 ${!c.flow && (c.about || []).length ? `<section class="ab"><h2>о проекте</h2>${paras(c.about)}</section>` : ''}
-${vid ? `<video src="../assets/${vid}.mp4" controls muted playsinline preload="none"${cov ? ` poster="../${cov}"` : ''} aria-label="${esc(c.title)}: ролик"></video>` : ''}
+${vid ? (c.blurFrom ? blurVideo(vid, cov, c.title, c.blurFrom) : `<video src="../assets/${vid}.mp4" controls muted playsinline preload="none"${cov ? ` poster="../${cov}"` : ''} aria-label="${esc(c.title)}: ролик"></video>`) : ''}
 ${(c.videos || []).length ? `<div class="vids">${c.videos.map(embed).join('')}</div>` : ''}
 ${!c.flow && (c.more || []).length ? `<section class="ab more">${paras(c.more)}</section>` : ''}
 ${c.flow ? renderFlow(c.flow) : ''}
