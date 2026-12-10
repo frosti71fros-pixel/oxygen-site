@@ -57,15 +57,14 @@ void main(){
   float hair = step(0.4, hr) * step(0.02, grow) * smoothstep(hw, 0.0, abs(fract(cs) - hx)) * exp(-q / max(hl, 0.01) * 1.2) * smoothstep(hl, hl * 0.25, q)
              * (0.55 + 0.9 * vn(vec2(q * 22.0 - uT * 2.2, ci * 3.3)))                           // по волоску бегут мерцающие сгустки
              * (0.5 + 0.5 * sin(uT * (0.7 + hr) + ci * 1.3));
-  float nearHead = smoothstep(1.0, 3.5, max(uHead - vS, 0.0) / uK);   // у самого огонька волосков и занавесей нет — иначе от него тянется прямая полоса
-  float curtain = (plume * fall * fibers * 0.22 + hair * hm * 1.6) * grain * breathe * smoothstep(0.0, 0.04, q) * nearHead;
+  float curtain = (plume * fall * fibers * 0.22 + hair * hm * 1.6) * grain * breathe * smoothstep(0.0, 0.04, q);
   // ---- цвет: градиент от горячего у пучка к глубокому малиновому на краю занавеси
   float e = 0.75 + 1.3 * head + 1.4 * pul;
   vec3 hot = vec3(1.0, 0.16, 0.11), red = vec3(1.0, 0.03, 0.035), crim = vec3(0.6, 0.0, 0.07), deep = vec3(0.25, 0.0, 0.05);
   vec3 cgrad = mix(mix(hot, red, smoothstep(0.0, 0.2, q / len)), mix(crim, deep, smoothstep(0.5, 1.0, q / len)), smoothstep(0.15, 0.6, q / len));
   vec3 c = mix(red, hot, clamp(bundle - 0.8, 0.0, 1.0)) * bundle * 2.0 * e
          + red * bglow * e
-         + cgrad * curtain * 2.3 * 0.8;
+         + cgrad * curtain * 2.3 * (0.7 + 0.8 * head);
   float fl = min(uFade, (uDraw - uS0) * 0.6), tailF = uFade > 0.0 ? pow(smoothstep(0.0, fl, vS - uS0), 1.6) : 1.0;   // начало проявляется градиентом
   gl_FragColor = vec4(c * endF * tailF * smoothstep(1.0, 0.8, q), 1.0);
 }`;
