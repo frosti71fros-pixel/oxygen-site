@@ -1037,6 +1037,34 @@ function updateBend(L, s0, yEnd) {
   pos.needsUpdate = true; sA.needsUpdate = true;
   return len;
 }
+// огонёк поверх букв на развилке: 2D-копия 3D-огонька (свечение + сфера из частиц со складками) в слое над заголовками,
+// в той же точке экрана и того же размера, пульсирует вместе с ним
+const FE = { cv: null, x: null, dirs: null, a: 0 };
+function forkEmber(on, pulse, t) {
+  const cv = FE.cv || (FE.cv = document.getElementById('forkember')); if (!cv) return;
+  FE.a += ((on ? 1 : 0) - FE.a) * 0.18; cv.classList.toggle('on', FE.a > 0.01);
+  if (FE.a <= 0.01) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const x = FE.x || (FE.x = cv.getContext('2d')); x.clearRect(0, 0, W, H);
+  if (!FE.dirs) { FE.dirs = []; for (let i = 0; i < 420; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u); FE.dirs.push([s * Math.cos(a), u, s * Math.sin(a), Math.random()]); } }
+  camera.updateMatrixWorld(); _fxV.copy(OG.spr.position).project(camera);
+  const cx = (_fxV.x + 1) / 2 * W, cy = (1 - _fxV.y) / 2 * H;
+  const dist = camera.position.distanceTo(OG.spr.position), px = OG.spr.scale.x / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist) * H;
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = FE.a;
+  const gr = px * 0.5, g = x.createRadialGradient(cx, cy, 0, cx, cy, gr), k = 0.8 + 0.4 * pulse;
+  g.addColorStop(0, `rgba(255,150,120,${0.75 * k})`); g.addColorStop(0.16, `rgba(255,80,50,${0.55 * k})`); g.addColorStop(0.3, `rgba(250,40,22,${0.3 * k})`); g.addColorStop(0.5, `rgba(244,20,14,${0.14 * k})`); g.addColorStop(1, 'rgba(244,7,9,0)');
+  x.fillStyle = g; x.fillRect(cx - gr, cy - gr, gr * 2, gr * 2);
+  const R = px * 0.17 * (0.93 + 0.12 * pulse), co = Math.cos(t * 0.35), si = Math.sin(t * 0.35), ps = Math.max(1, 1.5 * dpr);
+  for (const [dx, dy, dz, r] of FE.dirs) {
+    const X = co * dx + si * dz, Z = -si * dx + co * dz, Y = dy;
+    const f = Math.max(0, Math.sin((X * 3.1 + Y * 1.7 + Z * 2.3) * 2.2 + t * 1.3) * Math.sin((-X * 1.3 + Y * 2.9 + Z * 0.7) * 2.8 - t * 1.7)) ** 2;
+    const rr = R * (1 - 0.34 * f + (r - 0.5) * 0.06), b = Math.min(1, (0.45 + 0.6 * f) * (0.7 + 0.5 * pulse));
+    x.fillStyle = r < 0.5 ? `rgba(255,${Math.round(90 + 80 * f)},${Math.round(70 + 60 * f)},${b})` : `rgba(255,${Math.round(20 + 60 * f)},${Math.round(25 + 40 * f)},${b})`;
+    x.fillRect(cx + X * rr - ps / 2, cy - Y * rr - ps / 2, ps, ps);
+  }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+}
 const bendAt = (a, out) => { const c = BEND.cum; let i = 1; while (i < c.length - 1 && c[i] < a) i++; const k = (a - c[i - 1]) / ((c[i] - c[i - 1]) || 1); return out.lerpVectors(BEND.pts[i - 1], BEND.pts[i], clamp01(k)); };
 // ===== три маршрута неона: «все кейсы» — вдоль стен через все проекции (как запекался свет); atl / btl — с лестницы сразу к кейсам маршрута:
 // по проходу камеры (там нет колонн), у каждого кейса — к стене под картинку и вдоль неё; в колодце — по мосту; к вентшахте — по оси
@@ -1509,19 +1537,16 @@ function frame() {
       // на телефоне огонёк не скачет к ATL/BTL: доезжает до центра экрана, под фразу «выберите направление»
       // на развилке полоса и огонёк повторены в слое над заголовками (svg), чтобы свет шёл поверх букв
       const FL = FORKLINE.el || (FORKLINE.el = document.getElementById('forkline')), onF = Math.abs(pSm - P_C) < 0.006 && prog > 0.99;
-      FL.classList.toggle('on', onF);
-      if (onF) { camera.updateMatrixWorld();
-        const sp = p => { _fxV.copy(p).project(camera); return `${((_fxV.x + 1) / 2 * innerWidth).toFixed(1)},${((1 - _fxV.y) / 2 * innerHeight).toFixed(1)}`; };
-        const pts = [sp(V(REEL.x0, REEL.yC + 70, BEND.pts[0].z))]; for (let i = 0; i <= BEND.n; i += 2) pts.push(sp(BEND.pts[i]));
-        FL.querySelector('path').setAttribute('d', 'M' + pts.join(' L'));
-        const og = sp(OG.pos).split(','); const c = FL.querySelector('circle'); c.setAttribute('cx', og[0]); c.setAttribute('cy', og[1]); } }
-    else if (FORKLINE.el) FORKLINE.el.classList.remove('on');
+      FL.classList.toggle('on', onF); FORKLINE.on = onF; }   // старая плоская полоса (svg) выключена в CSS; поверх букв рисуется только огонёк — forkEmber() ниже
+    else { FORKLINE.on = false; if (FORKLINE.el) FORKLINE.el.classList.remove('on'); }
     // до старта полосы огонька нет (на экране — иконка скролла); он проявляется прямо на старте полосы под логотипом, без перелётов
     OG.spr.material.opacity = smooth(clamp01((pSm - (P_LINE - 0.012)) / 0.012)); OG.spr.visible = OG.spr.material.opacity > 0.001; const ogP = OG.ember.update(time, OG.spr.material.opacity); OG.spr.material.color.setScalar(3.2 + 2.0 * ogP);   // огонёк живой: свечение пульсирует вместе со сферой
     // размер — плавно 9 → 7 вокруг старта линии (без скачка), «дыхание» медленное и мягкое, без мелкой дрожи
     // центр сферы на экране — ровно на линии: сдвигаем её только по лучу к камере (на экране не смещается), на радиус, чтобы стена/пол
     // не срезали шар; глубину не отключаем — экран шоурила и другие предметы перед лентой её закрывают
-    _fxV.copy(camera.position).sub(OG.pos).normalize(); OG.spr.position.copy(OG.pos).addScaledVector(_fxV, 0.75); OG.spr.scale.setScalar(0.62 * (9 - 2 * smooth(clamp01((pSm - P_LINE + 0.02) / 0.05))) * (1 + 0.25 * Math.abs(OG.side)) * (0.92 + 0.16 * ogP)); }
+    _fxV.copy(camera.position).sub(OG.pos).normalize(); OG.spr.position.copy(OG.pos).addScaledVector(_fxV, 0.75); OG.spr.scale.setScalar(0.62 * (9 - 2 * smooth(clamp01((pSm - P_LINE + 0.02) / 0.05))) * (1 + 0.25 * Math.abs(OG.side)) * (0.92 + 0.16 * ogP));
+    forkEmber(FORKLINE.on, ogP, time);
+    if (FE.a > 0.01) { OG.spr.material.opacity *= 1 - FE.a; OG.ember.update(time, OG.spr.material.opacity); } }   // на развилке огонёк целиком в слое над буквами — 3D-копию гасим, чтобы не двоился
   // фон развилки: виден только на ней; поток течёт к стороне курсора, сферы — под словами
   { const k = clamp01(1 - Math.abs(pSm - P_C) / 0.012), U3 = FORKFX.m.material.uniforms; U3.uK.value = smooth(k); FORKFX.m.visible = k > 0.001;
     if (FORKFX.m.visible) {   // течение плавное: скорость и сторона набираются и спадают медленно, без рывков
