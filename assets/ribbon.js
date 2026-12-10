@@ -9,21 +9,29 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h12(i), h12(i + vec2(1.0, 0.0)), f.x), mix(h12(i + vec2(0.0, 1.0)), h12(i + 1.0), f.x), f.y); }
 void main(){
   if (uDraw < 0.0) discard;
-  float y = vU * uH, lat = abs(y), side = y >= 0.0 ? 1.0 : -1.0, q = lat / uH;
   float lon = max(vS - uDraw, 0.0) + max(uS0 - vS, 0.0);
-  if (length(vec2(lat, lon)) > uH) discard;
+  if (length(vec2(vU * uH, lon)) > uH) discard;
   float s = vS / uK, endF = exp(-lon / (uW * 2.5)), head = exp(-max(uHead - vS, 0.0) / uK / 2.0);
-  // ---- пучок нитей: сама линия
-  float spread = uW * (0.5 + 2.6 * pow(vn(vec2(s * 0.21 - uT * 0.06, 2.0)), 2.0));
+  // ---- импульсы: волны яркости бегут к голове; где проходит импульс, пучок вздувается и ярче
+  float pp = fract((s - uT * 1.5) / 2.2), pulse = exp(-pow((pp - 0.5) / 0.11, 2.0));
+  float pp2 = fract((s - uT * 2.3 + 0.9) / 3.7), pulse2 = exp(-pow((pp2 - 0.5) / 0.05, 2.0));
+  float pul = pulse + 0.6 * pulse2;
+  // ---- ось ленты гуляет бегущей волной (к голове), амплитуда плавает, у концов волна гаснет
+  float wamp = uW * (3.5 + 4.0 * vn(vec2(s * 0.15 - uT * 0.1, 4.0))) * (1.0 + 0.8 * pul) * smoothstep(0.0, 1.2, s - uS0 / uK) * smoothstep(0.0, 1.0, (uDraw / uK - s));
+  float yc = wamp * (sin(s * 1.15 - uT * 2.0) * 0.7 + sin(s * 2.7 - uT * 3.3 + 1.3) * 0.3);
+  float y = vU * uH - yc, lat = abs(y), side = y >= 0.0 ? 1.0 : -1.0, q = lat / uH;
+  // ---- пучок аморфных нитей: сама линия. Нити гуляют по шумовому полю, толщина и яркость текут, местами рвутся и сливаются
+  float spread = uW * (0.4 + 2.2 * pow(vn(vec2(s * 0.21 - uT * 0.06, 2.0)), 2.0)) * (1.0 + 1.6 * pul);
   float bundle = 0.0;
-  for (int i = 0; i < 6; i++) { float fi = float(i);
-    float wav = sin(s * (1.1 + fi * 0.31) + uT * (0.55 + fi * 0.13) + fi * 2.1) * 0.55 + sin(s * 0.43 - uT * 0.37 + fi * 1.7) * 0.45;
-    float yi = ((fi / 5.0) * 2.0 - 1.0) * 0.6 * spread + wav * spread;
-    float th = uW * (0.12 + 0.1 * h12(vec2(fi, 3.0)));
-    float br = smoothstep(0.28, 0.62, vn(vec2(s * (0.55 + fi * 0.09) - uT * (0.22 + fi * 0.04), fi * 5.3)));   // разрывы, текут
-    bundle += exp(-pow((y - yi) / th, 2.0)) * br * (0.55 + 0.45 * h12(vec2(fi, 7.0)));
+  for (int i = 0; i < 7; i++) { float fi = float(i);
+    float wav = (vn(vec2(s * (0.8 + fi * 0.17) - uT * (0.5 + fi * 0.07), fi * 3.1)) * 2.0 - 1.0) * 1.3
+              + sin(s * (1.6 + fi * 0.23) - uT * (1.2 + fi * 0.1) + fi * 2.1) * 0.45;
+    float yi = ((fi / 6.0) * 2.0 - 1.0) * 0.45 * spread + wav * spread;
+    float th = uW * (0.07 + 0.2 * vn(vec2(s * 1.9 + fi * 7.0, uT * 0.4 + fi)));            // толщина плавает — нить то тоньше, то шире
+    float br = smoothstep(0.25, 0.6, vn(vec2(s * (0.55 + fi * 0.09) - uT * (0.35 + fi * 0.05), fi * 5.3)));   // разрывы, текут
+    bundle += exp(-pow((y - yi) / th, 2.0)) * br * (0.5 + 0.5 * h12(vec2(fi, 7.0))) * (uW * 0.16 / th);
   }
-  float bglow = exp(-lat / (spread * 2.2 + uW)) * 0.22;
+  float bglow = exp(-lat / (spread * 1.6 + uW)) * (0.2 + 0.15 * pul);
   // ---- занавеси: редкие, неравномерные; у корня изгибаются вдоль линии
   float bend = side * 0.35 * (1.0 - exp(-q / 0.12));
   float sc = s + bend;
@@ -46,7 +54,7 @@ void main(){
              * (0.5 + 0.5 * sin(uT * (0.7 + hr) + ci * 1.3));
   float curtain = (plume * fall * fibers * 0.22 + hair * hm * 1.6) * grain * breathe * smoothstep(0.0, 0.04, q);
   // ---- цвет: градиент от горячего у пучка к глубокому малиновому на краю занавеси
-  float e = 0.8 + 1.4 * head;
+  float e = 0.75 + 1.3 * head + 1.4 * pul;
   vec3 hot = vec3(1.0, 0.16, 0.11), red = vec3(1.0, 0.03, 0.035), crim = vec3(0.6, 0.0, 0.07), deep = vec3(0.25, 0.0, 0.05);
   vec3 cgrad = mix(mix(hot, red, smoothstep(0.0, 0.2, q / len)), mix(crim, deep, smoothstep(0.5, 1.0, q / len)), smoothstep(0.15, 0.6, q / len));
   vec3 c = mix(red, hot, clamp(bundle - 0.8, 0.0, 1.0)) * bundle * 2.0 * e
