@@ -231,7 +231,7 @@ const oxyAnim = t => {
 
 // огонёк — тот же, что на лендингах ATL/BTL (main.js: buildOgonek + лента neonMat): раскалённое белое ядро с красным ореолом,
 // за ним по полу тянется неоновая лента со скруглёнными концами и яркой «головой»; появляется после щелчка Окси и ведёт по коридору до площади
-const ogSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
+const ogSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
 ogSpr.renderOrder = 5; scene.add(ogSpr);
 const ogEmber = emberSphere(0.2, 900); ogSpr.add(ogEmber.pts);   // сфера из частиц вместо белого ядра
 // лента идёт по полу небольшим зигзагом (как на лендинге — прямые отрезки с изломами); aS — длина вдоль ломаной, aU — поперёк
@@ -269,7 +269,7 @@ const ember = (dt, t) => {
   const target = sOfX(Math.min(camP.x + (isM() ? 12 : 15), RIB_X1));
   ribS += (target - ribS) * (1 - Math.exp(-dt * 4.5));   // голова ленты догоняет камеру плавно, как на лендинге
   const U = ribbon.material.uniforms; U.uDraw.value = on > 0 ? Math.max(0.001, ribS) * on : -1; U.uHead.value = U.uDraw.value; U.uT.value = t;
-  ribAt(Math.max(0, U.uDraw.value), ogP); ogSpr.position.set(ogP.x, 0.3, ogP.z);
+  ribAt(Math.max(0, U.uDraw.value), ogP); ogSpr.position.set(ogP.x, 0.035, ogP.z);   // центр сферы — на линии
   ogLight.position.set(ogP.x, 0.9, ogP.z); ogLight.intensity = 60 * on; ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;   // огонёк подсвечивает пол вокруг себя
   const pz = ogEmber.update(t, on); ogSpr.scale.setScalar(0.75 * (0.92 + 0.16 * pz)); ogSpr.material.color.setScalar(3.2 + 2.0 * pz);   // живой пульс
   ogLight.intensity = 60 * on * (0.8 + 0.4 * pz); };

@@ -1088,7 +1088,7 @@ async function buildLogo() {
 // огонёк: на старте горит за логотипом (кадр из форка 2), по скроллу выходит из-под «O» и ведёт ленту — вниз к шоурилу, дальше к развилке
 const OG = { spr: null, pos: V(0, 0, 0), side: 0 }, FORK = { hover: 0, sel: 0 };   // -1 — ATL (слева / сверху), 1 — BTL; sel — выбранное кликом
 function buildOgonek() {
-  OG.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
+  OG.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));   // сфера сидит на линии — пол/стена не режут её
   OG.spr.renderOrder = 5; scene.add(OG.spr);
   OG.ember = emberSphere(); OG.spr.add(OG.ember.pts);   // вместо белого ядра — сфера из частиц, свечение остаётся
 }
@@ -1496,7 +1496,7 @@ function frame() {
   const s = NEON_S, NU = neon.material.uniforms; NU.uDraw.value = pSm < P_LINE ? -1 : s; NU.uHead.value = NU.uDraw.value; NU.uT.value = time;
   headAt(s, head);
   // огонёк — на голове ленты (на старте голова стоит под логотипом); на развилке лента выгибается к стороне под курсором, огонёк — на её конце
-  { OG.pos.copy(head).addScaledVector(segNormal(s), 0.9);
+  { OG.pos.copy(head).addScaledVector(segNormal(s), 0.1);   // центр сферы — ровно на линии (лента приподнята на 0.08)
     const atFork = clamp01(1 - Math.abs(pSm - P_C) / 0.01);
     OG.side += ((FORK.hover * atFork) - OG.side) * (1 - Math.exp(-dt * 4));
     const sF = SV[4], sB = sF - BEND.H, narrowS = innerWidth < 760;
@@ -1508,7 +1508,7 @@ function frame() {
       const L = narrowS ? 0 : OG.side * half * camera.aspect * 0.5, len = updateBend(L, sB, yEnd), prog = clamp01((s - sB) / BEND.H);
       NU.uDraw.value = Math.min(NU.uDraw.value, sB); NU.uHead.value = 1e9;   // основная лента кончается там, где начинается изгиб, — без яркой «головы» на стыке
       const BU = BEND.m.material.uniforms; BU.uS0.value = sB; BU.uDraw.value = BU.uHead.value = sB + len * prog; BU.uT.value = time; BEND.m.visible = true;
-      bendAt(len * prog, OG.pos); OG.pos.z += 0.9;
+      bendAt(len * prog, OG.pos); OG.pos.z += 0.02;
       // на телефоне огонёк не скачет к ATL/BTL: доезжает до центра экрана, под фразу «выберите направление»
       // на развилке полоса и огонёк повторены в слое над заголовками (svg), чтобы свет шёл поверх букв
       const FL = FORKLINE.el || (FORKLINE.el = document.getElementById('forkline')), onF = Math.abs(pSm - P_C) < 0.006 && prog > 0.99;
