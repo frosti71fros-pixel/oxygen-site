@@ -248,7 +248,7 @@ const sOfX = x => { const { pts, len } = RIB; let i = 1; while (i < pts.length -
 // шейдер ленты (идеи из пресетов shader-lab: chromatic / smear / dithering): тонкое раскалённое ядро + мягкий ореол по полу,
 // хроматический край (к центру горячее, наружу — глубокий красный), бегущие к голове световые импульсы со смазанным хвостом,
 // редкие искры-зёрна в ореоле. Полоса цельная (общие вершины на изгибах), чтобы ореол не двоился на стыках
-const RIB_HALO = RIB_W * 34;
+const RIB_HALO = RIB_W * 50;
 const ribbon = (() => { const pos = [], ss = [], uu = [], idx = [], H = RIB_HALO, up = new THREE.Vector3(0, 1, 0), P = RIB.pts, L = RIB.len, n = P.length;
   const d0 = P[1].clone().sub(P[0]).normalize(), d1 = P[n - 1].clone().sub(P[n - 2]).normalize();
   const pts = [P[0].clone().addScaledVector(d0, -H), ...P, P[n - 1].clone().addScaledVector(d1, H)], sv = [-H, ...L, L[n - 1] + H];
@@ -271,7 +271,7 @@ const ember = (dt, t) => {
   const U = ribbon.material.uniforms; U.uDraw.value = on > 0 ? Math.max(0.001, ribS) * on : -1; U.uHead.value = U.uDraw.value; U.uT.value = t;
   ribAt(Math.max(0, U.uDraw.value), ogP); ogSpr.position.set(ogP.x, 0.3, ogP.z);
   ogLight.position.set(ogP.x, 0.9, ogP.z); ogLight.intensity = 60 * on; ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;   // огонёк подсвечивает пол вокруг себя
-  const pz = ogEmber.update(t, on); ogSpr.scale.setScalar(1.1 * (0.92 + 0.16 * pz)); ogSpr.material.color.setScalar(1.9 + 1.4 * pz);   // живой пульс
+  const pz = ogEmber.update(t, on); ogSpr.scale.setScalar(0.75 * (0.92 + 0.16 * pz)); ogSpr.material.color.setScalar(3.2 + 2.0 * pz);   // живой пульс
   ogLight.intensity = 60 * on * (0.8 + 0.4 * pz); };
 
 // по бокам подворотни — проекции превью кейсов, как проекторы на главной: свет картинки на стене, мягкие края, без мерцания. Набор случайный при каждой загрузке

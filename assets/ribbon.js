@@ -36,7 +36,15 @@ void main(){
   float fibers = 0.4 + 0.75 * fib * fib + 0.5 * fib2 * fib2;
   float grain = 0.75 + 0.5 * h12(gl_FragCoord.xy + floor(uT * 20.0) * 17.0);
   float breathe = 0.75 + 0.25 * sin(uT * 1.1 + s * 0.8 + side);
-  float curtain = plume * fall * fibers * grain * breathe * smoothstep(0.0, 0.04, q);
+  // редкие длинные волоски: каждый в своей ячейке вдоль ленты, со своей длиной, толщиной и лёгким колыханием; есть не в каждой ячейке
+  float hm = smoothstep(0.3, 0.75, pn) * (0.4 + 0.6 * cl);
+  float cs = sc * 9.0, ci = floor(cs), hr = h12(vec2(ci, side * 7.0));
+  float hx = 0.2 + 0.6 * h12(vec2(ci, side * 3.0 + 1.0)) + sin(q * 7.0 + uT * 0.9 + ci) * 0.08 * q;
+  float hw = 0.035 + 0.05 * h12(vec2(ci, 5.0));
+  float hl = (0.45 + 0.75 * h12(vec2(ci, side + 9.0))) * (0.6 + 0.4 * hm);
+  float hair = step(0.6, hr) * smoothstep(hw, 0.0, abs(fract(cs) - hx)) * exp(-q / hl * 1.4) * smoothstep(hl, hl * 0.3, q)
+             * (0.5 + 0.5 * sin(uT * (0.7 + hr) + ci * 1.3));
+  float curtain = (plume * fall * fibers * 0.22 + hair * hm * 1.6) * grain * breathe * smoothstep(0.0, 0.04, q);
   // ---- цвет: градиент от горячего у пучка к глубокому малиновому на краю занавеси
   float e = 0.8 + 1.4 * head;
   vec3 hot = vec3(1.0, 0.16, 0.11), red = vec3(1.0, 0.03, 0.035), crim = vec3(0.6, 0.0, 0.07), deep = vec3(0.25, 0.0, 0.05);

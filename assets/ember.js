@@ -24,7 +24,7 @@ export function emberSphere(R = 0.17, N = 900) {
       }`,
     fragmentShader: `uniform float uO, uP; varying float vR; varying float vF; varying float vA;
       void main(){ vec2 p = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.1, length(p));
-        vec3 c = mix(vec3(1.0, 0.3, 0.24), vec3(1.0, 0.04, 0.05), vR) * (0.45 + 0.9 * vF) * (0.65 + 0.8 * uP);
+        vec3 c = mix(vec3(1.0, 0.3, 0.24), vec3(1.0, 0.04, 0.05), vR) * (1.1 + 1.3 * vF) * (0.75 + 0.9 * uP);
         gl_FragColor = vec4(c * a * vA * uO, 1.0); }` });
   const pts = new THREE.Points(g, mat); pts.frustumCulled = false; pts.renderOrder = 6;
   return { pts, update(t, opacity) {
@@ -34,6 +34,6 @@ export function emberSphere(R = 0.17, N = 900) {
 // свечение без белого ядра: тёплый центр приглушён, чтобы сквозь него читалась сфера
 export function glowTexture() {
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, 'rgba(255,120,90,0.5)'); g.addColorStop(0.16, 'rgba(255,70,45,0.42)'); g.addColorStop(0.3, 'rgba(250,40,22,0.3)'); g.addColorStop(0.5, 'rgba(244,20,14,0.16)'); g.addColorStop(0.75, 'rgba(244,7,9,0.05)'); g.addColorStop(1, 'rgba(244,7,9,0)');
+  g.addColorStop(0, 'rgba(255,150,120,0.75)'); g.addColorStop(0.16, 'rgba(255,80,50,0.55)'); g.addColorStop(0.3, 'rgba(250,40,22,0.3)'); g.addColorStop(0.5, 'rgba(244,20,14,0.16)'); g.addColorStop(0.75, 'rgba(244,7,9,0.05)'); g.addColorStop(1, 'rgba(244,7,9,0)');
   x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
