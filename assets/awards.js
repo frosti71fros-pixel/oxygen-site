@@ -140,8 +140,11 @@ async function buildPedestals() {
     // медали: рядами по 4, в лёгкой дуге
     const list = a.medals.flatMap(([k, n]) => Array(n).fill(k)), rows = Math.ceil(list.length / 4);
     const texDark = await logoTex(a.id, '#1b0d07'), texLight = await logoTex(a.id, '#e1d9cf');
+    // ряды поровну, лишние — в нижние ряды (5 → 2 сверху, 3 снизу)
+    const sizes = Array.from({ length: rows }, (_, i) => Math.floor(list.length / rows) + (i >= rows - list.length % rows ? 1 : 0));
+    const slot = []; sizes.forEach((n, r) => { for (let c = 0; c < n; c++) slot.push([r, c, n]); });
     list.forEach((k, j) => {
-      const r = Math.floor(j / 4), inRow = Math.min(4, list.length - r * 4), c = j % 4, R = 0.56;
+      const [r, c, inRow] = slot[j], R = 0.56;
       const m = new THREE.Group(); m.position.set((c - (inRow - 1) / 2) * 1.22, 2.55 + (rows - 1 - r) * 1.3, -Math.abs(c - (inRow - 1) / 2) * 0.35);
       const mat = metal(k), disc = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.1, 64), mat); disc.rotation.x = Math.PI / 2; m.add(disc);
       const rim = new THREE.Mesh(new THREE.TorusGeometry(R, 0.05, 12, 64), k === 'short-list' ? neonMat : mat); m.add(rim);
