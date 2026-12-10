@@ -11,8 +11,8 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { RIBBON_FRAG } from './ribbon.js';
-import { emberSphere, glowTexture } from './ember.js';
+import { RIBBON_FRAG } from './ribbon.js?v=1210c';
+import { emberSphere, glowTexture } from './ember.js?v=1210c';
 if (window.__pl) { window.__pl.t = 15; THREE.DefaultLoadingManager.onProgress = (u, a, b) => { window.__pl.t = Math.max(window.__pl.t, 15 + 80 * a / b); }; }
 
 const MOBILE = matchMedia('(max-width: 760px)').matches;
