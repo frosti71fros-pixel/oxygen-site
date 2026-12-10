@@ -1056,6 +1056,26 @@ function forkEmber(on, pulse, t) {
   const cx = (_fxV.x + 1) / 2 * W, cy = (1 - _fxV.y) / 2 * H;
   const dist = camera.position.distanceTo(OG.spr.position), px = OG.spr.scale.x / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist) * H;
   x.globalCompositeOperation = 'lighter'; x.globalAlpha = FE.a;
+  // лента поверх букв: несколько живых нитей вдоль экранной проекции ленты, волной, с бегущими импульсами; сверху проявляется из прозрачности
+  if (FORKLINE.pts && FORKLINE.pts.length > 1) {
+    const P = FORKLINE.pts.map(p => { _fxV.copy(p).project(camera); return [(_fxV.x + 1) / 2 * W, (1 - _fxV.y) / 2 * H]; });
+    const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const tot = L[L.length - 1] || 1, dense = [];   // равномерная выборка по длине — волна ровная
+    for (let d = 0, i = 1; d <= tot; d += 4 * dpr) { while (i < L.length - 1 && L[i] < d) i++; const k = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1);
+      const ax = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k, ay = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k, tx = P[i][0] - P[i - 1][0], ty = P[i][1] - P[i - 1][1], tl = Math.hypot(tx, ty) || 1;
+      dense.push([ax, ay, -ty / tl, tx / tl, d]); }
+    const fadeIn = d => Math.min(1, d / (tot * 0.35)), endF = d => Math.min(1, (tot - d) / (14 * dpr) + 0.4);
+    const strand = (amp, fr, sp, ph, lw, col, blur) => { x.lineWidth = lw; x.shadowBlur = blur; x.shadowColor = 'rgba(244,7,9,.9)';
+      for (let j = 1; j < dense.length; j++) { const [ax, ay, nx, ny, d] = dense[j - 1], [bx, by, mx, my, e] = dense[j];
+        const w = q => Math.sin(q * fr / dpr - t * sp + ph) * amp * dpr * Math.min(1, (tot - q) / (60 * dpr));
+        const al = fadeIn(d) * endF(d) * (0.55 + 0.45 * Math.sin(d * 0.01 / dpr - t * 3 + ph));
+        x.strokeStyle = col(al); x.beginPath(); x.moveTo(ax + nx * w(d), ay + ny * w(d)); x.lineTo(bx + mx * w(e), by + my * w(e)); x.stroke(); } };
+    strand(0, 1, 0, 0, 10 * dpr, a => `rgba(244,7,9,${0.12 * a})`, 0);                    // мягкое свечение вдоль
+    strand(5, 0.022, 2.0, 0.0, 1.4 * dpr, a => `rgba(255,60,40,${a})`, 10 * dpr);
+    strand(4, 0.031, 2.7, 1.9, 1.1 * dpr, a => `rgba(255,110,80,${0.9 * a})`, 8 * dpr);
+    strand(6, 0.017, 1.6, 3.7, 0.9 * dpr, a => `rgba(255,30,30,${0.8 * a})`, 8 * dpr);
+    x.shadowBlur = 0;
+  }
   const gr = px * 0.5, g = x.createRadialGradient(cx, cy, 0, cx, cy, gr), k = 0.8 + 0.4 * pulse;
   g.addColorStop(0, `rgba(255,150,120,${0.75 * k})`); g.addColorStop(0.16, `rgba(255,80,50,${0.55 * k})`); g.addColorStop(0.3, `rgba(250,40,22,${0.3 * k})`); g.addColorStop(0.5, `rgba(244,20,14,${0.14 * k})`); g.addColorStop(1, 'rgba(244,7,9,0)');
   x.fillStyle = g; x.fillRect(cx - gr, cy - gr, gr * 2, gr * 2);
@@ -1541,7 +1561,8 @@ function frame() {
       // на телефоне огонёк не скачет к ATL/BTL: доезжает до центра экрана, под фразу «выберите направление»
       // на развилке полоса и огонёк повторены в слое над заголовками (svg), чтобы свет шёл поверх букв
       const FL = FORKLINE.el || (FORKLINE.el = document.getElementById('forkline')), onF = Math.abs(pSm - P_C) < 0.006 && prog > 0.99;
-      FL.classList.toggle('on', onF); FORKLINE.on = onF; }   // старая плоская полоса (svg) выключена в CSS; поверх букв рисуется только огонёк — forkEmber() ниже
+      FL.classList.toggle('on', onF); FORKLINE.on = onF;
+      if (onF) { FORKLINE.pts = [V(REEL.x0, REEL.yC + 70, BEND.pts[0].z)]; for (let i = 0; i <= BEND.n; i++) FORKLINE.pts.push(BEND.pts[i]); } }   // старая плоская полоса (svg) выключена в CSS; поверх букв рисуется только огонёк — forkEmber() ниже
     else { FORKLINE.on = false; if (FORKLINE.el) FORKLINE.el.classList.remove('on'); }
     // до старта полосы огонька нет (на экране — иконка скролла); он проявляется прямо на старте полосы под логотипом, без перелётов
     OG.spr.material.opacity = smooth(clamp01((pSm - (P_LINE - 0.012)) / 0.012)); OG.spr.visible = OG.spr.material.opacity > 0.001; const ogP = OG.ember.update(time, OG.spr.material.opacity); OG.spr.material.color.setScalar(3.2 + 2.0 * ogP);   // огонёк живой: свечение пульсирует вместе со сферой
@@ -1550,7 +1571,8 @@ function frame() {
     // не срезали шар; глубину не отключаем — экран шоурила и другие предметы перед лентой её закрывают
     _fxV.copy(camera.position).sub(OG.pos).normalize(); OG.spr.position.copy(OG.pos).addScaledVector(_fxV, 0.75); OG.spr.scale.setScalar(0.62 * (9 - 2 * smooth(clamp01((pSm - P_LINE + 0.02) / 0.05))) * (1 + 0.25 * Math.abs(OG.side)) * (0.92 + 0.16 * ogP));
     forkEmber(FORKLINE.on, ogP, time);
-    if (FE.a > 0.01) { OG.spr.material.opacity *= 1 - FE.a; OG.ember.update(time, OG.spr.material.opacity); } }   // на развилке огонёк целиком в слое над буквами — 3D-копию гасим, чтобы не двоился
+    if (FE.a > 0.01) { OG.spr.material.opacity *= 1 - FE.a; OG.ember.update(time, OG.spr.material.opacity); }
+    const over = FE.a > 0.5; neon.visible = !over; if (over) BEND.m.visible = false; }   // на развилке лента и огонёк целиком в слое над буквами — 3D-копии не двоятся   // на развилке огонёк целиком в слое над буквами — 3D-копию гасим, чтобы не двоился
   // фон развилки: виден только на ней; поток течёт к стороне курсора, сферы — под словами
   { const k = clamp01(1 - Math.abs(pSm - P_C) / 0.012), U3 = FORKFX.m.material.uniforms; U3.uK.value = smooth(k); FORKFX.m.visible = k > 0.001;
     if (FORKFX.m.visible) {   // течение плавное: скорость и сторона набираются и спадают медленно, без рывков
