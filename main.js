@@ -938,7 +938,7 @@ function buildNeon() {
     ss.push(sg.s0 - w, sg.s0 - w, sg.s1 + w, sg.s1 + w); uu.push(1, -1, 1, -1); idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
   });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(ss, 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute(uu, 1)); g.setIndex(idx);
-  neon = new THREE.Mesh(g, neonMat(NEON_W));
+  neon = new THREE.Mesh(g, neonMat(NEON_W)); neon.material.uniforms.uFade.value = 16;   // начало ленты — плавно из прозрачности
   neon.frustumCulled = false; neon.renderOrder = 4; scene.add(neon);
 }
 // материал ленты (тот же шейдер, что на «О нас», в масштабе лендинга): раскалённое ядро, ореол, бегущие к голове импульсы со смазанным
@@ -947,7 +947,7 @@ function neonMat(w) {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-    uniforms: { uDraw: { value: 0 }, uHead: { value: 0 }, uS0: { value: 0 }, uT: { value: 0 }, uW: { value: w }, uH: { value: NEON_H }, uK: { value: 9 } },
+    uniforms: { uDraw: { value: 0 }, uHead: { value: 0 }, uS0: { value: 0 }, uT: { value: 0 }, uW: { value: w }, uH: { value: NEON_H }, uK: { value: 9 }, uFade: { value: 0 } },
     vertexShader: 'attribute float aS; attribute float aU; varying float vS; varying float vU; void main(){ vS = aS; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: RIBBON_FRAG,
   });

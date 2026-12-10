@@ -3,7 +3,8 @@
 // кое-где (редко и неравномерно) из пучка срываются и стекают в сторону широкие «занавеси» света — у корня они изгибаются
 // вдоль линии, дальше уходят поперёк, внутри волокнистые и зернистые, к краю гаснут градиентом.
 // uW — масштаб толщины пучка, uH — максимальная длина занавеси, uK — масштаб вдоль ленты (1 — «О нас», ~9 — лендинг)
-export const RIBBON_FRAG = `uniform float uDraw, uHead, uS0, uT, uW, uH, uK; varying float vS; varying float vU;
+// uFade — длина плавного проявления из прозрачности в начале ленты (0 — без него: например, у куска-изгиба, который продолжает ленту)
+export const RIBBON_FRAG = `uniform float uDraw, uHead, uS0, uT, uW, uH, uK, uFade; varying float vS; varying float vU;
 float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h12(i), h12(i + vec2(1.0, 0.0)), f.x), mix(h12(i + vec2(0.0, 1.0)), h12(i + 1.0), f.x), f.y); }
@@ -60,5 +61,6 @@ void main(){
   vec3 c = mix(red, hot, clamp(bundle - 0.8, 0.0, 1.0)) * bundle * 2.0 * e
          + red * bglow * e
          + cgrad * curtain * 2.3 * (0.7 + 0.8 * head);
-  gl_FragColor = vec4(c * endF * smoothstep(1.0, 0.8, q), 1.0);
+  float fl = min(uFade, (uDraw - uS0) * 0.6), tailF = uFade > 0.0 ? pow(smoothstep(0.0, fl, vS - uS0), 1.6) : 1.0;   // начало проявляется градиентом
+  gl_FragColor = vec4(c * endF * tailF * smoothstep(1.0, 0.8, q), 1.0);
 }`;
