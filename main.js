@@ -12,8 +12,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CASES, ORDER, arrange } from './cases.js';
-import { RIBBON_FRAG } from './assets/ribbon.js?v=1210e';
-import { emberSphere, glowTexture } from './assets/ember.js?v=1210e';
+import { RIBBON_FRAG } from './assets/ribbon.js?v=1210f';
+import { emberSphere, glowTexture } from './assets/ember.js?v=1210f';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -54,7 +54,9 @@ const rays = new ShaderPass({
       vec4 base = texture2D(tDiffuse, vUv);
       if (uK <= 0.001) { gl_FragColor = base; return; }
       vec2 d = (vUv - uLight) * 0.0085, uv = vUv; float w = 1.0; vec3 acc = vec3(0.0);
-      for (int i = 0; i < 64; i++) { uv -= d; vec3 s = texture2D(tDiffuse, uv).rgb; float l = max(max(s.r, s.g), s.b); acc += s * smoothstep(2.0, 4.0, l) * w; w *= 0.945; }
+      // лучи только от белого света ламп: красный огонёк и лента (даже их горячая сердцевина) за собой полосу не тянут
+      for (int i = 0; i < 64; i++) { uv -= d; vec3 s = texture2D(tDiffuse, uv).rgb; float mx = max(max(s.r, s.g), s.b), mn = min(min(s.r, s.g), s.b);
+        float white = pow(mn / max(mx, 1e-4), 6.0); acc += s * smoothstep(2.0, 4.0, mx) * white * w; w *= 0.945; }
       gl_FragColor = vec4(base.rgb + acc * uK * 0.008, base.a);
     }`,
 });
