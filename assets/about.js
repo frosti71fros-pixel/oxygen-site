@@ -258,7 +258,7 @@ const ribbon = (() => { const pos = [], ss = [], uu = [], idx = [], H = RIB_HALO
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(ss, 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute(uu, 1)); g.setIndex(idx);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-    uniforms: { uDraw: { value: -1 }, uHead: { value: -1 }, uS0: { value: 0 }, uT: { value: 0 }, uW: { value: RIB_W }, uH: { value: H }, uK: { value: 1 } },
+    uniforms: { uDraw: { value: -1 }, uHead: { value: -1 }, uS0: { value: 0 }, uT: { value: 0 }, uW: { value: RIB_W }, uH: { value: H }, uK: { value: 1 }, uFade: { value: 3 } },
     vertexShader: 'attribute float aS; attribute float aU; varying float vS; varying float vU; void main(){ vS = aS; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: RIBBON_FRAG }));
   m.frustumCulled = false; m.renderOrder = 4; scene.add(m); return m; })();
