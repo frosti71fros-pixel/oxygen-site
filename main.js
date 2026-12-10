@@ -926,8 +926,9 @@ function buildFan() {
 
 // ---------- неоновая лента ----------
 let neon; const NEON_W = 0.09;   // полуширина ленты: толщина как у кольца прелоадера (~2,5 px на первых экранах)
+const NEON_H = NEON_W * 6;      // полуширина полосы с ореолом (ядро — NEON_W, остальное — мягкое свечение)
 function buildNeon() {
-  const pos = [], ss = [], uu = [], idx = [], w = NEON_W;
+  const pos = [], ss = [], uu = [], idx = [], w = NEON_H;
   SEG.forEach(sg => {
     const dir = sg.b.clone().sub(sg.a).normalize(), side = dir.clone().cross(sg.n).normalize().multiplyScalar(w), lift = sg.n.clone().multiplyScalar(0.08);
     const a = sg.a.clone().addScaledVector(dir, -w).add(lift), b = sg.b.clone().addScaledVector(dir, w).add(lift), k = pos.length / 3;
@@ -935,15 +936,34 @@ function buildNeon() {
     ss.push(sg.s0 - w, sg.s0 - w, sg.s1 + w, sg.s1 + w); uu.push(1, -1, 1, -1); idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
   });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(ss, 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute(uu, 1)); g.setIndex(idx);
-  neon = new THREE.Mesh(g, neonMat(w));
-  neon.frustumCulled = false; scene.add(neon);
+  neon = new THREE.Mesh(g, neonMat(NEON_W));
+  neon.frustumCulled = false; neon.renderOrder = 4; scene.add(neon);
 }
-// материал ленты: концы скруглены (голова и хвост — полукруг радиусом в половину ширины); uHead — где голова светится ярче
+// материал ленты (тот же шейдер, что на «О нас», в масштабе лендинга): раскалённое ядро, ореол, бегущие к голове импульсы со смазанным
+// хвостом, редкие искры. Концы скруглены; uHead — где голова светится ярче. Смешивание MAX — на стыках отрезков ореол не двоится
 function neonMat(w) {
   return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, uniforms: { uDraw: { value: 0 }, uHead: { value: 0 }, uS0: { value: 0 }, uT: { value: 0 }, uW: { value: w } },
+    side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    uniforms: { uDraw: { value: 0 }, uHead: { value: 0 }, uS0: { value: 0 }, uT: { value: 0 }, uW: { value: w }, uH: { value: NEON_H } },
     vertexShader: 'attribute float aS; attribute float aU; varying float vS; varying float vU; void main(){ vS = aS; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'uniform float uDraw, uHead, uS0, uT, uW; varying float vS; varying float vU; void main(){ float r = uW * sqrt(max(0.0, 1.0 - vU * vU)); if (vS > uDraw - uW + r || vS < uS0 - r) discard; float head = exp(-max(uHead - vS, 0.0) / 2.5); float pulse = 0.85 + 0.15 * sin(vS * 0.08 - uT * 3.0); vec3 c = vec3(1.0, 0.03, 0.035) * (4.2 * pulse + 9.0 * head); gl_FragColor = vec4(c, 1.0); }',
+    fragmentShader: `uniform float uDraw, uHead, uS0, uT, uW, uH; varying float vS; varying float vU;
+      float hash(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+      void main(){
+        if (uDraw < 0.0) discard;
+        float lat = abs(vU) * uH, lon = max(vS - uDraw, 0.0) + max(uS0 - vS, 0.0), d = length(vec2(lat, lon));
+        if (d > uH) discard;
+        float core = smoothstep(uW, uW * 0.35, d);
+        float halo = exp(-d / (uW * 2.4)) * 0.55 + exp(-d / (uW * 6.0)) * 0.16;
+        float head = exp(-max(uHead - vS, 0.0) / 3.0);
+        float ph = fract((vS - uT * 26.0) / 42.0);
+        float pulse = pow(ph, 10.0) * 1.6 + pow(ph, 60.0) * 2.5;
+        float e = 0.9 + 0.1 * sin(vS * 0.08 - uT * 2.2) + pulse + 1.4 * head;
+        float spark = step(0.992, hash(vec3(floor(vS * 3.4), floor(vU * 7.0), floor(uT * 10.0)))) * smoothstep(uH, uW * 2.0, lat) * (0.4 + head);
+        vec3 hot = vec3(1.0, 0.11, 0.08), red = vec3(1.0, 0.03, 0.035), deep = vec3(0.55, 0.0, 0.04);
+        vec3 c = mix(red, hot, core * core * core) * core * 2.2 * e + mix(deep, red, exp(-d / (uW * 3.0))) * halo * e + vec3(1.0, 0.25, 0.15) * spark * 1.5;
+        gl_FragColor = vec4(c * smoothstep(uH, uH * 0.6, d), 1.0);
+      }`,
   });
 }
 // изгиб на развилке: последние BEND.H метров ленты — кривая Безье, конец которой уходит к ATL или BTL под курсором.
@@ -1019,7 +1039,7 @@ function buildBend() {
 }
 // L — куда уходит конец по горизонтали; s0 — длина основной ленты в начале изгиба. Возвращает длину кривой
 function updateBend(L, s0, yEnd) {
-  const X = REEL.x0, yC = yEnd ?? REEL.yC, H = BEND.H + (REEL.yC - yC), z = WALL.z + 0.25 + 0.08, w = NEON_W, n = BEND.n;
+  const X = REEL.x0, yC = yEnd ?? REEL.yC, H = BEND.H + (REEL.yC - yC), z = WALL.z + 0.25 + 0.08, w = NEON_H, n = BEND.n;
   const p0x = X, p0y = yC + H, p1x = X, p1y = yC, p2x = X + L, p2y = yC;
   let len = 0; BEND.cum = [0];
   for (let i = 0; i <= n; i++) { const t = i / n, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t; BEND.pts[i].set(a * p0x + b * p1x + c * p2x, a * p0y + b * p1y + c * p2y, z);
