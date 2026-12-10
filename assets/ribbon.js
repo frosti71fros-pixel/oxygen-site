@@ -46,12 +46,16 @@ void main(){
   float grain = 0.75 + 0.5 * h12(gl_FragCoord.xy + floor(uT * 20.0) * 17.0);
   float breathe = 0.75 + 0.25 * sin(uT * 1.1 + s * 0.8 + side);
   // редкие длинные волоски: каждый в своей ячейке вдоль ленты, со своей длиной, толщиной и лёгким колыханием; есть не в каждой ячейке
-  float hm = smoothstep(0.3, 0.75, pn) * (0.4 + 0.6 * cl);
+  float hm = smoothstep(0.2, 0.7, pn) * (0.5 + 0.5 * cl);
   float cs = sc * 9.0, ci = floor(cs), hr = h12(vec2(ci, side * 7.0));
-  float hx = 0.2 + 0.6 * h12(vec2(ci, side * 3.0 + 1.0)) + sin(q * 7.0 + uT * 0.9 + ci) * 0.08 * q;
-  float hw = 0.035 + 0.05 * h12(vec2(ci, 5.0));
-  float hl = (0.45 + 0.75 * h12(vec2(ci, side + 9.0))) * (0.6 + 0.4 * hm);
-  float hair = step(0.6, hr) * smoothstep(hw, 0.0, abs(fract(cs) - hx)) * exp(-q / hl * 1.4) * smoothstep(hl, hl * 0.3, q)
+  // каждый волосок живёт своей жизнью: в случайных местах прорастает, вытягивается, укорачивается и пропадает (медленный шум по времени)
+  float grow = smoothstep(0.32, 0.8, vn(vec2(ci * 0.61 + side * 5.0, uT * (0.18 + 0.2 * hr) + hr * 13.0)));
+  float hx = 0.2 + 0.6 * h12(vec2(ci, side * 3.0 + 1.0)) + sin(q * 7.0 + uT * 0.9 + ci) * 0.08 * q
+           + (vn(vec2(q * 14.0, ci * 1.7 + uT * 0.8)) - 0.5) * 0.16 * q;                       // шум: волосок дрожит и петляет
+  float hw = (0.03 + 0.05 * h12(vec2(ci, 5.0))) * (0.7 + 0.6 * vn(vec2(q * 9.0, ci + uT * 0.5)));
+  float hl = (0.55 + 0.9 * h12(vec2(ci, side + 9.0))) * (0.65 + 0.35 * hm) * grow;
+  float hair = step(0.4, hr) * step(0.02, grow) * smoothstep(hw, 0.0, abs(fract(cs) - hx)) * exp(-q / max(hl, 0.01) * 1.2) * smoothstep(hl, hl * 0.25, q)
+             * (0.55 + 0.9 * vn(vec2(q * 22.0 - uT * 2.2, ci * 3.3)))                           // по волоску бегут мерцающие сгустки
              * (0.5 + 0.5 * sin(uT * (0.7 + hr) + ci * 1.3));
   float curtain = (plume * fall * fibers * 0.22 + hair * hm * 1.6) * grain * breathe * smoothstep(0.0, 0.04, q);
   // ---- цвет: градиент от горячего у пучка к глубокому малиновому на краю занавеси
