@@ -928,11 +928,15 @@ let neon; const NEON_W = 0.09;   // полуширина ленты: толщи�
 const NEON_H = NEON_W * 70;     // полуширина полосы с ореолом (ядро — NEON_W, остальное — мягкое свечение)
 function buildNeon() {
   const pos = [], ss = [], uu = [], idx = [], w = NEON_H;
-  SEG.forEach(sg => {
+  // вдоль ленты отрезок продлеваем на всю ширину ореола только на самом начале и конце (круглые торцы); на стыках — чуть-чуть,
+  // иначе на поворотах продление торчало прямой полосой мимо изгиба
+  const ext = NEON_W * 2;
+  SEG.forEach((sg, j) => {
+    const ea = j === 0 ? w : ext, eb = j === SEG.length - 1 ? w : ext;
     const dir = sg.b.clone().sub(sg.a).normalize(), side = dir.clone().cross(sg.n).normalize().multiplyScalar(w), lift = sg.n.clone().multiplyScalar(0.08);
-    const a = sg.a.clone().addScaledVector(dir, -w).add(lift), b = sg.b.clone().addScaledVector(dir, w).add(lift), k = pos.length / 3;
+    const a = sg.a.clone().addScaledVector(dir, -ea).add(lift), b = sg.b.clone().addScaledVector(dir, eb).add(lift), k = pos.length / 3;
     [a.clone().add(side), a.clone().sub(side), b.clone().add(side), b.clone().sub(side)].forEach(p => pos.push(p.x, p.y, p.z));
-    ss.push(sg.s0 - w, sg.s0 - w, sg.s1 + w, sg.s1 + w); uu.push(1, -1, 1, -1); idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+    ss.push(sg.s0 - ea, sg.s0 - ea, sg.s1 + eb, sg.s1 + eb); uu.push(1, -1, 1, -1); idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
   });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(ss, 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute(uu, 1)); g.setIndex(idx);
   neon = new THREE.Mesh(g, neonMat(NEON_W)); neon.material.uniforms.uFade.value = 16;   // начало ленты — плавно из прозрачности
