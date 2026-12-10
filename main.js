@@ -12,8 +12,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CASES, ORDER, arrange } from './cases.js';
-import { RIBBON_FRAG } from './assets/ribbon.js?v=1210c';
-import { emberSphere, glowTexture } from './assets/ember.js?v=1210c';
+import { RIBBON_FRAG } from './assets/ribbon.js?v=1210d';
+import { emberSphere, glowTexture } from './assets/ember.js?v=1210d';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -927,6 +927,8 @@ function buildFan() {
 }
 
 // ---------- неоновая лента ----------
+// слой 1 — то, что не отражается в мокром полу (лента и огонёк: иначе в полу была вторая, пунктирная лента под другим углом)
+const NOREFL = 1;
 let neon; const NEON_W = 0.09;   // полуширина ленты: толщина как у кольца прелоадера (~2,5 px на первых экранах)
 const NEON_H = NEON_W * 70;     // полуширина полосы с ореолом (ядро — NEON_W, остальное — мягкое свечение)
 function buildNeon() {
@@ -943,7 +945,7 @@ function buildNeon() {
   });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(ss, 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute(uu, 1)); g.setIndex(idx);
   neon = new THREE.Mesh(g, neonMat(NEON_W)); neon.material.uniforms.uFade.value = 16;   // начало ленты — плавно из прозрачности
-  neon.frustumCulled = false; neon.renderOrder = 4; scene.add(neon);
+  neon.frustumCulled = false; neon.renderOrder = 4; neon.layers.set(NOREFL); scene.add(neon);
 }
 // материал ленты (тот же шейдер, что на «О нас», в масштабе лендинга): раскалённое ядро, ореол, бегущие к голове импульсы со смазанным
 // хвостом, редкие искры. Концы скруглены; uHead — где голова светится ярче. Смешивание MAX — на стыках отрезков ореол не двоится
@@ -1024,7 +1026,7 @@ function buildBend() {
   g.setAttribute('aS', new THREE.BufferAttribute(new Float32Array(cnt), 1));
   g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(Array.from({ length: cnt }, (_, i) => i % 2 ? -1 : 1)), 1));
   for (let i = 0; i < BEND.n + 2; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
-  g.setIndex(idx); BEND.m = new THREE.Mesh(g, neonMat(NEON_W)); BEND.m.frustumCulled = false; BEND.m.visible = false; scene.add(BEND.m);
+  g.setIndex(idx); BEND.m = new THREE.Mesh(g, neonMat(NEON_W)); BEND.m.layers.set(NOREFL); BEND.m.frustumCulled = false; BEND.m.visible = false; scene.add(BEND.m);
   for (let i = 0; i <= BEND.n; i++) BEND.pts.push(V(0, 0, 0));
 }
 // L — куда уходит конец по горизонтали; s0 — длина основной ленты в начале изгиба. Возвращает длину кривой
@@ -1142,7 +1144,7 @@ const OG = { spr: null, pos: V(0, 0, 0), side: 0 }, FORK = { hover: 0, sel: 0 };
 function buildOgonek() {
   OG.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
   OG.spr.renderOrder = 5; scene.add(OG.spr);
-  OG.ember = emberSphere(); OG.spr.add(OG.ember.pts);   // вместо белого ядра — сфера из частиц, свечение остаётся
+  OG.ember = emberSphere(); OG.spr.add(OG.ember.pts); OG.spr.layers.set(NOREFL); OG.ember.pts.layers.set(NOREFL); camera.layers.enable(NOREFL);   // вместо белого ядра — сфера из частиц, свечение остаётся
 }
 // фон первого экрана — «жидкий» градиент (реф: Pinterest, moving abstract gradient): мягкие изогнутые потоки света
 // медленно перетекают; палитра Oxygen — чёрный → тёмно-красный → красный → раскалённый → кремовые блики на гребнях.
