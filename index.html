@@ -69,6 +69,7 @@ header nav{display:flex;gap:12px;align-items:flex-start;position:absolute;left:5
 #route .go{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);font:clamp(16px,1.35vw,22px)/1.35 "AP",monospace;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--red);text-shadow:0 0 18px rgba(244,7,9,.55);pointer-events:none;white-space:nowrap}   /* «выберите направление» — по центру, в две строки, красным */
 /* полоса с огоньком на развилке — поверх заголовков: тот же путь, что в 3D, повторён тонкой светящейся линией в слое над текстом */
 #forkline{display:none!important}   /* старая плоская копия ленты поверх заголовков: с новой волнистой лентой и огоньком-сферой давала лишний прямой луч */
+#forkember{position:fixed;inset:0;z-index:7;width:100vw;height:100vh;pointer-events:none;opacity:0;transition:opacity .4s}#forkember.on{opacity:1}   /* огонёк поверх букв на развилке */
 #forkline{position:fixed;inset:0;z-index:7;width:100vw;height:100vh;pointer-events:none;opacity:0;transition:opacity .4s;overflow:visible}#forkline.on{opacity:1}
 #forkline path{fill:none;stroke:#ff3b2a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,40,30,.9)) drop-shadow(0 0 14px rgba(244,7,9,.6))}
 #nshade{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .7s;background:linear-gradient(to right,rgba(1,1,1,.82),rgba(1,1,1,.55) 30%,rgba(1,1,1,0) 55%)}#nshade.on{opacity:1}
@@ -92,7 +93,7 @@ header nav{display:flex;gap:12px;align-items:flex-start;position:absolute;left:5
   #form form .row{flex-direction:column-reverse;align-items:stretch;gap:18px}
   #form form .cts{align-items:flex-start;gap:6px;font-size:15px}
   #form form .row .btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:64px;padding:0 24px;font-size:20px;line-height:1;text-align:center;white-space:nowrap}
-  #forkline{z-index:5}   /* лента идёт под плашками, огонёк виден в просвете по центру */
+  #forkline,#forkember{z-index:5}   /* лента идёт под плашками, огонёк виден в просвете по центру */
   #route .go{top:50%;padding:12px 26px;white-space:nowrap;font-size:13px;letter-spacing:.12em;background:none}#route .go br{display:none}   /* фраза по центру экрана, в одну строку */
   #route .go::before{content:"";position:absolute;inset:-14px -30px;z-index:-1;border-radius:50%;background:rgba(1,1,1,.78);filter:blur(16px)}   /* мягкое размытое затемнение под ней */
 }
@@ -387,7 +388,7 @@ header nav{display:flex;gap:12px;align-items:flex-start;position:absolute;left:5
 <div id="fade"></div>
 <div id="list" role="dialog" aria-modal="true" aria-label="кейсы"><button type="button" class="x" aria-label="закрыть"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="in"></div></div><img id="peek" alt="">
 <div id="route" role="group" aria-label="куда дальше: ATL или BTL"><button type="button" data-r="atl"><span class="in"><b>ATL</b><em class="lc">Кампании, которые продолжаются без нас</em></span></button><button type="button" data-r="btl"><span class="in"><b>BTL</b><em class="lc">Гости приходят зрителями — и становятся участниками</em></span></button><p class="go">выберите <br>направление</p></div>
-<svg id="forkline" aria-hidden="true"><defs><radialGradient id="ogG"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#ffe8dc"/><stop offset=".4" stop-color="#ff7a55" stop-opacity=".9"/><stop offset=".7" stop-color="#f40709" stop-opacity=".35"/><stop offset="1" stop-color="#f40709" stop-opacity="0"/></radialGradient></defs><path d=""/><circle r="22" fill="url(#ogG)"/></svg>
+<svg id="forkline" aria-hidden="true"><defs><radialGradient id="ogG"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#ffe8dc"/><stop offset=".4" stop-color="#ff7a55" stop-opacity=".9"/><stop offset=".7" stop-color="#f40709" stop-opacity=".35"/><stop offset="1" stop-color="#f40709" stop-opacity="0"/></radialGradient></defs><path d=""/><circle r="22" fill="url(#ogG)"/></svg><canvas id="forkember" aria-hidden="true"></canvas>
 <button type="button" id="reelBtn" aria-label="смотреть ролик"><i aria-hidden="true"></i></button>
 <div id="reel" role="dialog" aria-modal="true" aria-label="ролик"><button type="button" class="x" aria-label="закрыть"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><video controls playsinline preload="none" poster="assets/showreel-poster.webp"></video></div>
 <div id="nshade"></div><aside id="note"></aside>
