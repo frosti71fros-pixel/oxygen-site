@@ -393,7 +393,7 @@ const ALL = [
   PJ('dino', 'cases/dino-1', 'ритейл', 'ret', wallPt(-169.4, 150, -3140, 1), 200),
   PJ('gdriveMerch', 'cases/gdrive-capsule-1', 'мерч', 'ret', wallPt(169.4, 150, -3140, -1), 190),
   PJ('lionMerch', 'dp/lion-cover', 'мерч', 'ret', wallZ(0, 250, -3319.4), 200, { ceil: LOW + 520, py: LOW + 470 }),
-  PJ('aiFonbet', 'cases/ai-fonbet', 'ai-продакшн', 'ai', wallPt(-699.5, 125, -3540, 1), 190),
+  PJ('aiFonbet', 'cases/ai-fonbet', 'ai-продакшн', 'ai', wallPt(-699.5, 125, -3760, 1), 190),   // глубже в зал: у самого проёма камера, отходя для кадра, упиралась в стену
   PJ('dracondaz', 'cases/ai-dracondaz', 'ai-продакшн', 'ai', wallPt(699.5, 125, -3880, -1), 190),
   PJ('beep', 'cases/ai-beep', 'ai-продакшн', 'ai', wallPt(699.5, 135, -4050, -1), 112, { H: 199 }),   // вертикальный ролик 9:16 — и проекция вертикальная
   PJ('aiAlfa', 'cases/ai-alfa', 'ai-продакшн', 'ai', wallPt(699.5, 125, -4210, -1), 190),
@@ -460,10 +460,13 @@ function camKeys(endKeys) {
 }
 function camPath(K) {
   const curve = new THREE.CatmullRomCurve3(K.map(k => k.pos), false, 'centripetal'), per = 160, n = (K.length - 1) * per, pos = [], arc = [0];
+  const passAI = !SHOTS.some(c => c.zone === 'ai');   // маршрут без кейсов в зале ИИ идёт по его оси — сквозь световой столб, его обходим
   for (let i = 0; i <= n; i++) {
     const p = curve.getPoint(i / n);
     const dx = p.x, dz = p.z - ZN.asia, r = Math.hypot(dx, dz); if (r < 95 && p.y < LOW + 150) { p.x = dx / (r || 1) * 95; p.z = ZN.asia + dz / (r || 1) * 95; }   // в обход ствола сакуры
     if (p.z < -2470 && p.z > -3300) p.x = Math.max(-136, Math.min(136, p.x));                                                                  // в продуктовом — только по проходу
+    if (passAI) { const qz = p.z + 3930, RA = 205, W2 = RA * 2.2; if (Math.abs(qz) < W2) { const off = RA * 1.05 * 0.5 * (1 + Math.cos(Math.PI * qz / W2));   // в зале ИИ — плавно в обход
+      if (Math.abs(p.x) < off) p.x = (p.x < 0 ? -1 : 1) * off; } }                                                                            // светового столба под сферой
     pos.push(p); if (i) arc.push(arc[i - 1] + pos[i].distanceTo(pos[i - 1]));
   }
   K.forEach((k, i) => { k.j = i * per; k.arc = arc[k.j]; });
@@ -1554,7 +1557,7 @@ function frame() {
       const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.position.z - WALL.z);
       let yEnd;   // телефон: лента идёт прямо вниз и кончается в центре экрана
       if (narrowS) { camera.updateMatrixWorld(); _fxV.set(REEL.x0, REEL.yC, WALL.z + 0.33).project(camera); yEnd = REEL.yC - _fxV.y * half; }
-      const L = narrowS ? 0 : OG.side * half * camera.aspect * 0.5, len = updateBend(L, sB, yEnd), prog = clamp01((s - sB) / BEND.H);
+      const L = OG.side * half * camera.aspect * (narrowS ? 0.18 : 0.12), len = updateBend(L, sB, yEnd), prog = clamp01((s - sB) / BEND.H);
       NU.uDraw.value = Math.min(NU.uDraw.value, sB); NU.uHead.value = 1e9;   // основная лента кончается там, где начинается изгиб, — без яркой «головы» на стыке
       const BU = BEND.m.material.uniforms; BU.uS0.value = sB; BU.uDraw.value = BU.uHead.value = sB + len * prog; BU.uT.value = time; BEND.m.visible = true;
       bendAt(len * prog, OG.pos);
@@ -1562,7 +1565,7 @@ function frame() {
       // на развилке полоса и огонёк повторены в слое над заголовками (svg), чтобы свет шёл поверх букв
       const FL = FORKLINE.el || (FORKLINE.el = document.getElementById('forkline')), onF = Math.abs(pSm - P_C) < 0.006 && prog > 0.99;
       FL.classList.toggle('on', onF); FORKLINE.on = onF;
-      if (onF) { FORKLINE.pts = [V(REEL.x0, REEL.yC + 70, BEND.pts[0].z)]; for (let i = 0; i <= BEND.n; i++) FORKLINE.pts.push(BEND.pts[i]); } }   // старая плоская полоса (svg) выключена в CSS; поверх букв рисуется только огонёк — forkEmber() ниже
+    }   // старая плоская полоса (svg) выключена в CSS
     else { FORKLINE.on = false; if (FORKLINE.el) FORKLINE.el.classList.remove('on'); }
     // до старта полосы огонька нет (на экране — иконка скролла); он проявляется прямо на старте полосы под логотипом, без перелётов
     OG.spr.material.opacity = smooth(clamp01((pSm - (P_LINE - 0.012)) / 0.012)); OG.spr.visible = OG.spr.material.opacity > 0.001; const ogP = OG.ember.update(time, OG.spr.material.opacity); OG.spr.material.color.setScalar(3.2 + 2.0 * ogP);   // огонёк живой: свечение пульсирует вместе со сферой
@@ -1570,9 +1573,7 @@ function frame() {
     // центр сферы на экране — ровно на линии: сдвигаем её только по лучу к камере (на экране не смещается), на радиус, чтобы стена/пол
     // не срезали шар; глубину не отключаем — экран шоурила и другие предметы перед лентой её закрывают
     _fxV.copy(camera.position).sub(OG.pos).normalize(); OG.spr.position.copy(OG.pos).addScaledVector(_fxV, 0.75); OG.spr.scale.setScalar(0.62 * (9 - 2 * smooth(clamp01((pSm - P_LINE + 0.02) / 0.05))) * (1 + 0.25 * Math.abs(OG.side)) * (0.92 + 0.16 * ogP));
-    forkEmber(FORKLINE.on, ogP, time);
-    if (FE.a > 0.01) { OG.spr.material.opacity *= 1 - FE.a; OG.ember.update(time, OG.spr.material.opacity); }
-    const over = FE.a > 0.5; neon.visible = !over; if (over) BEND.m.visible = false; }   // на развилке лента и огонёк целиком в слое над буквами — 3D-копии не двоятся   // на развилке огонёк целиком в слое над буквами — 3D-копию гасим, чтобы не двоился
+    }   // слой «лента и огонёк поверх букв» (forkEmber) отключён — тормозил; вместо него изгиб на развилке маленький и на буквы не заезжает
   // фон развилки: виден только на ней; поток течёт к стороне курсора, сферы — под словами
   { const k = clamp01(1 - Math.abs(pSm - P_C) / 0.012), U3 = FORKFX.m.material.uniforms; U3.uK.value = smooth(k); FORKFX.m.visible = k > 0.001;
     if (FORKFX.m.visible) {   // течение плавное: скорость и сторона набираются и спадают медленно, без рывков
