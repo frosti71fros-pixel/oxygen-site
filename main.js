@@ -1666,7 +1666,13 @@ function openCase() {
 }
 // меню: не катим камеру через все локации, а перескакиваем — шторка, мгновенный переход, шторка
 const jumpTo = p => { const f = document.getElementById('fade'); f.classList.add('on'); setTimeout(() => { window.__mega.go(p); setTimeout(() => f.classList.remove('on'), 120); }, 360); };
-document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); el.blur(); jumpTo(0); }));
+// логотип в шапке — всегда на первый экран: закрываем открытые окна (кейс, список, форма, вакансии, ролик, меню), убираем #хеш и ?параметры
+document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); el.blur();
+  document.querySelectorAll('#list.on .x, #form.on .x, #jobs.on .x, #reel.on .x').forEach(x => x.click());
+  document.documentElement.classList.remove('bg-open'); delete document.documentElement.dataset.fromMenu;
+  if (location.hash || location.search) history.pushState('', '', location.pathname);
+  if (pageEl.classList.contains('on')) openCase();
+  jumpTo(0); }));
 // маршрут atl / btl: те же стены и проекторы, горят только кейсы маршрута; путь камеры пересобирается под шторкой
 function setRoute(r) {
   if (ROUTE === r) return; ROUTE = r; SHOTS = ROUTES[r];
