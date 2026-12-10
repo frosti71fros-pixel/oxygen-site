@@ -1088,7 +1088,7 @@ async function buildLogo() {
 // огонёк: на старте горит за логотипом (кадр из форка 2), по скроллу выходит из-под «O» и ведёт ленту — вниз к шоурилу, дальше к развилке
 const OG = { spr: null, pos: V(0, 0, 0), side: 0 }, FORK = { hover: 0, sel: 0 };   // -1 — ATL (слева / сверху), 1 — BTL; sel — выбранное кликом
 function buildOgonek() {
-  OG.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));   // сфера сидит на линии — пол/стена не режут её
+  OG.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
   OG.spr.renderOrder = 5; scene.add(OG.spr);
   OG.ember = emberSphere(); OG.spr.add(OG.ember.pts);   // вместо белого ядра — сфера из частиц, свечение остаётся
 }
@@ -1496,7 +1496,7 @@ function frame() {
   const s = NEON_S, NU = neon.material.uniforms; NU.uDraw.value = pSm < P_LINE ? -1 : s; NU.uHead.value = NU.uDraw.value; NU.uT.value = time;
   headAt(s, head);
   // огонёк — на голове ленты (на старте голова стоит под логотипом); на развилке лента выгибается к стороне под курсором, огонёк — на её конце
-  { OG.pos.copy(head).addScaledVector(segNormal(s), 0.1);   // центр сферы — ровно на линии (лента приподнята на 0.08)
+  { OG.pos.copy(head).addScaledVector(segNormal(s), 0.08);
     const atFork = clamp01(1 - Math.abs(pSm - P_C) / 0.01);
     OG.side += ((FORK.hover * atFork) - OG.side) * (1 - Math.exp(-dt * 4));
     const sF = SV[4], sB = sF - BEND.H, narrowS = innerWidth < 760;
@@ -1508,7 +1508,7 @@ function frame() {
       const L = narrowS ? 0 : OG.side * half * camera.aspect * 0.5, len = updateBend(L, sB, yEnd), prog = clamp01((s - sB) / BEND.H);
       NU.uDraw.value = Math.min(NU.uDraw.value, sB); NU.uHead.value = 1e9;   // основная лента кончается там, где начинается изгиб, — без яркой «головы» на стыке
       const BU = BEND.m.material.uniforms; BU.uS0.value = sB; BU.uDraw.value = BU.uHead.value = sB + len * prog; BU.uT.value = time; BEND.m.visible = true;
-      bendAt(len * prog, OG.pos); OG.pos.z += 0.02;
+      bendAt(len * prog, OG.pos);
       // на телефоне огонёк не скачет к ATL/BTL: доезжает до центра экрана, под фразу «выберите направление»
       // на развилке полоса и огонёк повторены в слое над заголовками (svg), чтобы свет шёл поверх букв
       const FL = FORKLINE.el || (FORKLINE.el = document.getElementById('forkline')), onF = Math.abs(pSm - P_C) < 0.006 && prog > 0.99;
@@ -1522,7 +1522,9 @@ function frame() {
     // до старта полосы огонька нет (на экране — иконка скролла); он проявляется прямо на старте полосы под логотипом, без перелётов
     OG.spr.material.opacity = smooth(clamp01((pSm - (P_LINE - 0.012)) / 0.012)); OG.spr.visible = OG.spr.material.opacity > 0.001; const ogP = OG.ember.update(time, OG.spr.material.opacity); OG.spr.material.color.setScalar(3.2 + 2.0 * ogP);   // огонёк живой: свечение пульсирует вместе со сферой
     // размер — плавно 9 → 7 вокруг старта линии (без скачка), «дыхание» медленное и мягкое, без мелкой дрожи
-    OG.spr.position.copy(OG.pos); OG.spr.scale.setScalar(0.62 * (9 - 2 * smooth(clamp01((pSm - P_LINE + 0.02) / 0.05))) * (1 + 0.25 * Math.abs(OG.side)) * (0.92 + 0.16 * ogP)); }
+    // центр сферы на экране — ровно на линии: сдвигаем её только по лучу к камере (на экране не смещается), на радиус, чтобы стена/пол
+    // не срезали шар; глубину не отключаем — экран шоурила и другие предметы перед лентой её закрывают
+    _fxV.copy(camera.position).sub(OG.pos).normalize(); OG.spr.position.copy(OG.pos).addScaledVector(_fxV, 0.75); OG.spr.scale.setScalar(0.62 * (9 - 2 * smooth(clamp01((pSm - P_LINE + 0.02) / 0.05))) * (1 + 0.25 * Math.abs(OG.side)) * (0.92 + 0.16 * ogP)); }
   // фон развилки: виден только на ней; поток течёт к стороне курсора, сферы — под словами
   { const k = clamp01(1 - Math.abs(pSm - P_C) / 0.012), U3 = FORKFX.m.material.uniforms; U3.uK.value = smooth(k); FORKFX.m.visible = k > 0.001;
     if (FORKFX.m.visible) {   // течение плавное: скорость и сторона набираются и спадают медленно, без рывков
