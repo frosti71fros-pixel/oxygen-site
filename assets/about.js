@@ -12,6 +12,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RIBBON_FRAG } from './ribbon.js';
+import { emberSphere, glowTexture } from './ember.js';
 if (window.__pl) { window.__pl.t = 15; THREE.DefaultLoadingManager.onProgress = (u, a, b) => { window.__pl.t = Math.max(window.__pl.t, 15 + 80 * a / b); }; }
 
 const MOBILE = matchMedia('(max-width: 760px)').matches;
@@ -230,11 +231,9 @@ const oxyAnim = t => {
 
 // огонёк — тот же, что на лендингах ATL/BTL (main.js: buildOgonek + лента neonMat): раскалённое белое ядро с красным ореолом,
 // за ним по полу тянется неоновая лента со скруглёнными концами и яркой «головой»; появляется после щелчка Окси и ведёт по коридору до площади
-const OG_TEX = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.1, 'rgba(255,246,236,1)'); g.addColorStop(0.22, 'rgba(255,150,110,0.9)'); g.addColorStop(0.45, 'rgba(244,30,16,0.38)'); g.addColorStop(0.72, 'rgba(244,7,9,0.1)'); g.addColorStop(1, 'rgba(244,7,9,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-const ogSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: OG_TEX, color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
+const ogSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
 ogSpr.renderOrder = 5; scene.add(ogSpr);
+const ogEmber = emberSphere(0.2, 900); ogSpr.add(ogEmber.pts);   // сфера из частиц вместо белого ядра
 // лента идёт по полу небольшим зигзагом (как на лендинге — прямые отрезки с изломами); aS — длина вдоль ломаной, aU — поперёк
 const RIB_W = 0.022, RIB_X0 = STOP_X[0] + 6, RIB_X1 = COL.x - 3;
 const RIB = (() => { const z0 = MOBILE ? LZ + 2.3 : LZ + 2.2, pts = [];
@@ -249,7 +248,7 @@ const sOfX = x => { const { pts, len } = RIB; let i = 1; while (i < pts.length -
 // шейдер ленты (идеи из пресетов shader-lab: chromatic / smear / dithering): тонкое раскалённое ядро + мягкий ореол по полу,
 // хроматический край (к центру горячее, наружу — глубокий красный), бегущие к голове световые импульсы со смазанным хвостом,
 // редкие искры-зёрна в ореоле. Полоса цельная (общие вершины на изгибах), чтобы ореол не двоился на стыках
-const RIB_HALO = RIB_W * 16;
+const RIB_HALO = RIB_W * 34;
 const ribbon = (() => { const pos = [], ss = [], uu = [], idx = [], H = RIB_HALO, up = new THREE.Vector3(0, 1, 0), P = RIB.pts, L = RIB.len, n = P.length;
   const d0 = P[1].clone().sub(P[0]).normalize(), d1 = P[n - 1].clone().sub(P[n - 2]).normalize();
   const pts = [P[0].clone().addScaledVector(d0, -H), ...P, P[n - 1].clone().addScaledVector(d1, H)], sv = [-H, ...L, L[n - 1] + H];
@@ -272,7 +271,7 @@ const ember = (dt, t) => {
   const U = ribbon.material.uniforms; U.uDraw.value = on > 0 ? Math.max(0.001, ribS) * on : -1; U.uHead.value = U.uDraw.value; U.uT.value = t;
   ribAt(Math.max(0, U.uDraw.value), ogP); ogSpr.position.set(ogP.x, 0.3, ogP.z);
   ogLight.position.set(ogP.x, 0.9, ogP.z); ogLight.intensity = 60 * on; ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;   // огонёк подсвечивает пол вокруг себя
-  ogSpr.scale.setScalar(1.1 * (0.975 + 0.025 * Math.sin(t * 2.1))); };
+  ogSpr.scale.setScalar(1.1 * (0.975 + 0.025 * Math.sin(t * 2.1))); ogEmber.update(t, on); };
 
 // по бокам подворотни — проекции превью кейсов, как проекторы на главной: свет картинки на стене, мягкие края, без мерцания. Набор случайный при каждой загрузке
 const PROJ = [];

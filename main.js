@@ -13,6 +13,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CASES, ORDER, arrange } from './cases.js';
 import { RIBBON_FRAG } from './assets/ribbon.js';
+import { emberSphere, glowTexture } from './assets/ember.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -927,7 +928,7 @@ function buildFan() {
 
 // ---------- неоновая лента ----------
 let neon; const NEON_W = 0.09;   // полуширина ленты: толщина как у кольца прелоадера (~2,5 px на первых экранах)
-const NEON_H = NEON_W * 16;     // полуширина полосы с ореолом (ядро — NEON_W, остальное — мягкое свечение)
+const NEON_H = NEON_W * 34;     // полуширина полосы с ореолом (ядро — NEON_W, остальное — мягкое свечение)
 function buildNeon() {
   const pos = [], ss = [], uu = [], idx = [], w = NEON_H;
   SEG.forEach(sg => {
@@ -1087,12 +1088,9 @@ async function buildLogo() {
 // огонёк: на старте горит за логотипом (кадр из форка 2), по скроллу выходит из-под «O» и ведёт ленту — вниз к шоурилу, дальше к развилке
 const OG = { spr: null, pos: V(0, 0, 0), side: 0 }, FORK = { hover: 0, sel: 0 };   // -1 — ATL (слева / сверху), 1 — BTL; sel — выбранное кликом
 function buildOgonek() {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.1, 'rgba(255,246,236,1)'); g.addColorStop(0.22, 'rgba(255,150,110,0.9)'); g.addColorStop(0.45, 'rgba(244,30,16,0.38)'); g.addColorStop(0.72, 'rgba(244,7,9,0.1)'); g.addColorStop(1, 'rgba(244,7,9,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-  OG.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
+  OG.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(2.6, 2.6, 2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
   OG.spr.renderOrder = 5; scene.add(OG.spr);
+  OG.ember = emberSphere(); OG.spr.add(OG.ember.pts);   // вместо белого ядра — сфера из частиц, свечение остаётся
 }
 // фон первого экрана — «жидкий» градиент (реф: Pinterest, moving abstract gradient): мягкие изогнутые потоки света
 // медленно перетекают; палитра Oxygen — чёрный → тёмно-красный → красный → раскалённый → кремовые блики на гребнях.
@@ -1522,7 +1520,7 @@ function frame() {
         const og = sp(OG.pos).split(','); const c = FL.querySelector('circle'); c.setAttribute('cx', og[0]); c.setAttribute('cy', og[1]); } }
     else if (FORKLINE.el) FORKLINE.el.classList.remove('on');
     // до старта полосы огонька нет (на экране — иконка скролла); он проявляется прямо на старте полосы под логотипом, без перелётов
-    OG.spr.material.opacity = smooth(clamp01((pSm - (P_LINE - 0.012)) / 0.012)); OG.spr.visible = OG.spr.material.opacity > 0.001;
+    OG.spr.material.opacity = smooth(clamp01((pSm - (P_LINE - 0.012)) / 0.012)); OG.spr.visible = OG.spr.material.opacity > 0.001; OG.ember.update(time, OG.spr.material.opacity);
     // размер — плавно 9 → 7 вокруг старта линии (без скачка), «дыхание» медленное и мягкое, без мелкой дрожи
     OG.spr.position.copy(OG.pos); OG.spr.scale.setScalar((9 - 2 * smooth(clamp01((pSm - P_LINE + 0.02) / 0.05))) * (1 + 0.25 * Math.abs(OG.side)) * (0.975 + 0.025 * Math.sin(time * 2.1))); }
   // фон развилки: виден только на ней; поток течёт к стороне курсора, сферы — под словами
