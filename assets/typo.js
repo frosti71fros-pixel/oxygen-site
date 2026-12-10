@@ -150,7 +150,7 @@ header .pill.cta .ml{display:block;flex:none;width:24px;height:24px;margin:0;pos
     const set = on => { html.classList.toggle('bg-open', on); btn.setAttribute('aria-expanded', on); };
     btn.addEventListener('click', () => set(!html.classList.contains('bg-open')));
     // окно, открытое из меню (кейсы, вакансии, контакты), закрывается стрелкой «назад» — и снова открывается меню
-    const fire = el => { set(false); setTimeout(() => { if (el.id || el.tagName === 'BUTTON' || /#contact$/.test(el.getAttribute('href') || '')) { html.dataset.fromMenu = '1'; el.click(); } else location.href = el.href; }, 220); };
+    const fire = el => { set(false); setTimeout(() => { if (el.id || el.tagName === 'BUTTON' || /#(contact|jobs)$/.test(el.getAttribute('href') || '')) { html.dataset.fromMenu = '1'; el.click(); } else location.href = el.href; }, 220); };
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#list .grid a, #form [type=submit]')) delete html.dataset.fromMenu;
       const x = e.target.closest && e.target.closest('#list .x, #jobs .x, #form .x, #page .x');
       if (!x || !html.dataset.fromMenu || !matchMedia('(max-width: 760px)').matches) return; delete html.dataset.fromMenu; setTimeout(() => set(true), 120); }, true);
@@ -180,16 +180,17 @@ header .pill.cta .ml{display:block;flex:none;width:24px;height:24px;margin:0;pos
     if (document.getElementById('form')) return;   // главная
     const st = document.createElement('style');
     st.textContent = `
-#form{position:fixed;inset:0;z-index:80;display:flex;padding:40px 16px;overflow-y:auto;overflow-x:hidden;background:rgba(1,1,1,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .35s,visibility 0s .4s}
-#form.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .35s}
-#form::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(50% 40% at 80% 10%,rgba(244,7,9,.32),rgba(244,7,9,0) 70%),radial-gradient(60% 45% at 10% 95%,rgba(255,106,61,.16),rgba(255,106,61,0) 70%);filter:blur(30px);opacity:0;transition:opacity .8s}
-#form.on::before{opacity:1}
-#form form{position:relative;z-index:1;isolation:isolate;margin:auto;width:min(820px,calc(100vw - 32px));box-sizing:border-box;padding:clamp(28px,3.4vw,52px);border-radius:34px;color:var(--cream,#E1D9CF);
+#form,#jobs{position:fixed;inset:0;z-index:80;display:flex;padding:40px 16px;overflow-y:auto;overflow-x:hidden;background:rgba(1,1,1,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .35s,visibility 0s .4s}
+#form.on,#jobs.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .35s}
+#form::before,#jobs::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(50% 40% at 80% 10%,rgba(244,7,9,.32),rgba(244,7,9,0) 70%),radial-gradient(60% 45% at 10% 95%,rgba(255,106,61,.16),rgba(255,106,61,0) 70%);filter:blur(30px);opacity:0;transition:opacity .8s}
+#form.on::before,#jobs.on::before{opacity:1}
+#form form,#jobs .card{position:relative;z-index:1;isolation:isolate;margin:auto;width:min(820px,calc(100vw - 32px));box-sizing:border-box;padding:clamp(28px,3.4vw,52px);border-radius:34px;color:var(--cream,#E1D9CF);
   background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,0) 26%),rgba(8,7,7,.92);border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px rgba(0,0,0,.7);
   opacity:0;transform:translateY(36px) scale(.965);filter:blur(10px);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .6s}
-#form.on form{opacity:1;transform:none;filter:none}
-#form .t{display:block;color:#F40709;font:14px "AP",monospace}
-#form h2{color:var(--cream,#E1D9CF);font:520 clamp(52px,6vw,104px)/.88 "TT",sans-serif;letter-spacing:-.025em;margin:14px 0 clamp(26px,3vw,40px);text-transform:lowercase}
+#form.on form,#jobs.on .card{opacity:1;transform:none;filter:none}
+#form .t,#jobs .t{display:block;color:#F40709;font:14px "AP",monospace}
+#jobs p{color:#b4aca3;font:clamp(18px,1.5vw,23px)/1.45 "TT",sans-serif;max-width:44ch;margin:0}#jobs .card .send{display:inline-block;margin-top:26px}
+#form h2,#jobs h2{color:var(--cream,#E1D9CF);font:520 clamp(52px,6vw,104px)/.88 "TT",sans-serif;letter-spacing:-.025em;margin:14px 0 clamp(26px,3vw,40px);text-transform:lowercase}
 #form fieldset{border:0;margin:0 0 22px;padding:0}#form legend{margin-bottom:12px}
 #form .ask{display:flex;flex-wrap:wrap;gap:8px}#form .ask label{margin:0}
 #form .ask input{position:absolute;opacity:0;width:1px;height:1px}
@@ -202,18 +203,18 @@ header .pill.cta .ml{display:block;flex:none;width:24px;height:24px;margin:0;pos
 #form .pd{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#8d867e}#form .pd input{width:auto;margin-top:3px;accent-color:#F40709}#form .pd a{color:var(--cream,#E1D9CF)}
 #form .note{font-size:13px;color:#8d867e;margin:-6px 0 4px}
 #form .row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px}
-#form .send{all:unset;cursor:pointer;padding:17px 36px;border-radius:40px;color:#E1D9CF;font:500 clamp(17px,1.3vw,20px) "TT",sans-serif;border:1px solid rgba(244,7,9,.75);
+#form .send,#jobs .send{all:unset;cursor:pointer;padding:17px 36px;border-radius:40px;color:#E1D9CF;font:500 clamp(17px,1.3vw,20px) "TT",sans-serif;border:1px solid rgba(244,7,9,.75);
   background:radial-gradient(55% 130% at 20% 30%,#ff6a3d 0%,rgba(255,106,61,0) 60%),radial-gradient(45% 140% at 80% 70%,#ff9d7a 0%,rgba(255,157,122,0) 55%),radial-gradient(80% 170% at 50% 50%,#f40709 0%,#8c0003 75%);background-size:220% 220%;animation:bgFlow 2.2s ease-in-out infinite alternate;box-shadow:0 8px 28px rgba(244,7,9,.35);transition:background .3s,color .3s}
-#form .send:hover{background:var(--cream,#E1D9CF);color:#010101;border-color:var(--cream,#E1D9CF);animation:none}
+#form .send:hover,#jobs .send:hover{background:var(--cream,#E1D9CF);color:#010101;border-color:var(--cream,#E1D9CF);animation:none}
 #form .cts{display:flex;flex-direction:column;align-items:flex-end;font:13px "AP",monospace}#form .cts a{color:#8d867e;text-decoration:none}#form .cts a:hover{color:var(--cream,#E1D9CF)}
 #form .ok{display:none}#form.sent .ok{display:block}#form.sent label,#form.sent .row,#form.sent .ask,#form.sent .two,#form.sent .note{display:none}
-#form .x{position:absolute;top:0;right:-80px;width:60px;height:60px;padding:0;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--cream,#E1D9CF);background:rgba(10,8,8,.7);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.5);transition:background .25s,border-color .25s}
-#form .x:hover{background:#F40709;border-color:#F40709}#form .x svg{width:24px;height:24px;transition:transform .35s}#form .x:hover svg{transform:rotate(90deg)}
+#form .x,#jobs .x{position:absolute;top:0;right:-80px;width:60px;height:60px;padding:0;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--cream,#E1D9CF);background:rgba(10,8,8,.7);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.5);transition:background .25s,border-color .25s}
+:is(#form,#jobs) .x:hover{background:#F40709;border-color:#F40709}:is(#form,#jobs) .x svg{width:24px;height:24px;transition:transform .35s}:is(#form,#jobs) .x:hover svg{transform:rotate(90deg)}
 @keyframes bgFlow{0%{background-position:0% 0%}50%{background-position:100% 40%}100%{background-position:30% 100%}}
 html.cf-lock{overflow:hidden}
-@media(max-width:980px){#form .x{top:14px;right:14px;width:48px;height:48px}}
+@media(max-width:980px){#form .x,#jobs .x{top:14px;right:14px;width:48px;height:48px}}
 @media(max-width:760px){#form .two{grid-template-columns:1fr}#form .row{flex-direction:column-reverse;align-items:stretch;gap:18px}#form .cts{align-items:flex-start;gap:6px;font-size:15px}#form .send{text-align:center;min-height:64px;display:flex;align-items:center;justify-content:center}}
-@media(prefers-reduced-motion:reduce){#form form,#form::before{transition:none;filter:none}}`;
+@media(prefers-reduced-motion:reduce){#form form,#form::before,#jobs .card,#jobs::before{transition:none;filter:none}}`;
     document.head.appendChild(st);
     const ASK = ['Нужна кампания к запуску', 'Скоро тендер', 'Нужно мероприятие или промо', 'Хотим выйти на новую аудиторию', 'Нужен спецпроект'];
     const fm = document.createElement('div'); fm.id = 'form'; fm.setAttribute('role', 'dialog'); fm.setAttribute('aria-modal', 'true'); fm.setAttribute('aria-labelledby', 'formH');
@@ -242,10 +243,25 @@ html.cf-lock{overflow:hidden}
       const L = [`Имя: ${d.name.value.trim()}`]; if (d.company.value.trim()) L.push(`Компания: ${d.company.value.trim()}`); L.push(`Контакт: ${d.contact.value.trim()}`);
       if (asks.length) L.push(`С чем приходим: ${asks.join('; ')}`); if (d.task.value.trim()) L.push('', d.task.value.trim());
       location.href = `mailto:ask@oxygen-agency.ru?subject=${encodeURIComponent('Задача с сайта')}&body=${encodeURIComponent(L.join('\n'))}`; fm.classList.add('sent'); });
-    // любая кнопка/ссылка «связаться» на странице открывает окно здесь же
+    // «вакансии» — такое же окно поверх страницы (текст — как на главной)
+    const X = '<button type="button" class="x" aria-label="закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
+    const jb = document.createElement('div'); jb.id = 'jobs'; jb.setAttribute('role', 'dialog'); jb.setAttribute('aria-modal', 'true'); jb.setAttribute('aria-labelledby', 'jobsH');
+    jb.innerHTML = `<div class="card">${X}<span class="t">вакансии</span><h2 id="jobsH">Ищем тех, кто превращает чужие искры в пламя</h2>
+      <p>открытые вакансии появятся здесь. если хотите в команду — пришлите портфолио и пару слов о себе</p>
+      <a class="send" href="mailto:ask@oxygen-agency.ru?subject=%D0%92%D0%B0%D0%BA%D0%B0%D0%BD%D1%81%D0%B8%D0%B8">написать нам</a></div>`;
+    document.body.appendChild(jb);
+    let jBack = null;
+    const openJ = () => { jb.classList.add('on'); html.classList.add('cf-lock'); jBack = document.activeElement; setTimeout(() => jb.querySelector('.x').focus({ preventScroll: true }), 80); };
+    const closeJ = () => { jb.classList.remove('on'); html.classList.remove('cf-lock'); if (jBack && document.contains(jBack)) jBack.focus({ preventScroll: true }); };
+    jb.querySelector('.x').addEventListener('click', closeJ);
+    jb.addEventListener('click', e => { if (e.target === jb) closeJ(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && jb.classList.contains('on')) closeJ(); });
+    // любая кнопка/ссылка «связаться» или «вакансии» на странице открывает окно здесь же
     document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
-      const h = a.getAttribute('href'); if (!/#contact$/.test(h)) return; e.preventDefault(); const m = /[?&]brief=([\w-]+)/.exec(h); open(m && m[1]); });
-    window.OXY_CONTACT = open;
+      const h = a.getAttribute('href');
+      if (/#jobs$/.test(h)) { e.preventDefault(); openJ(); return; }
+      if (!/#contact$/.test(h)) return; e.preventDefault(); const m = /[?&]brief=([\w-]+)/.exec(h); open(m && m[1]); });
+    window.OXY_CONTACT = open; window.OXY_JOBS = openJ;
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
 })();
