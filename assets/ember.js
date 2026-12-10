@@ -7,7 +7,7 @@ export function emberSphere(R = 0.17, N = 900) {
   for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
     dir.set([s * Math.cos(a), u, s * Math.sin(a)], i * 3); rnd[i] = Math.random(); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(dir, 3)); g.setAttribute('aR', new THREE.BufferAttribute(rnd, 1));
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false,
     uniforms: { uT: { value: 0 }, uR: { value: R }, uPx: { value: 1.6 * Math.min(2, devicePixelRatio || 1) }, uO: { value: 1 }, uP: { value: 0 } },
     vertexShader: `uniform float uT, uR, uPx, uP; attribute float aR; varying float vR; varying float vF; varying float vA;
       void main(){
