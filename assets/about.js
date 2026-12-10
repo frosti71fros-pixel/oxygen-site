@@ -11,6 +11,7 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RIBBON_FRAG } from './ribbon.js';
 if (window.__pl) { window.__pl.t = 15; THREE.DefaultLoadingManager.onProgress = (u, a, b) => { window.__pl.t = Math.max(window.__pl.t, 15 + 80 * a / b); }; }
 
 const MOBILE = matchMedia('(max-width: 760px)').matches;
@@ -248,7 +249,7 @@ const sOfX = x => { const { pts, len } = RIB; let i = 1; while (i < pts.length -
 // шейдер ленты (идеи из пресетов shader-lab: chromatic / smear / dithering): тонкое раскалённое ядро + мягкий ореол по полу,
 // хроматический край (к центру горячее, наружу — глубокий красный), бегущие к голове световые импульсы со смазанным хвостом,
 // редкие искры-зёрна в ореоле. Полоса цельная (общие вершины на изгибах), чтобы ореол не двоился на стыках
-const RIB_HALO = 0.34;
+const RIB_HALO = RIB_W * 16;
 const ribbon = (() => { const pos = [], ss = [], uu = [], idx = [], H = RIB_HALO, up = new THREE.Vector3(0, 1, 0), P = RIB.pts, L = RIB.len, n = P.length;
   const d0 = P[1].clone().sub(P[0]).normalize(), d1 = P[n - 1].clone().sub(P[n - 2]).normalize();
   const pts = [P[0].clone().addScaledVector(d0, -H), ...P, P[n - 1].clone().addScaledVector(d1, H)], sv = [-H, ...L, L[n - 1] + H];
@@ -256,33 +257,11 @@ const ribbon = (() => { const pos = [], ss = [], uu = [], idx = [], H = RIB_HALO
     [p.clone().add(side), p.clone().sub(side)].forEach(q => pos.push(q.x, q.y + 0.002, q.z)); ss.push(sv[i], sv[i]); uu.push(1, -1);
     if (i) { const k = (i - 1) * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(ss, 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute(uu, 1)); g.setIndex(idx);
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uDraw: { value: -1 }, uHead: { value: -1 }, uT: { value: 0 }, uW: { value: RIB_W }, uH: { value: H } },
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    uniforms: { uDraw: { value: -1 }, uHead: { value: -1 }, uS0: { value: 0 }, uT: { value: 0 }, uW: { value: RIB_W }, uH: { value: H }, uK: { value: 1 } },
     vertexShader: 'attribute float aS; attribute float aU; varying float vS; varying float vU; void main(){ vS = aS; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform float uDraw, uHead, uT, uW, uH; varying float vS; varying float vU;
-      float hash(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-      void main(){
-        if (uDraw <= 0.0) discard;
-        float lat = abs(vU) * uH;                                            // расстояние от оси ленты
-        float lon = max(vS - uDraw, 0.0) + max(-vS, 0.0);                    // за концами — круглые торцы
-        float d = length(vec2(lat, lon));
-        float core = smoothstep(uW, uW * 0.35, d);                           // раскалённое ядро
-        float halo = exp(-d / 0.055) * 0.55 + exp(-d / 0.16) * 0.16;         // ореол по полу
-        float behind = max(uHead - vS, 0.0);
-        float head = exp(-behind / 1.4);                                     // смаз: у головы ярче, хвост остывает
-        float ph = fract((vS - uT * 2.6) / 4.2);                             // импульсы бегут к голове
-        float pulse = pow(ph, 10.0) * 1.6 + pow(ph, 60.0) * 2.5;
-        float breathe = 0.9 + 0.1 * sin(vS * 0.5 - uT * 2.2);
-        float e = (breathe + pulse + 1.4 * head);
-        float g = hash(vec3(floor(vS * 34.0), floor(vU * 7.0), floor(uT * 10.0)));   // искры-зёрна в ореоле
-        float spark = step(0.992, g) * smoothstep(uH, 0.04, lat) * (0.4 + head);
-        vec3 hot = vec3(1.0, 0.11, 0.08), red = vec3(1.0, 0.03, 0.035), deep = vec3(0.55, 0.0, 0.04);
-        vec3 c = mix(red, hot, core * core * core) * core * 2.2 * e
-               + mix(deep, red, exp(-d / 0.07)) * halo * e
-               + vec3(1.0, 0.25, 0.15) * spark * 1.5;
-        float fade = smoothstep(uH, uH * 0.6, d);                            // мягкий край полосы
-        gl_FragColor = vec4(c * fade, 1.0);
-      }` }));
+    fragmentShader: RIBBON_FRAG }));
   m.frustumCulled = false; m.renderOrder = 4; scene.add(m); return m; })();
 let ribS = 0; const ogP = new THREE.Vector3();
 const ogLight = new THREE.PointLight(0xff3a20, 0, 14, 1.6); scene.add(ogLight);

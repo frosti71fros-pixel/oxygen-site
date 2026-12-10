@@ -12,6 +12,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CASES, ORDER, arrange } from './cases.js';
+import { RIBBON_FRAG } from './assets/ribbon.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -926,7 +927,7 @@ function buildFan() {
 
 // ---------- неоновая лента ----------
 let neon; const NEON_W = 0.09;   // полуширина ленты: толщина как у кольца прелоадера (~2,5 px на первых экранах)
-const NEON_H = NEON_W * 6;      // полуширина полосы с ореолом (ядро — NEON_W, остальное — мягкое свечение)
+const NEON_H = NEON_W * 16;     // полуширина полосы с ореолом (ядро — NEON_W, остальное — мягкое свечение)
 function buildNeon() {
   const pos = [], ss = [], uu = [], idx = [], w = NEON_H;
   SEG.forEach(sg => {
@@ -945,25 +946,9 @@ function neonMat(w) {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-    uniforms: { uDraw: { value: 0 }, uHead: { value: 0 }, uS0: { value: 0 }, uT: { value: 0 }, uW: { value: w }, uH: { value: NEON_H } },
+    uniforms: { uDraw: { value: 0 }, uHead: { value: 0 }, uS0: { value: 0 }, uT: { value: 0 }, uW: { value: w }, uH: { value: NEON_H }, uK: { value: 9 } },
     vertexShader: 'attribute float aS; attribute float aU; varying float vS; varying float vU; void main(){ vS = aS; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform float uDraw, uHead, uS0, uT, uW, uH; varying float vS; varying float vU;
-      float hash(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-      void main(){
-        if (uDraw < 0.0) discard;
-        float lat = abs(vU) * uH, lon = max(vS - uDraw, 0.0) + max(uS0 - vS, 0.0), d = length(vec2(lat, lon));
-        if (d > uH) discard;
-        float core = smoothstep(uW, uW * 0.35, d);
-        float halo = exp(-d / (uW * 2.4)) * 0.55 + exp(-d / (uW * 6.0)) * 0.16;
-        float head = exp(-max(uHead - vS, 0.0) / 3.0);
-        float ph = fract((vS - uT * 26.0) / 42.0);
-        float pulse = pow(ph, 10.0) * 1.6 + pow(ph, 60.0) * 2.5;
-        float e = 0.9 + 0.1 * sin(vS * 0.08 - uT * 2.2) + pulse + 1.4 * head;
-        float spark = step(0.992, hash(vec3(floor(vS * 3.4), floor(vU * 7.0), floor(uT * 10.0)))) * smoothstep(uH, uW * 2.0, lat) * (0.4 + head);
-        vec3 hot = vec3(1.0, 0.11, 0.08), red = vec3(1.0, 0.03, 0.035), deep = vec3(0.55, 0.0, 0.04);
-        vec3 c = mix(red, hot, core * core * core) * core * 2.2 * e + mix(deep, red, exp(-d / (uW * 3.0))) * halo * e + vec3(1.0, 0.25, 0.15) * spark * 1.5;
-        gl_FragColor = vec4(c * smoothstep(uH, uH * 0.6, d), 1.0);
-      }`,
+    fragmentShader: RIBBON_FRAG,
   });
 }
 // изгиб на развилке: последние BEND.H метров ленты — кривая Безье, конец которой уходит к ATL или BTL под курсором.
