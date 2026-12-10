@@ -345,8 +345,6 @@ const OLDPOS = [   // прежние места билбордов — толь�
   KX('lionMerch', 'dp/lion-cover', 0, 92, -3240, V(0, 0, 1), 92, 'мерч'),
   // сфера — ai-продакшн
   KX('aiFonbet', 'cases/ai-fonbet', -92, 34, -3575, V(1, 0, 0), 80, 'ai-продакшн'),
-  KX('aiMango', 'cases/ai-mango', 262, 34, -3820, V(-1, 0, 0), 80, 'ai-продакшн'),
-  KX('aiLavka', 'cases/ai-lavka', 262, 34, -4030, V(-1, 0, 0), 80, 'ai-продакшн'),
   KX('aiAlfa', 'cases/ai-alfa', -92, 34, -4290, V(1, 0, 0), 80, 'ai-продакшн'),
   // фермы — спорт
   KX('lion', 'dp/lion-2', -112, 34, -4575, V(1, 0, 0), 80, 'спорт'),
@@ -368,7 +366,7 @@ const ZP = {   // высота камеры над полом; потолок д
 const SHC = V(0, 0, (ZN.hyp - 12 + ZN.asia + ZN.asiaR) / 2);
 const wallPt = (x, y, z, nx) => ({ C: V(x, LOW + y, z), n: V(nx, 0, 0) });
 const cylPt = (c, R, deg, y) => { const a = THREE.MathUtils.degToRad(deg), si = Math.sin(a), co = Math.cos(a); return { C: V(c.x + R * si, LOW + y, c.z + R * co), n: V(-si, 0, -co) }; };
-const VIDS = { dracondaz: 'ai-dracondaz', beep: 'ai-beep', aiFonbet: 'ai-fonbet', aiMango: 'ai-mango', aiLavka: 'ai-lavka', aiAlfa: 'ai-alfa', tevredens: 'tevredens', zaklinateli: 'zaklinateli' };   // где есть ролик — проектор крутит ролик
+const VIDS = { dracondaz: 'ai-dracondaz', beep: 'ai-beep', aiFonbet: 'ai-fonbet', aiAlfa: 'ai-alfa', tevredens: 'tevredens', zaklinateli: 'zaklinateli' };   // где есть ролик — проектор крутит ролик
 const PJ = (id, img, loc, zone, w, W, o = {}) => Object.assign({ id, img, loc, zone, C: w.C, n: w.n, W, H: W * 9 / 16, sc: new THREE.Vector2(1, 1), vid: VIDS[id] }, o);
 // раскладка: в каждом зале сначала подряд кейсы одной стены, потом — другой стены во второй половине зала (камера не возвращается к уже виденному)
 const AS = V(0, 0, ZN.asia), wallZ = (x, y, z) => ({ C: V(x, LOW + y, z), n: V(0, 0, 1) });
@@ -396,8 +394,6 @@ const ALL = [
   PJ('gdriveMerch', 'cases/gdrive-capsule-1', 'мерч', 'ret', wallPt(169.4, 150, -3140, -1), 190),
   PJ('lionMerch', 'dp/lion-cover', 'мерч', 'ret', wallZ(0, 250, -3319.4), 200, { ceil: LOW + 520, py: LOW + 470 }),
   PJ('aiFonbet', 'cases/ai-fonbet', 'ai-продакшн', 'ai', wallPt(-699.5, 125, -3540, 1), 190),
-  PJ('aiMango', 'cases/ai-mango', 'ai-продакшн', 'ai', wallPt(-699.5, 125, -3760, 1), 190),
-  PJ('aiLavka', 'cases/ai-lavka', 'ai-продакшн', 'ai', wallPt(-699.5, 125, -3980, 1), 190),
   PJ('dracondaz', 'cases/ai-dracondaz', 'ai-продакшн', 'ai', wallPt(699.5, 125, -3880, -1), 190),
   PJ('beep', 'cases/ai-beep', 'ai-продакшн', 'ai', wallPt(699.5, 135, -4050, -1), 112, { H: 199 }),   // вертикальный ролик 9:16 — и проекция вертикальная
   PJ('aiAlfa', 'cases/ai-alfa', 'ai-продакшн', 'ai', wallPt(699.5, 125, -4210, -1), 190),
@@ -865,6 +861,7 @@ function buildLight() {
     if (c.vid && !LITE) {
       const v = Object.assign(document.createElement('video'), { src: `assets/${c.vid}.mp4`, muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous', preload: 'auto' });
       v.addEventListener('loadedmetadata', () => cover(v.videoWidth / v.videoHeight)); c.video = v; c.tex = new THREE.VideoTexture(v);
+      const lim = CASES[c.id]?.blurFrom; if (lim) v.addEventListener('timeupdate', () => { if (v.currentTime >= lim - 0.3) v.currentTime = 0; });   // дальше этой секунды ролик показывать нельзя — на стене крутим только начало
     } else if (!c.img) c.tex = caseCard(c);   // у кейса нет материалов (или их нельзя показывать) — проектор показывает типографскую карточку
     else c.tex = texL.load(`assets/${c.img}.jpg`, t => cover(t.image.width / t.image.height));
     c.tex.colorSpace = THREE.SRGBColorSpace; c.tex.anisotropy = 8;

@@ -278,7 +278,7 @@ const ember = (dt, t) => {
 const PROJ = [];
 { const IMGS = ['cases/baltika-plant-1', 'cases/megafon-1', 'cases/megafon-travel-1', 'cases/robozone-1', 'cases/mice-1', 'cases/avangard-1', 'cases/derbent-1', 'cases/tevredens-1',
     'cases/izhora-48-1', 'cases/ozon-fandom-kv-1', 'cases/treschnutye-1', 'cases/tbank-zone-1', 'cases/ozon-select-1', 'cases/zaklinateli-kv-1', 'cases/dino-1', 'cases/gdrive-capsule-1',
-    'cases/ai-alfa', 'cases/ai-fonbet', 'cases/ai-mango', 'cases/ai-lavka', 'cases/baltika7-1', 'cases/gdrive-silk-1', 'cases/oxygen-set-1', 'cases/gdrive-ironstar-1']
+    'cases/ai-alfa', 'cases/ai-fonbet','cases/baltika7-1', 'cases/gdrive-silk-1', 'cases/oxygen-set-1', 'cases/gdrive-ironstar-1']
     .map(s => [s, Math.random()]).sort((a, b) => a[1] - b[1]).map(([s]) => s);
   const geo = new THREE.PlaneGeometry(1, 1); let n = 0;
   const projMat = src => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
