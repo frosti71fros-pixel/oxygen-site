@@ -1520,9 +1520,9 @@ function frame() {
         const og = sp(OG.pos).split(','); const c = FL.querySelector('circle'); c.setAttribute('cx', og[0]); c.setAttribute('cy', og[1]); } }
     else if (FORKLINE.el) FORKLINE.el.classList.remove('on');
     // до старта полосы огонька нет (на экране — иконка скролла); он проявляется прямо на старте полосы под логотипом, без перелётов
-    OG.spr.material.opacity = smooth(clamp01((pSm - (P_LINE - 0.012)) / 0.012)); OG.spr.visible = OG.spr.material.opacity > 0.001; OG.ember.update(time, OG.spr.material.opacity);
+    OG.spr.material.opacity = smooth(clamp01((pSm - (P_LINE - 0.012)) / 0.012)); OG.spr.visible = OG.spr.material.opacity > 0.001; const ogP = OG.ember.update(time, OG.spr.material.opacity); OG.spr.material.color.setScalar(1.9 + 1.4 * ogP);   // огонёк живой: свечение пульсирует вместе со сферой
     // размер — плавно 9 → 7 вокруг старта линии (без скачка), «дыхание» медленное и мягкое, без мелкой дрожи
-    OG.spr.position.copy(OG.pos); OG.spr.scale.setScalar((9 - 2 * smooth(clamp01((pSm - P_LINE + 0.02) / 0.05))) * (1 + 0.25 * Math.abs(OG.side)) * (0.975 + 0.025 * Math.sin(time * 2.1))); }
+    OG.spr.position.copy(OG.pos); OG.spr.scale.setScalar((9 - 2 * smooth(clamp01((pSm - P_LINE + 0.02) / 0.05))) * (1 + 0.25 * Math.abs(OG.side)) * (0.92 + 0.16 * ogP)); }
   // фон развилки: виден только на ней; поток течёт к стороне курсора, сферы — под словами
   { const k = clamp01(1 - Math.abs(pSm - P_C) / 0.012), U3 = FORKFX.m.material.uniforms; U3.uK.value = smooth(k); FORKFX.m.visible = k > 0.001;
     if (FORKFX.m.visible) {   // течение плавное: скорость и сторона набираются и спадают медленно, без рывков

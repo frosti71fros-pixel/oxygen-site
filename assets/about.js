@@ -271,7 +271,8 @@ const ember = (dt, t) => {
   const U = ribbon.material.uniforms; U.uDraw.value = on > 0 ? Math.max(0.001, ribS) * on : -1; U.uHead.value = U.uDraw.value; U.uT.value = t;
   ribAt(Math.max(0, U.uDraw.value), ogP); ogSpr.position.set(ogP.x, 0.3, ogP.z);
   ogLight.position.set(ogP.x, 0.9, ogP.z); ogLight.intensity = 60 * on; ogSpr.material.opacity = on; ogSpr.visible = on > 0.001;   // огонёк подсвечивает пол вокруг себя
-  ogSpr.scale.setScalar(1.1 * (0.975 + 0.025 * Math.sin(t * 2.1))); ogEmber.update(t, on); };
+  const pz = ogEmber.update(t, on); ogSpr.scale.setScalar(1.1 * (0.92 + 0.16 * pz)); ogSpr.material.color.setScalar(1.9 + 1.4 * pz);   // живой пульс
+  ogLight.intensity = 60 * on * (0.8 + 0.4 * pz); };
 
 // по бокам подворотни — проекции превью кейсов, как проекторы на главной: свет картинки на стене, мягкие края, без мерцания. Набор случайный при каждой загрузке
 const PROJ = [];

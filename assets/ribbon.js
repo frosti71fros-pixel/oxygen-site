@@ -1,36 +1,48 @@
-// общий шейдер светящейся ленты (лендинг, «О нас», «Контакты»).
-// Тонкая раскалённая нить, от которой в стороны стекают «занавеси» света (референс — r&d.023, AMIANGELIKA):
-// длина занавесей плавает по шумовому полю вдоль ленты и медленно течёт во времени (аморфно), внутри — волокна, поперёк ленты,
-// и зерно; цвет — градиент от горячего красного у нити к глубокому малиновому на краю. Кометы-импульсы бегут к голове.
-// uW — полуширина ядра, uH — максимальная длина занавеси, uK — масштаб вдоль ленты (1 — «О нас», ~9 — лендинг)
+// общий шейдер светящейся ленты (лендинг, «О нас», «Контакты»). Референс — r&d.023 (AMIANGELIKA):
+// линию образуют сами нити — пучок тонких живых волокон, которые плывут волной, местами расходятся, местами рвутся;
+// кое-где (редко и неравномерно) из пучка срываются и стекают в сторону широкие «занавеси» света — у корня они изгибаются
+// вдоль линии, дальше уходят поперёк, внутри волокнистые и зернистые, к краю гаснут градиентом.
+// uW — масштаб толщины пучка, uH — максимальная длина занавеси, uK — масштаб вдоль ленты (1 — «О нас», ~9 — лендинг)
 export const RIBBON_FRAG = `uniform float uDraw, uHead, uS0, uT, uW, uH, uK; varying float vS; varying float vU;
 float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h12(i), h12(i + vec2(1.0, 0.0)), f.x), mix(h12(i + vec2(0.0, 1.0)), h12(i + 1.0), f.x), f.y); }
 void main(){
   if (uDraw < 0.0) discard;
-  float y = vU * uH, lat = abs(y), side = y >= 0.0 ? 1.0 : -1.0;
-  float lon = max(vS - uDraw, 0.0) + max(uS0 - vS, 0.0);              // за концами — круглые торцы
-  float d = length(vec2(lat, lon));
-  if (d > uH) discard;
-  float s = vS / uK, head = exp(-max(uHead - vS, 0.0) / uK / 1.6);
-  float ph = fract((s - uT * 2.2) / 5.0), comet = pow(ph, 8.0) * 0.9 + pow(ph, 50.0) * 1.8;
-  // аморфная длина занавеси: два слоя шума, текут в разные стороны, у каждой стороны свой
-  float n = vn(vec2(s * 0.32 - uT * 0.12, side * 7.3)) * 0.65 + vn(vec2(s * 1.05 + uT * 0.21, side * 3.1 + 11.0)) * 0.35;
-  float reach = uH * (0.08 + 0.92 * pow(n, 1.8)) * (0.75 + 0.5 * head);
-  float t = lat / reach;
-  float curtain = exp(-t * 3.2) * (1.0 - smoothstep(0.75, 1.0, t)) * exp(-lon / (uW * 2.0));
-  // волокна поперёк ленты, слегка изгибаются по мере удаления от нити; зерно
-  float fs = s * 55.0 + sin(lat / uH * 5.0 + s * 2.0) * 0.8;
-  float fib = vn(vec2(fs, lat / uH * 1.2 + side * 9.0)), fib2 = vn(vec2(fs * 2.7, lat / uH * 2.0 + 3.0));
-  float fibers = 0.06 + 1.7 * fib * fib * fib + 0.25 * fib2 * fib2;      // контрастные волокна с тёмными промежутками
-  float grain = 0.82 + 0.36 * h12(gl_FragCoord.xy + floor(uT * 24.0) * 17.0);
-  float core = smoothstep(uW, uW * 0.3, d);
-  float e = 0.85 + comet + 1.5 * head;
-  vec3 hot = vec3(1.0, 0.13, 0.09), red = vec3(1.0, 0.03, 0.035), crim = vec3(0.62, 0.0, 0.07), deep = vec3(0.28, 0.0, 0.05);
-  vec3 grad = mix(mix(hot, red, smoothstep(0.0, 0.25, t)), mix(crim, deep, smoothstep(0.5, 1.0, t)), smoothstep(0.15, 0.6, t));
-  vec3 c = mix(red, hot, core * core * core) * core * 2.2 * e
-         + grad * curtain * fibers * grain * (0.55 + 0.75 * n) * 1.5 * (0.8 + 0.6 * comet + 0.9 * head)
-         + red * exp(-d / (uW * 2.5)) * 0.5 * e;                       // тонкое свечение вокруг самой нити
-  gl_FragColor = vec4(c * smoothstep(uH, uH * 0.7, d), 1.0);
+  float y = vU * uH, lat = abs(y), side = y >= 0.0 ? 1.0 : -1.0, q = lat / uH;
+  float lon = max(vS - uDraw, 0.0) + max(uS0 - vS, 0.0);
+  if (length(vec2(lat, lon)) > uH) discard;
+  float s = vS / uK, endF = exp(-lon / (uW * 2.5)), head = exp(-max(uHead - vS, 0.0) / uK / 2.0);
+  // ---- пучок нитей: сама линия
+  float spread = uW * (0.5 + 2.6 * pow(vn(vec2(s * 0.21 - uT * 0.06, 2.0)), 2.0));
+  float bundle = 0.0;
+  for (int i = 0; i < 6; i++) { float fi = float(i);
+    float wav = sin(s * (1.1 + fi * 0.31) + uT * (0.55 + fi * 0.13) + fi * 2.1) * 0.55 + sin(s * 0.43 - uT * 0.37 + fi * 1.7) * 0.45;
+    float yi = ((fi / 5.0) * 2.0 - 1.0) * 0.6 * spread + wav * spread;
+    float th = uW * (0.12 + 0.1 * h12(vec2(fi, 3.0)));
+    float br = smoothstep(0.28, 0.62, vn(vec2(s * (0.55 + fi * 0.09) - uT * (0.22 + fi * 0.04), fi * 5.3)));   // разрывы, текут
+    bundle += exp(-pow((y - yi) / th, 2.0)) * br * (0.55 + 0.45 * h12(vec2(fi, 7.0)));
+  }
+  float bglow = exp(-lat / (spread * 2.2 + uW)) * 0.22;
+  // ---- занавеси: редкие, неравномерные; у корня изгибаются вдоль линии
+  float bend = side * 0.35 * (1.0 - exp(-q / 0.12));
+  float sc = s + bend;
+  float cl = vn(vec2(s * 0.07 + 3.0, side * 2.0));                                   // крупные сгущения: где занавесей больше
+  float pn = vn(vec2(sc * 0.75 + side * 13.0, uT * 0.09 + side));
+  float plume = smoothstep(0.58 - 0.12 * cl, 0.9, pn) * (0.35 + 0.65 * cl);
+  float len = 0.2 + 0.8 * pow(vn(vec2(sc * 1.7 + 7.0, side * 3.0 + uT * 0.07)), 1.5) * (0.7 + 0.3 * plume);   // длина рваная, не «ёршик»
+  float fall = exp(-q / len * 2.0) * smoothstep(len, len * 0.25, q);
+  float fs = sc * 120.0, fib = vn(vec2(fs, q * 1.5 + side * 9.0)), fib2 = vn(vec2(fs * 0.31 + 5.0, q * 2.5 - uT * 0.2));
+  float fibers = 0.4 + 0.75 * fib * fib + 0.5 * fib2 * fib2;
+  float grain = 0.75 + 0.5 * h12(gl_FragCoord.xy + floor(uT * 20.0) * 17.0);
+  float breathe = 0.75 + 0.25 * sin(uT * 1.1 + s * 0.8 + side);
+  float curtain = plume * fall * fibers * grain * breathe * smoothstep(0.0, 0.04, q);
+  // ---- цвет: градиент от горячего у пучка к глубокому малиновому на краю занавеси
+  float e = 0.8 + 1.4 * head;
+  vec3 hot = vec3(1.0, 0.16, 0.11), red = vec3(1.0, 0.03, 0.035), crim = vec3(0.6, 0.0, 0.07), deep = vec3(0.25, 0.0, 0.05);
+  vec3 cgrad = mix(mix(hot, red, smoothstep(0.0, 0.2, q / len)), mix(crim, deep, smoothstep(0.5, 1.0, q / len)), smoothstep(0.15, 0.6, q / len));
+  vec3 c = mix(red, hot, clamp(bundle - 0.8, 0.0, 1.0)) * bundle * 2.0 * e
+         + red * bglow * e
+         + cgrad * curtain * 2.3 * (0.7 + 0.8 * head);
+  gl_FragColor = vec4(c * endF * smoothstep(1.0, 0.8, q), 1.0);
 }`;
