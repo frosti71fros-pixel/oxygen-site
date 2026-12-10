@@ -928,7 +928,7 @@ function buildFan() {
 
 // ---------- неоновая лента ----------
 let neon; const NEON_W = 0.09;   // полуширина ленты: толщина как у кольца прелоадера (~2,5 px на первых экранах)
-const NEON_H = NEON_W * 50;     // полуширина полосы с ореолом (ядро — NEON_W, остальное — мягкое свечение)
+const NEON_H = NEON_W * 70;     // полуширина полосы с ореолом (ядро — NEON_W, остальное — мягкое свечение)
 function buildNeon() {
   const pos = [], ss = [], uu = [], idx = [], w = NEON_H;
   SEG.forEach(sg => {

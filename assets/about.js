@@ -248,7 +248,7 @@ const sOfX = x => { const { pts, len } = RIB; let i = 1; while (i < pts.length -
 // шейдер ленты (идеи из пресетов shader-lab: chromatic / smear / dithering): тонкое раскалённое ядро + мягкий ореол по полу,
 // хроматический край (к центру горячее, наружу — глубокий красный), бегущие к голове световые импульсы со смазанным хвостом,
 // редкие искры-зёрна в ореоле. Полоса цельная (общие вершины на изгибах), чтобы ореол не двоился на стыках
-const RIB_HALO = RIB_W * 50;
+const RIB_HALO = RIB_W * 70;
 const ribbon = (() => { const pos = [], ss = [], uu = [], idx = [], H = RIB_HALO, up = new THREE.Vector3(0, 1, 0), P = RIB.pts, L = RIB.len, n = P.length;
   const d0 = P[1].clone().sub(P[0]).normalize(), d1 = P[n - 1].clone().sub(P[n - 2]).normalize();
   const pts = [P[0].clone().addScaledVector(d0, -H), ...P, P[n - 1].clone().addScaledVector(d1, H)], sv = [-H, ...L, L[n - 1] + H];
