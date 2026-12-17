@@ -11,9 +11,9 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { CASES, ORDER, arrange } from './cases.js';
-import { RIBBON_FRAG } from './assets/ribbon.js?v=1210f';
-import { emberSphere, glowTexture } from './assets/ember.js?v=1210f';
+import { CASES, ORDER, arrange } from './cases.js?v=1210g';
+import { RIBBON_FRAG } from './assets/ribbon.js?v=1210g';
+import { emberSphere, glowTexture } from './assets/ember.js?v=1210g';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -347,7 +347,6 @@ const OLDPOS = [   // прежние места билбордов — толь�
   KX('lionMerch', 'dp/lion-cover', 0, 92, -3240, V(0, 0, 1), 92, 'мерч'),
   // сфера — ai-продакшн
   KX('aiFonbet', 'cases/ai-fonbet', -92, 34, -3575, V(1, 0, 0), 80, 'ai-продакшн'),
-  KX('aiAlfa', 'cases/ai-alfa', -92, 34, -4290, V(1, 0, 0), 80, 'ai-продакшн'),
   // фермы — спорт
   KX('lion', 'dp/lion-2', -112, 34, -4575, V(1, 0, 0), 80, 'спорт'),
   KX('ironstar', 'cases/gdrive-ironstar-1', 112, 34, -4660, V(-1, 0, 0), 80, 'спорт'),
@@ -368,7 +367,7 @@ const ZP = {   // высота камеры над полом; потолок д
 const SHC = V(0, 0, (ZN.hyp - 12 + ZN.asia + ZN.asiaR) / 2);
 const wallPt = (x, y, z, nx) => ({ C: V(x, LOW + y, z), n: V(nx, 0, 0) });
 const cylPt = (c, R, deg, y) => { const a = THREE.MathUtils.degToRad(deg), si = Math.sin(a), co = Math.cos(a); return { C: V(c.x + R * si, LOW + y, c.z + R * co), n: V(-si, 0, -co) }; };
-const VIDS = { dracondaz: 'ai-dracondaz', beep: 'ai-beep', aiFonbet: 'ai-fonbet', aiAlfa: 'ai-alfa', tevredens: 'tevredens', zaklinateli: 'zaklinateli' };   // где есть ролик — проектор крутит ролик
+const VIDS = { dracondaz: 'ai-dracondaz', beep: 'ai-beep', aiFonbet: 'ai-fonbet',tevredens: 'tevredens', zaklinateli: 'zaklinateli' };   // где есть ролик — проектор крутит ролик
 const PJ = (id, img, loc, zone, w, W, o = {}) => Object.assign({ id, img, loc, zone, C: w.C, n: w.n, W, H: W * 9 / 16, sc: new THREE.Vector2(1, 1), vid: VIDS[id] }, o);
 // раскладка: в каждом зале сначала подряд кейсы одной стены, потом — другой стены во второй половине зала (камера не возвращается к уже виденному)
 const AS = V(0, 0, ZN.asia), wallZ = (x, y, z) => ({ C: V(x, LOW + y, z), n: V(0, 0, 1) });
@@ -398,7 +397,6 @@ const ALL = [
   PJ('aiFonbet', 'cases/ai-fonbet', 'ai-продакшн', 'ai', wallPt(-699.5, 125, -3760, 1), 190),   // глубже в зал: у самого проёма камера, отходя для кадра, упиралась в стену
   PJ('dracondaz', 'cases/ai-dracondaz', 'ai-продакшн', 'ai', wallPt(699.5, 125, -3880, -1), 190),
   PJ('beep', 'cases/ai-beep', 'ai-продакшн', 'ai', wallPt(699.5, 135, -4050, -1), 112, { H: 199 }),   // вертикальный ролик 9:16 — и проекция вертикальная
-  PJ('aiAlfa', 'cases/ai-alfa', 'ai-продакшн', 'ai', wallPt(699.5, 125, -4210, -1), 190),
   PJ('lion', 'dp/lion-1', 'спорт', 'sport', wallPt(-319.5, 110, -4540, 1), 150),
   PJ('ironstar', 'cases/gdrive-ironstar-1', 'спорт', 'sport', wallPt(-319.5, 110, -4700, 1), 150),
   PJ('oxygenSet', 'cases/oxygen-set-1', 'мерч', 'sport', wallPt(-319.5, 110, -4860, 1), 150),
@@ -469,6 +467,7 @@ function camPath(K) {
     if (p.z < -2470 && p.z > -3300) p.x = Math.max(-136, Math.min(136, p.x));                                                                  // в продуктовом — только по проходу
     if (passAI) { const qz = p.z + 3930, RA = 205, W2 = RA * 2.2; if (Math.abs(qz) < W2) { const off = RA * 1.05 * 0.5 * (1 + Math.cos(Math.PI * qz / W2));   // в зале ИИ — плавно в обход
       if (Math.abs(p.x) < off) p.x = (p.x < 0 ? -1 : 1) * off; } }                                                                            // светового столба под сферой
+    { const cz = p.z + 3930, r = Math.hypot(p.x, cz); if (r < 200) { const k = 200 / (r || 1); p.x = (r ? p.x : 1) * k; p.z = -3930 + cz * k; } }   // и на любом маршруте камера не входит в столб (r 170)
     pos.push(p); if (i) arc.push(arc[i - 1] + pos[i].distanceTo(pos[i - 1]));
   }
   K.forEach((k, i) => { k.j = i * per; k.arc = arc[k.j]; });

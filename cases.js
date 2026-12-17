@@ -93,10 +93,10 @@ export const CASES = {
   },
   ai: {
     dir: 'atl', title: 'ai-продакшн', awards: [],
-    pass: { клиент: 'fonbet · альфа-банк × unme', год: '—', отрасль: 'разные', формат: 'ролики в ai-пайплайне' },
+    pass: { клиент: 'fonbet', год: '—', отрасль: 'разные', формат: 'ролики в ai-пайплайне' },
     task: 'та же режиссура, другая физика: убрать из продакшна ожидание — кастинги, окна в графике, переносы',
     idea: 'креативный директор, продюсер и ai-режиссёр в одном человеке: идея, бюджет и кадр не теряются между «придумали» и «сделали»',
-    how: [[C + 'ai-fonbet.jpg', 'fonbet · дождь, неон без ночных смен', 'имиджевый ролик'], [C + 'ai-alfa.jpg', 'альфа-банк × unme · копилка-пиньята', 'ai-motion за считанные дни']],
+    how: [[C + 'ai-fonbet.jpg', 'fonbet · дождь, неон без ночных смен', 'имиджевый ролик']],
     result: [['недели', 'полный цикл ролика'], ['2–4', 'итерации вместо одной пересъёмки']],
   },
   lion: {
@@ -201,15 +201,6 @@ export const CASES = {
     result: [['недели', 'полный цикл ролика'], ['0', 'смен, кастингов и переносов']],
     steps: [['сценарий', 'в каждом кадре новое действие — напряжение не проседает'], ['генерация', 'с прицелом на реализм: свет, дождь, фактура ткани и металла'], ['монтаж и звук', 'держим ритм погони, усиливаем саунд-дизайном']],
   },
-  aiAlfa: {
-    dir: 'atl', title: 'копилка, которую хочется разбить', awards: [],
-    pass: { клиент: 'альфа-банк × unme', год: '—', отрасль: 'финансы', формат: 'digital-кампания · ai-motion' },
-    task: 'digital-ролик для Инвесткопилки с ламой-пиньятой: много эффектов и фактур, но один мир',
-    idea: 'ролик без склеек: один кадр перетекает в другой, модель достраивает переходы',
-    how: [[C + 'ai-alfa.jpg', 'копилка-пиньята', 'концепция · генерация · motion · монтаж']],
-    result: [['дни', 'от брифа до мастера']],
-    steps: [['стилевой каркас', 'задан до начала работы — ролик не распадается на набор эффектов'], ['ai-motion', 'ни съёмки, ни реквизита, ни площадки']],
-  },
   tbank: {
     dir: 'btl', title: 'чёрный пояс по it', awards: [],
     pass: { клиент: 'т-банк × итмо', год: '2026', отрасль: 'финтех · образование', формат: 'бренд-зона · itmo family day' },
@@ -227,7 +218,7 @@ export const CASES = {
     result: [['5', 'вещей в капсуле: худи, бомберы, панамы, тапки']],
   },
 };
-export const ORDER = { btl: ['fandom', 'tbank', 'selekt', 'lion', 'ironstar', 'gdrive', 'baltika7', 'baltikaPlant', 'megafon', 'mice', 'megafonTravel', 'gdriveMerch', 'oxygenSet', 'lionMerch'], atl: ['treschnutye', 'zaklinateli', 'dino', 'izhora', 'avangard', 'derbent', 'tevredens', 'aiFonbet', 'aiAlfa', 'ai'] };   // aiMango (кейс Realweb) и aiLavka (Яндекс) сняты с сайта
+export const ORDER = { btl: ['fandom', 'tbank', 'selekt', 'lion', 'ironstar', 'gdrive', 'baltika7', 'baltikaPlant', 'megafon', 'mice', 'megafonTravel', 'gdriveMerch', 'oxygenSet', 'lionMerch'], atl: ['treschnutye', 'zaklinateli', 'dino', 'izhora', 'avangard', 'derbent', 'tevredens', 'aiFonbet', 'ai'] };   // aiMango (кейс Realweb) и aiLavka (Яндекс) сняты с сайта
 
 export function renderCase(id) {
   const c = CASES[id], list = ORDER[c.dir], next = list[(list.indexOf(id) + 1) % list.length];

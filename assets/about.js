@@ -11,8 +11,8 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { RIBBON_FRAG } from './ribbon.js?v=1210f';
-import { emberSphere, glowTexture } from './ember.js?v=1210f';
+import { RIBBON_FRAG } from './ribbon.js?v=1210g';
+import { emberSphere, glowTexture } from './ember.js?v=1210g';
 if (window.__pl) { window.__pl.t = 15; THREE.DefaultLoadingManager.onProgress = (u, a, b) => { window.__pl.t = Math.max(window.__pl.t, 15 + 80 * a / b); }; }
 
 const MOBILE = matchMedia('(max-width: 760px)').matches;
@@ -278,7 +278,7 @@ const ember = (dt, t) => {
 const PROJ = [];
 { const IMGS = ['cases/baltika-plant-1', 'cases/megafon-1', 'cases/megafon-travel-1', 'cases/robozone-1', 'cases/mice-1', 'cases/avangard-1', 'cases/derbent-1', 'cases/tevredens-1',
     'cases/izhora-48-1', 'cases/ozon-fandom-kv-1', 'cases/treschnutye-1', 'cases/tbank-zone-1', 'cases/ozon-select-1', 'cases/zaklinateli-kv-1', 'cases/dino-1', 'cases/gdrive-capsule-1',
-    'cases/ai-alfa', 'cases/ai-fonbet','cases/baltika7-1', 'cases/gdrive-silk-1', 'cases/oxygen-set-1', 'cases/gdrive-ironstar-1']
+    'cases/ai-fonbet','cases/baltika7-1', 'cases/gdrive-silk-1', 'cases/oxygen-set-1', 'cases/gdrive-ironstar-1']
     .map(s => [s, Math.random()]).sort((a, b) => a[1] - b[1]).map(([s]) => s);
   const geo = new THREE.PlaneGeometry(1, 1); let n = 0;
   const projMat = src => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
